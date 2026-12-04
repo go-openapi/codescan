@@ -9,14 +9,14 @@ go 1.26.0
 
 require (
 	github.com/go-openapi/runtime v0.33.5
-	github.com/go-openapi/spec v1.0.1
+	github.com/go-openapi/spec v1.0.2
 	github.com/go-openapi/strfmt v0.27.4
 	github.com/go-openapi/swag v0.29.2
 )
 
 require (
 	github.com/go-openapi/errors v0.22.9 // indirect
-	github.com/go-openapi/jsonpointer v1.0.2 // indirect
+	github.com/go-openapi/jsonpointer v1.0.3 // indirect
 	github.com/go-openapi/jsonreference v1.0.3 // indirect
 	github.com/go-openapi/swag/cmdutils v0.29.2 // indirect
 	github.com/go-openapi/swag/conv v0.29.2 // indirect
