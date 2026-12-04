@@ -3,9 +3,9 @@ module github.com/go-openapi/codescan/cmd/genspec-tui
 go 1.26.0
 
 require (
-	github.com/charmbracelet/bubbles v1.0.0
-	github.com/charmbracelet/bubbletea v1.3.10
-	github.com/charmbracelet/lipgloss v1.1.0
+	github.com/charmbracelet/bubbles v1.0.1
+	github.com/charmbracelet/bubbletea v1.3.11
+	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-openapi/codescan v0.36.7
 	github.com/go-openapi/core/json v0.0.3
