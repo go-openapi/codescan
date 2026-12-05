@@ -33,6 +33,8 @@ jobs:
         with:
           go-version: stable
           cache: false
+      - name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@7668cf11fc8d478a9a91d4039cdf9d26f98981d8 # v1.5.0
       - id: goroot
         name: Record the build-time GOROOT (baked into the binaries as runtime.GOROOT())
         run: echo "build_goroot=$(go env GOROOT)" >> "$GITHUB_OUTPUT"
@@ -86,6 +88,8 @@ jobs:
         with:
           go-version: oldstable
           cache: false
+      - name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@7668cf11fc8d478a9a91d4039cdf9d26f98981d8 # v1.5.0
       - name: Warm the testdata module cache (normal toolchain, before divergence)
         working-directory: testdata
         run: go mod download
