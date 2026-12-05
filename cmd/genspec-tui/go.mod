@@ -8,8 +8,8 @@ require (
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-openapi/codescan v0.36.7
-	github.com/go-openapi/core/json v0.0.3
-	github.com/go-openapi/core/json/lexers/yaml-lexer v0.0.3
+	github.com/go-openapi/core/json v0.0.5
+	github.com/go-openapi/core/json/lexers/yaml-lexer v0.0.5
 	github.com/go-openapi/loads v0.25.4
 	github.com/go-openapi/strfmt v0.27.5
 	github.com/go-openapi/swag/conv v0.29.3
@@ -34,6 +34,7 @@ require (
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
 	github.com/go-openapi/analysis v1.0.2 // indirect
 	github.com/go-openapi/errors v0.22.9 // indirect
+	github.com/go-openapi/go-yaml v0.0.3 // indirect
 	github.com/go-openapi/jsonpointer v1.0.3 // indirect
 	github.com/go-openapi/jsonreference v1.0.3 // indirect
 	github.com/go-openapi/spec v1.0.2 // indirect
@@ -46,7 +47,6 @@ require (
 	github.com/go-openapi/swag/typeutils v0.29.3 // indirect
 	github.com/go-openapi/swag/yamlutils v0.29.3 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
-	github.com/goccy/go-yaml v1.19.2 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
