@@ -81,13 +81,11 @@ func syntaxKind(k token.Kind) theme.SyntaxKind {
 //
 // Both lexers emit in non-decreasing position order, so runs arrive in column order and no sort is needed.
 //
-// They do not arrive in strictly increasing order, though. That's currently due to some quirks in the yaml
-// lexer. A YAML block collection has no "{" / "[" / "}" / "]" character for its delimiters to point at,
-// so they take the span of what they enclose: the opener reports the first token inside, the closer the last.
+// They do not arrive in strictly increasing order, though. A YAML block mapping writes no "{", so the lexer opens it on
+// its first key, and the opener shares that key's column. The two would otherwise make a zero-width run followed by one
+// painting the key as punctuation. The token with characters of its own wins the column.
 //
-// Either way a delimiter shares its column with the token that owns the text there, and the two would otherwise make a
-// zero-width run followed by one painting its neighbour as punctuation.
-// The token with characters of its own wins the column.
+// A block closer stands just past the last value, on no character at all. BuildYAMLIndex drops it before it gets here.
 func (a *indexAccum) addSpan(line, col int, kind token.Kind) {
 	runs := a.spans[line]
 	syntax := syntaxKind(kind)

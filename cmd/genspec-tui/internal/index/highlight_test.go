@@ -4,7 +4,9 @@
 package index
 
 import (
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/go-openapi/codescan/cmd/genspec-tui/internal/ux/theme"
 	"github.com/go-openapi/testify/v2/assert"
@@ -41,10 +43,9 @@ func TestHighlight_ClassifiesJSONTokens(t *testing.T) {
 
 // A YAML block collection's delimiters have no character of their own.
 //
-// So they report the span of what they enclose: the opener the first token inside, the closer the last.
-//
-// Both therefore share a column with a token that does own the text, and the accumulator must let that token keep the
-// run: a delimiter run starting where a value starts would paint the value as punctuation.
+// The opener of a block mapping stands on its first key, and the accumulator must let the key keep the run. The closer
+// stands just past the last value, and must add no run there: renderSpans leaves a line unstyled when its last run
+// starts past the text.
 const hlYAML = `definitions:
   User:
     count: 3
@@ -64,7 +65,7 @@ func TestHighlight_YAMLBlockDelimitersDoNotStealTheirNeighboursColumn(t *testing
 	assert.Equal(t, theme.SyntaxKey, first[0].Kind, "the key owns column 1, not the mapping opener")
 	assert.Equal(t, 1, first[0].Col)
 
-	// ` ok: true` closes User and definitions, so two closing delimiters land on `true`'s own column, after it.
+	// ` ok: true` closes User and definitions, so two closing delimiters land just past `true`.
 	assert.Equal(t,
 		[]theme.SyntaxKind{theme.SyntaxKey, theme.SyntaxKeyword},
 		kindsOn(idx, 3), "`true` keeps its class through the closers")
@@ -95,6 +96,30 @@ func TestHighlight_SpansStartAtDistinctColumns(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// A YAML flow collection writes its brackets, so they keep their punctuation runs, and every run starts on a character
+// of its own line.
+func TestHighlight_YAMLFlowDelimitersKeepTheirRuns(t *testing.T) {
+	const src = "tags: [a, b]\nm: {x: 1} # c\n"
+	idx := BuildYAMLIndex([]byte(src)).Highlight
+
+	assert.Equal(t,
+		[]theme.SyntaxKind{theme.SyntaxKey, theme.SyntaxPunct, theme.SyntaxString, theme.SyntaxString, theme.SyntaxPunct},
+		kindsOn(idx, 0), "the real \"[\" and \"]\"")
+	assert.Equal(t,
+		[]theme.SyntaxKind{theme.SyntaxKey, theme.SyntaxPunct, theme.SyntaxKey, theme.SyntaxNumber, theme.SyntaxPunct},
+		kindsOn(idx, 1), "the real \"{\" and \"}\", and no run for the root closer before the comment")
+
+	for _, text := range []string{hlYAML, src} {
+		lines := strings.Split(text, "\n")
+		for line, spans := range BuildYAMLIndex([]byte(text)).Highlight.All() {
+			for _, sp := range spans {
+				assert.LessOrEqualf(t, sp.Col, utf8.RuneCountInString(lines[line]),
+					"line %d %q: a run at column %d starts past the text", line, lines[line], sp.Col)
+			}
+		}
 	}
 }
 

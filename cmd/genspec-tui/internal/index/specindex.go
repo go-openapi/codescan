@@ -7,6 +7,7 @@ import (
 	"sort"
 
 	lexer "github.com/go-openapi/core/json/lexers/default-lexer"
+	"github.com/go-openapi/core/json/lexers/token"
 	yamllexer "github.com/go-openapi/core/json/lexers/yaml-lexer"
 )
 
@@ -73,10 +74,31 @@ func BuildYAMLIndex(b []byte) Indexes {
 	for tok := range lex.Tokens() {
 		line := lex.Line() - 1
 		acc.add(lex.JSONPointer().String(), line, tok.IsKey(), tok.Value())
+		if tok.Kind() == token.Delimiter && !paintable(b, lex.Offset()) {
+			continue
+		}
 		acc.addSpan(line, lex.Column(), tok.Kind())
 	}
 
 	return acc.finish()
+}
+
+// paintable reports whether the source holds a character to paint at offset.
+//
+// A YAML block collection writes no "}" or "]", so the lexer stands its closer just past the last value it encloses:
+// on the blank or line break after it, or at the end of the input. A run starting there would cover no character, and
+// renderSpans leaves a line unstyled when its last run starts past the text.
+func paintable(b []byte, offset uint64) bool {
+	if offset >= uint64(len(b)) {
+		return false
+	}
+
+	switch b[offset] {
+	case ' ', '\t', '\r', '\n':
+		return false
+	default:
+		return true
+	}
 }
 
 // PointerAt returns the JSON pointer of the node at line.
