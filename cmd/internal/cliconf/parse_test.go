@@ -110,3 +110,33 @@ func TestYAMLMarshalRoundTrips(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, map[string]any{"scan.workdir": "./api"}, values)
 }
+
+// TestParseReadsStrictYAML12: a configuration file gets none of the leniency annotation bodies get.
+func TestParseReadsStrictYAML12(t *testing.T) {
+	t.Parallel()
+
+	t.Run("should reject a repeated key", func(t *testing.T) {
+		t.Parallel()
+
+		_, err := Parse([]byte("scan:\n  workdir: ./a\n  workdir: ./b\n"))
+		require.ErrorIs(t, err, ErrBadConfig)
+	})
+
+	t.Run("should read a bare << as an ordinary key", func(t *testing.T) {
+		t.Parallel()
+
+		values, err := Parse([]byte("base: &b {workdir: ./a}\nscan:\n  <<: *b\n"))
+		require.NoError(t, err)
+		assert.NotContains(t, values, "scan.workdir")
+		assert.Contains(t, values, "scan.<<.workdir")
+	})
+
+	t.Run("should resolve plain scalars as YAML 1.2", func(t *testing.T) {
+		t.Parallel()
+
+		values, err := Parse([]byte("emit:\n  scan-models: yes\n  budget: 0100\n"))
+		require.NoError(t, err)
+		assert.Equal(t, "yes", values["emit.scan-models"])
+		assert.Equal(t, uint64(100), values["emit.budget"])
+	})
+}

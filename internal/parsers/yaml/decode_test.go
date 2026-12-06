@@ -5,14 +5,12 @@ package yaml
 
 import (
 	"testing"
-
-	"go.yaml.in/yaml/v3"
 )
 
-// The dedupe layer is exercised end-to-end via Parse / ParseInto / TypedExtensions tests (yaml_test.go); these tests
-// pin the helper's behaviour directly so future edits can't regress edge cases without turning red here too.
+// decodeYAMLBody is exercised end-to-end via Parse / ParseInto / TypedExtensions tests (yaml_test.go); these tests
+// pin its handling of repeated keys directly.
 
-func TestDedupeFlatMappingLastWins(t *testing.T) {
+func TestDecodeFlatMappingLastWins(t *testing.T) {
 	body := []byte("type: apiKey\nname: KEY\ntype: oauth2\n")
 	var got map[string]any
 	if err := decodeYAMLBody(body, &got); err != nil {
@@ -29,7 +27,7 @@ func TestDedupeFlatMappingLastWins(t *testing.T) {
 	}
 }
 
-func TestDedupeNestedMapping(t *testing.T) {
+func TestDecodeNestedMapping(t *testing.T) {
 	// duplicate type/in inside a nested SecurityDefinitions entry, plus a duplicate top-level scheme
 	// name so we exercise both depths.
 	body := []byte(`SecurityDefinitions:
@@ -65,8 +63,8 @@ func TestDedupeNestedMapping(t *testing.T) {
 	}
 }
 
-func TestDedupeInsideSequenceElements(t *testing.T) {
-	// Duplicate keys nested under a sequence entry must also dedupe.
+func TestDecodeInsideSequenceElements(t *testing.T) {
+	// A repeated key under a sequence entry also keeps its last value.
 	body := []byte(`items:
   - id: 1
     name: first
@@ -86,7 +84,7 @@ func TestDedupeInsideSequenceElements(t *testing.T) {
 	if !ok {
 		t.Fatalf("items[0]: want map[string]any, got %T", items[0])
 	}
-	if first["id"] != 2 { // last-wins; yaml lib types unquoted int as int
+	if first["id"] != uint64(2) { // last-wins; a positive integer decodes as a uint64
 		t.Errorf("items[0].id: want 2 (last-wins), got %v", first["id"])
 	}
 	if first["name"] != "first" {
@@ -94,7 +92,7 @@ func TestDedupeInsideSequenceElements(t *testing.T) {
 	}
 }
 
-func TestDedupeDeeplyNested(t *testing.T) {
+func TestDecodeDeeplyNested(t *testing.T) {
 	body := []byte(`a:
   b:
     c:
@@ -126,19 +124,19 @@ func TestDedupeDeeplyNested(t *testing.T) {
 	}
 }
 
-func TestDedupeNoDuplicatesIsIdempotent(t *testing.T) {
-	// A mapping without dups should pass through unchanged — the fast path in dedupePairs returns the original slice.
+func TestDecodeNoDuplicatesIsIdempotent(t *testing.T) {
+	// A mapping without repeats decodes as written. A positive integer decodes as a uint64.
 	body := []byte("alpha: 1\nbeta: 2\ngamma: 3\n")
 	var got map[string]any
 	if err := decodeYAMLBody(body, &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if len(got) != 3 || got["alpha"] != 1 || got["beta"] != 2 || got["gamma"] != 3 {
+	if len(got) != 3 || got["alpha"] != uint64(1) || got["beta"] != uint64(2) || got["gamma"] != uint64(3) {
 		t.Errorf("unexpected: %v", got)
 	}
 }
 
-func TestDedupeEmptyBodyNoop(t *testing.T) {
+func TestDecodeEmptyBodyNoop(t *testing.T) {
 	var got map[string]any
 	if err := decodeYAMLBody(nil, &got); err != nil {
 		t.Errorf("nil body: unexpected error: %v", err)
@@ -148,8 +146,7 @@ func TestDedupeEmptyBodyNoop(t *testing.T) {
 	}
 }
 
-func TestDedupeScalarOnlyBody(t *testing.T) {
-	// Pure scalar body must survive the dedupe pass untouched.
+func TestDecodeScalarOnlyBody(t *testing.T) {
 	body := []byte("just-a-scalar\n")
 	var got any
 	if err := decodeYAMLBody(body, &got); err != nil {
@@ -160,9 +157,8 @@ func TestDedupeScalarOnlyBody(t *testing.T) {
 	}
 }
 
-func TestDedupeIntoTypedStruct(t *testing.T) {
-	// ParseInto-style target — the dedupe must precede the struct decode so yaml.v3's strict check doesn't fire on the
-	// duplicate.
+func TestDecodeIntoTypedStruct(t *testing.T) {
+	// ParseInto-style target: a repeated field keeps its last value instead of failing the decode.
 	type sec struct {
 		Type string `yaml:"type"`
 		Name string `yaml:"name"`
@@ -178,10 +174,9 @@ func TestDedupeIntoTypedStruct(t *testing.T) {
 	}
 }
 
-func TestDedupeDistinctKindsNotMerged(t *testing.T) {
-	// (Kind, Value) is the dedupe key — a string "1" and an int 1 have different scalar styles but the same Value+Kind
-	// in YAML, so they DO collapse.
-	// Document the choice: this mirrors yaml.v3's own uniqueKeys comparison (decode.go:775).
+func TestDecodeKeysOfDistinctTypesShareAName(t *testing.T) {
+	// The string "1" and the integer 1 are distinct YAML keys, but they write one JSON member name. Keys are read as
+	// text, so the pair is a repeat and the last value wins.
 	body := []byte(`"1": quoted
 1: unquoted
 `)
@@ -189,10 +184,8 @@ func TestDedupeDistinctKindsNotMerged(t *testing.T) {
 	if err := decodeYAMLBody(body, &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	// Both keys land in the same scalar-kind bucket; last-wins keeps the second entry.
-	// The surviving key may be quoted or unquoted depending on the yaml lib's round-trip; assert on the value.
 	if len(got) != 1 {
-		t.Errorf("want 1 surviving key (kind+value collapse), got %d: %v", len(got), got)
+		t.Errorf("want 1 surviving key, got %d: %v", len(got), got)
 	}
 	for _, v := range got {
 		if v != "unquoted" {
@@ -201,16 +194,54 @@ func TestDedupeDistinctKindsNotMerged(t *testing.T) {
 	}
 }
 
-func TestDedupePairsFastPath(t *testing.T) {
-	// Direct exercise of dedupePairs's no-op fast path.
-	content := []*yaml.Node{
-		{Kind: yaml.ScalarNode, Value: "a"},
-		{Kind: yaml.ScalarNode, Value: "1"},
-		{Kind: yaml.ScalarNode, Value: "b"},
-		{Kind: yaml.ScalarNode, Value: "2"},
+func TestDecodeResolvesYAML11(t *testing.T) {
+	// A body that names no version reads as YAML 1.1, as it did under gopkg.in/yaml.v2.
+	body := []byte("octal: 0100\nunderscore: 1_000\nyes: yes\noff: off\nsexagesimal: 1:30\nquoted: \"yes\"\n")
+	var got map[string]any
+	if err := decodeYAMLBody(body, &got); err != nil {
+		t.Fatalf("decode: %v", err)
 	}
-	out := dedupePairs(content)
-	if len(out) != 4 {
-		t.Errorf("fast path: want 4 entries, got %d", len(out))
+	want := map[string]any{
+		"octal":       uint64(64),
+		"underscore":  uint64(1000),
+		"true":        true, // the key "yes" resolves too
+		"false":       false,
+		"sexagesimal": uint64(90),
+		"quoted":      "yes",
+	}
+	for k, w := range want {
+		if got[k] != w {
+			t.Errorf("%s: want %v (%T), got %v (%T)", k, w, w, got[k], got[k])
+		}
+	}
+	if len(got) != len(want) {
+		t.Errorf("want %d keys, got %d: %v", len(want), len(got), got)
+	}
+}
+
+func TestDecodeMergesABareMergeKey(t *testing.T) {
+	body := []byte("base: &b {a: 1, b: 2}\nderived:\n  <<: *b\n  b: 3\n")
+	var got map[string]any
+	if err := decodeYAMLBody(body, &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	derived, ok := got["derived"].(map[string]any)
+	if !ok {
+		t.Fatalf("derived: want map[string]any, got %T", got["derived"])
+	}
+	if derived["a"] != uint64(1) || derived["b"] != uint64(3) || len(derived) != 2 {
+		t.Errorf("derived: want {a: 1, b: 3}, got %v", derived)
+	}
+}
+
+func TestDecodeHonoursAYAML12Directive(t *testing.T) {
+	// "%YAML 1.2" opts one body out of the 1.1 resolution.
+	body := []byte("%YAML 1.2\n---\noctal: 0100\nyes: yes\n")
+	var got map[string]any
+	if err := decodeYAMLBody(body, &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if got["octal"] != uint64(100) || got["yes"] != "yes" {
+		t.Errorf("want {octal: 100, yes: yes}, got %v", got)
 	}
 }

@@ -262,6 +262,7 @@ func TestStringify(t *testing.T) {
 		{"a bool", true, "true"},
 		{"an int", 7, "7"},
 		{"a 64-bit int", int64(7), "7"},
+		{"a positive integer, as the YAML decoder reads it", uint64(7), "7"},
 		{"a float keeps no spurious decimals", 0.65, "0.65"},
 		{"nothing is the empty string", nil, ""},
 		{"a list is comma-separated", []any{"a", "b"}, "a,b"},

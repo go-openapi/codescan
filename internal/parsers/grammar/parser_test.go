@@ -628,7 +628,7 @@ Extensions:
 }
 
 // TestParser_SchemaBody_ExtensionsBlockTypedNested asserts that nested YAML mappings surface as typed map[string]any,
-// not as yaml.v3's map[any]any or as a flat string.
+// not as map[any]any or as a flat string.
 func TestParser_SchemaBody_ExtensionsBlockTypedNested(t *testing.T) {
 	src := `swagger:model Foo
 

@@ -60,7 +60,7 @@ Where a `.codescan.yaml` is found (searching upwards), what may be in it, and ho
 anything typed. Values arrive as a plain flat map, so the source is the command's business: `cmd/genspec`
 feeds it through koanf; `cmd/genspec-tui` — which reads one file, once, to decide what a session starts
 with — and any command that must stay dependency-free call `cliconf.Parse` (YAML, via the
-`go.yaml.in/yaml/v3` the root module already has). `cliconf.YAML` satisfies koanf's parser interface
+`github.com/go-openapi/go-yaml` the root module already has). `cliconf.YAML` satisfies koanf's parser interface
 *structurally*, so this package owes koanf no import — which is what keeps it usable from
 `cmd/genspec-wasi` under wasm. Keys are `<section>.<flag-name>`: sections come from
 `cliopts.ConfigSchema()` merged with the command's own, an unknown section is skipped (another

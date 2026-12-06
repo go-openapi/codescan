@@ -10,12 +10,11 @@
 // both schemes' fields collapse into one flat top-level mapping and
 // the spec decode aborts.
 //
-// 2. yaml sub-parser: duplicate mapping keys at any depth are
-// silently last-wins dedupe'd before the strict yaml.v3 decoder
-// runs. Here api_key declares "type:" twice on purpose.
+// 2. yaml sub-parser: a duplicate mapping key at any depth silently
+// keeps its last value. Here api_key declares "type:" twice on purpose.
 //
-// Diagnostic emission on duplicates is deferred to the yaml-library
-// swap tracked in the forthcoming-features roadmap.
+// Diagnostic emission on duplicates is deferred: go-yaml records each
+// repeat with its position, but nothing reports it yet.
 //
 // swagger:meta
 //

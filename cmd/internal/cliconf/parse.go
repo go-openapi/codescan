@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.yaml.in/yaml/v3"
+	"github.com/go-openapi/go-yaml/codec"
 )
 
 // Delimiter joins a section to the key inside it.
@@ -18,12 +18,15 @@ const Delimiter = "."
 // The methods are shaped as koanf's parser interface, which it declares structurally, so a command
 // using koanf can hand this straight to it - and this package still owes koanf no import. JSON needs
 // no parser of its own: it is a subset of YAML, so a file written as JSON reads here unchanged.
+//
+// A configuration file is read as YAML 1.2, strictly: a repeated key is an error, a bare "<<" is an
+// ordinary key, and "yes", "on" or "0100" mean what YAML 1.2 says they mean.
 type YAML struct{}
 
 // Unmarshal reads a configuration file into the nested map it describes.
 func (YAML) Unmarshal(data []byte) (map[string]any, error) {
 	var nested map[string]any
-	if err := yaml.Unmarshal(data, &nested); err != nil {
+	if err := codec.Unmarshal(data, &nested, codec.UseStringKeys()); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrBadConfig, err)
 	}
 
@@ -38,7 +41,7 @@ func (YAML) Unmarshal(data []byte) (map[string]any, error) {
 
 // Marshal writes what Unmarshal reads. Present to complete koanf's parser interface.
 func (YAML) Marshal(values map[string]any) ([]byte, error) {
-	data, err := yaml.Marshal(values)
+	data, err := codec.Marshal(values)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrBadConfig, err)
 	}

@@ -10,6 +10,7 @@ require (
 	github.com/go-openapi/codescan v0.36.7
 	github.com/go-openapi/core/json v0.0.5
 	github.com/go-openapi/core/json/lexers/yaml-lexer v0.0.5
+	github.com/go-openapi/go-yaml v0.0.3
 	github.com/go-openapi/loads v0.25.4
 	github.com/go-openapi/strfmt v0.27.5
 	github.com/go-openapi/swag/conv v0.29.3
@@ -17,7 +18,6 @@ require (
 	github.com/go-openapi/validate v1.0.3
 	github.com/google/pprof v0.0.0-20261202234627-4b15199a2382
 	github.com/muesli/termenv v0.16.0
-	go.yaml.in/yaml/v3 v3.0.6
 )
 
 replace github.com/go-openapi/codescan => ../..
@@ -34,7 +34,6 @@ require (
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
 	github.com/go-openapi/analysis v1.0.2 // indirect
 	github.com/go-openapi/errors v0.22.9 // indirect
-	github.com/go-openapi/go-yaml v0.0.3 // indirect
 	github.com/go-openapi/jsonpointer v1.0.3 // indirect
 	github.com/go-openapi/jsonreference v1.0.3 // indirect
 	github.com/go-openapi/spec v1.0.2 // indirect
@@ -57,6 +56,7 @@ require (
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect

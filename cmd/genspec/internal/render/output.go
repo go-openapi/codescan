@@ -9,8 +9,8 @@ import (
 	"io"
 	"os"
 
+	"github.com/go-openapi/go-yaml"
 	"github.com/go-openapi/spec"
-	"go.yaml.in/yaml/v3"
 )
 
 // documentMode is the file mode a specification is created with.
@@ -62,19 +62,17 @@ func marshalJSON(doc *spec.Swagger, compact bool) ([]byte, error) {
 	return json.MarshalIndent(doc, "", "  ")
 }
 
-// marshalYAML re-reads the JSON rendering and writes it back out as YAML.
+// marshalYAML converts the JSON rendering to YAML.
 //
-// Through a plain any rather than the spec types, because that is the only thing that renders every
-// vendor extension the same way the JSON does. The cost is key order: a Go map does not keep one,
-// so a YAML document comes out alphabetical where the JSON came out in the order the spec types
-// declare. The information is the same; the diff against a hand-written file is not.
+// The conversion reads the JSON text, not a Go value, so every vendor extension renders as it does in the JSON, and
+// the keys keep the order the spec types declare.
 func marshalYAML(asJSON []byte) ([]byte, error) {
-	var document any
-	if err := yaml.Unmarshal(asJSON, &document); err != nil {
+	document, err := yaml.FromJSON(asJSON)
+	if err != nil {
 		return nil, fmt.Errorf("cannot re-read the document as YAML: %w", err)
 	}
 
-	return yaml.Marshal(document)
+	return document, nil
 }
 
 // write puts the rendered document where -output says.

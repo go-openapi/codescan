@@ -25,13 +25,12 @@ import (
 //     and the canonical classification fixture stops scanning
 //     standalone.
 //
-//   - YAML sub-parser: duplicate mapping keys are silently last-wins
-//     dedupe'd before the strict yaml.v3 decoder sees them. The
-//     `api_key` block here has `type:` twice on purpose so the
-//     dedupe layer is exercised in the captured spec.
+//   - YAML sub-parser: a duplicate mapping key silently keeps its last
+//     value. The `api_key` block here has `type:` twice on purpose so
+//     the captured spec exercises it.
 //
-// Diagnostic emission on duplicates is deferred to the yaml-library swap (see the
-// forthcoming-features roadmap).
+// Diagnostic emission on duplicates is deferred: go-yaml records each repeat with its
+// position, but nothing reports it yet.
 func TestCoverage_MetaSecurityDefsDuplicateKeys(t *testing.T) {
 	doc, err := runScan(&codescan.Options{
 		Packages: []string{"./enhancements/meta-securitydefs-duplicate-keys/..."},

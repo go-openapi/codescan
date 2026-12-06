@@ -66,7 +66,7 @@ func TestRun(t *testing.T) {
 		written, err := os.ReadFile(path)
 		require.NoError(t, err)
 
-		assert.True(t, strings.HasPrefix(string(written), "basePath:"),
+		assert.True(t, strings.HasPrefix(string(written), "consumes:"),
 			"a YAML document, not a JSON one: %.40s", written)
 	})
 

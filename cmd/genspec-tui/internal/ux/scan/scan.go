@@ -8,7 +8,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	yaml "go.yaml.in/yaml/v3"
+	"github.com/go-openapi/go-yaml"
 
 	"github.com/go-openapi/codescan"
 	"github.com/go-openapi/codescan/internal/parsers/grammar"
@@ -125,18 +125,11 @@ func Do(cfg *codescan.Options, prof *Profiling) ResultMsg {
 
 // RenderYAML reserializes a rendered JSON document as YAML.
 //
-// Called when the YAML view is first asked for rather than alongside the JSON, because it costs more than the document
-// it is made from - a full reparse into map[string]any, then the emitter - and most sessions never open it. On a large
-// specification that was the larger half of every rescan, spent on a view nobody had looked at.
+// Called when the YAML view is first asked for rather than alongside the JSON, because most sessions never open it.
 //
-// Map keys come out alphabetically (yaml v3's deterministic order), which is good enough for a human-readable viewer.
+// The conversion reads the JSON text, with no intermediate Go value, so the keys keep the order of the JSON view.
 func RenderYAML(jsonBody string) (string, error) {
-	var v any
-	if err := json.Unmarshal([]byte(jsonBody), &v); err != nil {
-		return "", err
-	}
-
-	yb, err := yaml.Marshal(v)
+	yb, err := yaml.FromJSON([]byte(jsonBody))
 	if err != nil {
 		return "", err
 	}

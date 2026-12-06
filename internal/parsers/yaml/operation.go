@@ -6,8 +6,6 @@ package yaml
 import (
 	"fmt"
 	"strings"
-
-	"github.com/go-openapi/swag/yamlutils"
 )
 
 // UnmarshalBody runs a raw godoc-comment YAML body through the standard godoc → YAML → JSON pipeline expected by
@@ -16,9 +14,9 @@ import (
 //  1. RemoveIndent — strip the common indent godoc adds to every
 //     line and turn leading tabs into two-space sequences (YAML
 //     refuses tab indentation).
-//  2. yaml.Unmarshal into a generic map[any]any.
-//  3. yamlutils.YAMLToJSON — coerce the map[any]any soup into
-//     JSON-shaped values with concrete leaf types.
+//  2. Decode into a map[string]any, keeping the last value of a
+//     repeated key.
+//  3. Marshal that map as JSON.
 //  4. Hand the resulting JSON bytes to the caller's callback,
 //     typically a *spec.<Target>.UnmarshalJSON or a json.Unmarshal
 //     into a caller-provided struct.
@@ -33,14 +31,10 @@ func UnmarshalBody(body string, unmarshal func([]byte) error) error {
 		return nil
 	}
 
-	yamlValue := make(map[any]any)
-	if err := decodeYAMLBody([]byte(normaliseBody(body)), &yamlValue); err != nil {
-		return fmt.Errorf("yaml body: %w", err)
-	}
-
-	jsonValue, err := yamlutils.YAMLToJSON(yamlValue)
+	yamlValue := make(map[string]any)
+	jsonValue, err := yamlToJSON([]byte(normaliseBody(body)), &yamlValue)
 	if err != nil {
-		return fmt.Errorf("yaml→json: %w", err)
+		return fmt.Errorf("yaml body: %w", err)
 	}
 
 	return unmarshal(jsonValue)
@@ -57,13 +51,9 @@ func UnmarshalListBody(body string, unmarshal func([]byte) error) error {
 	}
 
 	var seq []any
-	if err := decodeYAMLBody([]byte(normaliseBody(body)), &seq); err != nil {
-		return fmt.Errorf("yaml body: %w", err)
-	}
-
-	jsonValue, err := yamlutils.YAMLToJSON(seq)
+	jsonValue, err := yamlToJSON([]byte(normaliseBody(body)), &seq)
 	if err != nil {
-		return fmt.Errorf("yaml→json: %w", err)
+		return fmt.Errorf("yaml body: %w", err)
 	}
 
 	return unmarshal(jsonValue)

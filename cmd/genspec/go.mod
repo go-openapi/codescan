@@ -10,6 +10,7 @@ require (
 	github.com/SladkyCitron/slogcolor v1.9.0
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/go-openapi/codescan v0.36.7
+	github.com/go-openapi/go-yaml v0.0.3
 	github.com/go-openapi/loads v0.25.4
 	github.com/go-openapi/spec v1.0.2
 	github.com/go-openapi/strfmt v0.27.5
@@ -18,7 +19,6 @@ require (
 	github.com/go-openapi/validate v1.0.3
 	github.com/knadh/koanf/providers/rawbytes v1.0.1
 	github.com/knadh/koanf/v2 v2.4.1
-	go.yaml.in/yaml/v3 v3.0.6
 )
 
 replace github.com/go-openapi/codescan => ../..
@@ -26,6 +26,7 @@ replace github.com/go-openapi/codescan => ../..
 require (
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/go-openapi/analysis v1.0.2 // indirect
+	github.com/go-openapi/core/json v0.0.3 // indirect
 	github.com/go-openapi/errors v0.22.9 // indirect
 	github.com/go-openapi/jsonpointer v1.0.3 // indirect
 	github.com/go-openapi/jsonreference v1.0.3 // indirect
@@ -45,6 +46,7 @@ require (
 	github.com/mitchellh/copystructure v1.2.0 // indirect
 	github.com/mitchellh/reflectwalk v1.0.2 // indirect
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect

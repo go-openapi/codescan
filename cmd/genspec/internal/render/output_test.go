@@ -53,7 +53,8 @@ func TestSpec(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.True(t, json.Valid(asJSON), "returned as JSON")
-		assert.True(t, strings.HasPrefix(out.String(), "info:"), "written as YAML: %.30s", out.String())
+		assert.True(t, strings.HasPrefix(out.String(), "swagger: \"2.0\"\ninfo:"),
+			"written as YAML, in the key order of the JSON: %.30s", out.String())
 		assert.NotContains(t, out.String(), `"swagger"`, "and not as both")
 	})
 

@@ -69,9 +69,8 @@ genspec > swagger.json           # JSON
 genspec -compact                 # JSON with no indentation
 ```
 
-YAML is derived from the JSON rendering, which costs key order: the document
-comes out alphabetical rather than in the order the spec types declare. Same
-information, a different diff against a hand-written file.
+YAML is converted from the JSON rendering, so its keys keep the order the spec
+types declare.
 
 `-input` is the place for everything a scanner cannot know — the host, the
 security definitions, a hand-written path the annotations do not describe. The

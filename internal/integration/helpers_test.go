@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"go.yaml.in/yaml/v3"
+	"github.com/go-openapi/go-yaml"
 
 	"github.com/go-openapi/testify/v2/assert"
 
@@ -45,12 +45,7 @@ func marshalToYAMLFormat(swspec any) ([]byte, error) {
 		return nil, err
 	}
 
-	var jsonObj any
-	if err := yaml.Unmarshal(b, &jsonObj); err != nil {
-		return nil, err
-	}
-
-	return yaml.Marshal(jsonObj)
+	return yaml.FromJSON(b)
 }
 
 func assertHasExtension(t *testing.T, sch oaispec.Schema, ext string) {

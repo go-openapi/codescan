@@ -163,6 +163,9 @@ func stringify(value any) (string, error) {
 		return strconv.Itoa(typed), nil
 	case int64:
 		return strconv.FormatInt(typed, 10), nil
+	case uint64:
+		// The YAML decoder reads a positive integer as a uint64, and a negative one as an int64.
+		return strconv.FormatUint(typed, 10), nil
 	case float64:
 		return strconv.FormatFloat(typed, 'g', -1, 64), nil
 	case []any:

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2015-2025 go-swagger maintainers
 // SPDX-License-Identifier: Apache-2.0
 
-// Package yaml is a thin wrapper around go.yaml.in/yaml/v3 for consuming the RawYAML bodies that
+// Package yaml is a thin wrapper around github.com/go-openapi/go-yaml for consuming the RawYAML bodies that
 // internal/parsers/grammar/ isolates between `---` fences, plus the typed-extensions service the grammar lexer calls
 // for `extensions:` raw blocks.
 //
@@ -22,11 +22,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/go-openapi/swag/yamlutils"
+	"github.com/go-openapi/go-yaml/codec"
 )
 
 // Parse unmarshals the given raw YAML body into a generic value
-// (typically a map[string]any or []any). YAML library errors carry
+// (typically a map[string]any or []any). Mapping keys are read as text. YAML library errors carry
 // their own line/column numbers relative to the body, not to the Go
 // source — callers that need source-relative positions wrap the error
 // with their own annotation position.
@@ -42,6 +42,21 @@ func Parse(body string) (any, error) {
 	}
 	var v any
 	if err := decodeYAMLBody([]byte(body), &v); err != nil {
+		return nil, err
+	}
+	return v, nil
+}
+
+// ParseOrdered is [Parse], except that every mapping decodes as a [codec.MapSlice] with string keys, in the order the
+// body writes them.
+//
+//nolint:nilnil // (nil, nil) is the documented "empty body" return, as for Parse.
+func ParseOrdered(body string) (any, error) {
+	if body == "" {
+		return nil, nil
+	}
+	var v any
+	if err := decodeYAMLBody([]byte(body), &v, codec.UseOrderedMap()); err != nil {
 		return nil, err
 	}
 	return v, nil
@@ -64,8 +79,8 @@ func ParseInto(body string, dst any) error {
 // The body is dedented before parsing — the grammar lexer preserves godoc-level indentation per line, but YAML
 // refuses tab indentation and treats leading whitespace as structural.
 //
-// The YAML → JSON normalisation enforces map[string]any with concrete leaf types via swag/yamlutils.YAMLToJSON;
-// downstream consumers (vendor-extension targets, code generators, AddExtension surfaces) rely on that shape.
+// The YAML → JSON round trip enforces map[string]any with JSON leaf types: every number becomes a float64.
+// Downstream consumers (vendor-extension targets, code generators, AddExtension surfaces) rely on that shape.
 //
 // No name filtering is applied here: the caller decides whether to accept only x-* keys (via
 // classify.IsAllowedExtension) or to consume the full mapping.
@@ -78,12 +93,9 @@ func TypedExtensions(body string) (map[string]any, error) {
 	}
 	normalised := normaliseExtensionBody(body)
 	var yamlValue any
-	if err := decodeYAMLBody([]byte(normalised), &yamlValue); err != nil {
-		return nil, err
-	}
-	jsonValue, err := yamlutils.YAMLToJSON(yamlValue)
+	jsonValue, err := yamlToJSON([]byte(normalised), &yamlValue)
 	if err != nil {
-		return nil, fmt.Errorf("yaml→json: %w", err)
+		return nil, err
 	}
 	var data map[string]any
 	if err := json.Unmarshal(jsonValue, &data); err != nil {
