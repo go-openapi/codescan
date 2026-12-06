@@ -9,7 +9,7 @@ go 1.26.0
 require (
 	github.com/SladkyCitron/slogcolor v1.9.0
 	github.com/charmbracelet/x/term v0.2.2
-	github.com/go-openapi/codescan v0.36.7
+	github.com/go-openapi/codescan v0.36.8
 	github.com/go-openapi/go-yaml v0.0.3
 	github.com/go-openapi/loads v0.25.4
 	github.com/go-openapi/spec v1.0.2
@@ -27,7 +27,7 @@ require (
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/go-openapi/analysis v1.0.2 // indirect
 	github.com/go-openapi/codegen/mangling v0.0.9 // indirect
-	github.com/go-openapi/core/json v0.0.3 // indirect
+	github.com/go-openapi/core/json v0.0.5 // indirect
 	github.com/go-openapi/errors v0.22.9 // indirect
 	github.com/go-openapi/jsonpointer v1.0.3 // indirect
 	github.com/go-openapi/jsonreference v1.0.3 // indirect

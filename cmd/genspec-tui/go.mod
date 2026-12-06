@@ -7,7 +7,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/go-openapi/codescan v0.36.7
+	github.com/go-openapi/codescan v0.36.8
 	github.com/go-openapi/core/json v0.0.5
 	github.com/go-openapi/core/json/lexers/yaml-lexer v0.0.5
 	github.com/go-openapi/go-yaml v0.0.3
