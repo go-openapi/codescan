@@ -115,3 +115,37 @@ func TestUnmarshalListBody_EmptyBody(t *testing.T) {
 		t.Errorf("empty body should leave target untouched, got %+v", tags)
 	}
 }
+
+func TestUnmarshalBody_RejectsASequence(t *testing.T) {
+	called := false
+	err := yaml.UnmarshalBody("- a\n- b\n", func([]byte) error {
+		called = true
+		return nil
+	})
+	if err == nil {
+		t.Fatal("expected an error for a sequence body")
+	}
+	if called {
+		t.Error("the callback must not see a body of the wrong shape")
+	}
+}
+
+func TestUnmarshalListBody_RejectsAMapping(t *testing.T) {
+	err := yaml.UnmarshalListBody("a: b\n", func([]byte) error { return nil })
+	if err == nil {
+		t.Fatal("expected an error for a mapping body")
+	}
+}
+
+func TestUnmarshalBody_CommentOnlyBodyIsAnEmptyObject(t *testing.T) {
+	var got []byte
+	if err := yaml.UnmarshalBody("# nothing here\n", func(b []byte) error {
+		got = b
+		return nil
+	}); err != nil {
+		t.Fatalf("UnmarshalBody: %v", err)
+	}
+	if string(got) != "{}" {
+		t.Errorf("want {}, got %s", got)
+	}
+}

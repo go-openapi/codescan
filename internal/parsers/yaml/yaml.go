@@ -26,7 +26,8 @@ import (
 )
 
 // Parse unmarshals the given raw YAML body into a generic value
-// (typically a map[string]any or []any). Mapping keys are read as text. YAML library errors carry
+// (typically a map[string]any or []any), as encoding/json would unmarshal the body's JSON form: mapping keys are
+// text and numbers are float64. YAML library errors carry
 // their own line/column numbers relative to the body, not to the Go
 // source — callers that need source-relative positions wrap the error
 // with their own annotation position.
@@ -50,20 +51,28 @@ func Parse(body string) (any, error) {
 // ParseOrdered is [Parse], except that every mapping decodes as a [codec.MapSlice] with string keys, in the order the
 // body writes them.
 //
+// The body is converted to JSON first, so that a repeated key keeps its first value as everywhere else in this
+// package; the JSON is then decoded with [codec.UseOrderedMap].
+//
 //nolint:nilnil // (nil, nil) is the documented "empty body" return, as for Parse.
 func ParseOrdered(body string) (any, error) {
 	if body == "" {
 		return nil, nil
 	}
-	var v any
-	if err := decodeYAMLBody([]byte(body), &v, codec.UseOrderedMap()); err != nil {
+	jsonValue, err := yamlToJSON([]byte(body))
+	if err != nil {
 		return nil, err
+	}
+	var v any
+	if err := codec.Unmarshal(jsonValue, &v, codec.UseOrderedMap(), codec.UseStringKeys()); err != nil {
+		return nil, wrapError(err)
 	}
 	return v, nil
 }
 
 // ParseInto unmarshals body into the given destination, typically a pointer to a struct the caller defined to match an
-// expected YAML shape (e.g., operation-body or extension-value).
+// expected shape (e.g., operation-body or extension-value). The destination is filled by encoding/json from the body's
+// JSON form, so its struct fields match on json tags.
 //
 // Wraps the underlying error for uniform error reporting.
 func ParseInto(body string, dst any) error {
@@ -79,7 +88,8 @@ func ParseInto(body string, dst any) error {
 // The body is dedented before parsing — the grammar lexer preserves godoc-level indentation per line, but YAML
 // refuses tab indentation and treats leading whitespace as structural.
 //
-// The YAML → JSON round trip enforces map[string]any with JSON leaf types: every number becomes a float64.
+// The body is converted to JSON and unmarshalled with encoding/json, which yields map[string]any with JSON leaf types:
+// every number becomes a float64.
 // Downstream consumers (vendor-extension targets, code generators, AddExtension surfaces) rely on that shape.
 //
 // No name filtering is applied here: the caller decides whether to accept only x-* keys (via
@@ -92,8 +102,7 @@ func TypedExtensions(body string) (map[string]any, error) {
 		return nil, nil //nolint:nilnil // documented "empty body" return
 	}
 	normalised := normaliseExtensionBody(body)
-	var yamlValue any
-	jsonValue, err := yamlToJSON([]byte(normalised), &yamlValue)
+	jsonValue, err := yamlToJSON([]byte(normalised))
 	if err != nil {
 		return nil, err
 	}

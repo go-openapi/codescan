@@ -10,14 +10,14 @@ import (
 // decodeYAMLBody is exercised end-to-end via Parse / ParseInto / TypedExtensions tests (yaml_test.go); these tests
 // pin its handling of repeated keys directly.
 
-func TestDecodeFlatMappingLastWins(t *testing.T) {
+func TestDecodeFlatMappingFirstWins(t *testing.T) {
 	body := []byte("type: apiKey\nname: KEY\ntype: oauth2\n")
 	var got map[string]any
 	if err := decodeYAMLBody(body, &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if got["type"] != "oauth2" {
-		t.Errorf("type: want oauth2 (last-wins), got %v", got["type"])
+	if got["type"] != "apiKey" {
+		t.Errorf("type: want apiKey (first-wins), got %v", got["type"])
 	}
 	if got["name"] != "KEY" {
 		t.Errorf("name: want KEY, got %v", got["name"])
@@ -64,7 +64,7 @@ func TestDecodeNestedMapping(t *testing.T) {
 }
 
 func TestDecodeInsideSequenceElements(t *testing.T) {
-	// A repeated key under a sequence entry also keeps its last value.
+	// A repeated key under a sequence entry also keeps its first value.
 	body := []byte(`items:
   - id: 1
     name: first
@@ -84,8 +84,8 @@ func TestDecodeInsideSequenceElements(t *testing.T) {
 	if !ok {
 		t.Fatalf("items[0]: want map[string]any, got %T", items[0])
 	}
-	if first["id"] != uint64(2) { // last-wins; a positive integer decodes as a uint64
-		t.Errorf("items[0].id: want 2 (last-wins), got %v", first["id"])
+	if first["id"] != float64(1) { // first-wins; a number unmarshals as a float64
+		t.Errorf("items[0].id: want 1 (first-wins), got %v", first["id"])
 	}
 	if first["name"] != "first" {
 		t.Errorf("items[0].name: want first, got %v", first["name"])
@@ -116,8 +116,8 @@ func TestDecodeDeeplyNested(t *testing.T) {
 	if !ok {
 		t.Fatalf("a.b.c: want map[string]any, got %T", b["c"])
 	}
-	if c["key"] != "v3" {
-		t.Errorf("deeply nested key: want v3 (last-wins), got %v", c["key"])
+	if c["key"] != "v1" {
+		t.Errorf("deeply nested key: want v1 (first-wins), got %v", c["key"])
 	}
 	if len(c) != 1 {
 		t.Errorf("c: want 1 surviving key, got %d", len(c))
@@ -125,13 +125,13 @@ func TestDecodeDeeplyNested(t *testing.T) {
 }
 
 func TestDecodeNoDuplicatesIsIdempotent(t *testing.T) {
-	// A mapping without repeats decodes as written. A positive integer decodes as a uint64.
+	// A mapping without repeats decodes as written. A number unmarshals as a float64.
 	body := []byte("alpha: 1\nbeta: 2\ngamma: 3\n")
 	var got map[string]any
 	if err := decodeYAMLBody(body, &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if len(got) != 3 || got["alpha"] != uint64(1) || got["beta"] != uint64(2) || got["gamma"] != uint64(3) {
+	if len(got) != 3 || got["alpha"] != float64(1) || got["beta"] != float64(2) || got["gamma"] != float64(3) {
 		t.Errorf("unexpected: %v", got)
 	}
 }
@@ -158,7 +158,7 @@ func TestDecodeScalarOnlyBody(t *testing.T) {
 }
 
 func TestDecodeIntoTypedStruct(t *testing.T) {
-	// ParseInto-style target: a repeated field keeps its last value instead of failing the decode.
+	// ParseInto-style target: a repeated field keeps its first value instead of failing the decode.
 	type sec struct {
 		Type string `yaml:"type"`
 		Name string `yaml:"name"`
@@ -176,7 +176,7 @@ func TestDecodeIntoTypedStruct(t *testing.T) {
 
 func TestDecodeKeysOfDistinctTypesShareAName(t *testing.T) {
 	// The string "1" and the integer 1 are distinct YAML keys, but they write one JSON member name. Keys are read as
-	// text, so the pair is a repeat and the last value wins.
+	// text, so the pair is a repeat and the first value wins.
 	body := []byte(`"1": quoted
 1: unquoted
 `)
@@ -188,8 +188,8 @@ func TestDecodeKeysOfDistinctTypesShareAName(t *testing.T) {
 		t.Errorf("want 1 surviving key, got %d: %v", len(got), got)
 	}
 	for _, v := range got {
-		if v != "unquoted" {
-			t.Errorf("surviving value: want unquoted (last-wins), got %v", v)
+		if v != "quoted" {
+			t.Errorf("surviving value: want quoted (first-wins), got %v", v)
 		}
 	}
 }
@@ -202,11 +202,11 @@ func TestDecodeResolvesYAML11(t *testing.T) {
 		t.Fatalf("decode: %v", err)
 	}
 	want := map[string]any{
-		"octal":       uint64(64),
-		"underscore":  uint64(1000),
+		"octal":       float64(64),
+		"underscore":  float64(1000),
 		"true":        true, // the key "yes" resolves too
 		"false":       false,
-		"sexagesimal": uint64(90),
+		"sexagesimal": float64(90),
 		"quoted":      "yes",
 	}
 	for k, w := range want {
@@ -229,7 +229,7 @@ func TestDecodeMergesABareMergeKey(t *testing.T) {
 	if !ok {
 		t.Fatalf("derived: want map[string]any, got %T", got["derived"])
 	}
-	if derived["a"] != uint64(1) || derived["b"] != uint64(3) || len(derived) != 2 {
+	if derived["a"] != float64(1) || derived["b"] != float64(3) || len(derived) != 2 {
 		t.Errorf("derived: want {a: 1, b: 3}, got %v", derived)
 	}
 }
@@ -241,7 +241,7 @@ func TestDecodeHonoursAYAML12Directive(t *testing.T) {
 	if err := decodeYAMLBody(body, &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if got["octal"] != uint64(100) || got["yes"] != "yes" {
+	if got["octal"] != float64(100) || got["yes"] != "yes" {
 		t.Errorf("want {octal: 100, yes: yes}, got %v", got)
 	}
 }

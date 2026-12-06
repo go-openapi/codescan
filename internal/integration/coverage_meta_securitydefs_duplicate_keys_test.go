@@ -25,7 +25,7 @@ import (
 //     and the canonical classification fixture stops scanning
 //     standalone.
 //
-//   - YAML sub-parser: a duplicate mapping key silently keeps its last
+//   - YAML sub-parser: a duplicate mapping key silently keeps its first
 //     value. The `api_key` block here has `type:` twice on purpose so
 //     the captured spec exercises it.
 //
@@ -47,7 +47,7 @@ func TestCoverage_MetaSecurityDefsDuplicateKeys(t *testing.T) {
 	apiKey := doc.SecurityDefinitions["api_key"]
 	require.NotNil(t, apiKey)
 	assert.Equal(t, "apiKey", apiKey.Type,
-		"api_key.type: last-wins dedupe must keep the second occurrence (same value here)")
+		"api_key.type: the first occurrence is kept (both have the same value here)")
 	assert.Equal(t, "KEY", apiKey.Name)
 	assert.Equal(t, "header", apiKey.In)
 

@@ -129,18 +129,26 @@ raw blocks), and any future target that needs the same shape.
 
 ## <a id="decode"></a>§decode — the decode options every body runs with
 
-Every body goes through `decodeYAMLBody` (`decode.go`), which calls
-`codec.Unmarshal` with three options:
+Every body is converted to JSON text by `codec.ToJSON` (`decode.go`),
+with no Go value in between. A caller that needs a Go value
+unmarshals that JSON with `encoding/json`, so a number is a `float64`.
+The conversion runs with two parser options:
 
-- `codec.AllowDuplicateMapKey` — a repeated key keeps its last value,
-  as `gopkg.in/yaml.v2` did. Keys that differ only in type, such as
-  `1` and `"1"`, count as one repeat because the next option reads
-  them as the same text.
-- `codec.UseStringKeys` — every mapping key is read as text, so
-  `200:` under `responses` is the key `"200"`.
+- `parser.WithAllowDuplicateMapKey` — a repeated key keeps its
+  *first* value: `ToJSON` writes each member as the parse reaches it.
+  Keys that differ only in type, such as `1` and `"1"`, write one JSON
+  member name and count as one repeat.
 - `parser.WithYAMLVersion(parser.YAML11)` — a body that names no
   version resolves its plain scalars as YAML 1.1, as
   `gopkg.in/yaml.v2` did, and a bare `<<` merges the mapping it names.
+
+A mapping key is written as text, so `200:` under `responses` is the
+member `"200"`. `UnmarshalBody` rejects a body that is not a mapping,
+and `UnmarshalListBody` one that is not a sequence.
+
+On an operation body, `ToJSON` takes about half the time of a decode
+into `map[string]any` followed by `json.Marshal`, and allocates
+about 5 KB instead of 98 KB.
 
 | Scalar | YAML 1.1 (bodies) | YAML 1.2 |
 |---|---|---|

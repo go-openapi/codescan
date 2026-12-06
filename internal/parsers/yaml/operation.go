@@ -14,10 +14,10 @@ import (
 //  1. RemoveIndent — strip the common indent godoc adds to every
 //     line and turn leading tabs into two-space sequences (YAML
 //     refuses tab indentation).
-//  2. Decode into a map[string]any, keeping the last value of a
-//     repeated key.
-//  3. Marshal that map as JSON.
-//  4. Hand the resulting JSON bytes to the caller's callback,
+//  2. Convert to JSON with codec.ToJSON, keeping the first value of a
+//     repeated key. A body whose top-level value is not a mapping is
+//     an error.
+//  3. Hand the resulting JSON bytes to the caller's callback,
 //     typically a *spec.<Target>.UnmarshalJSON or a json.Unmarshal
 //     into a caller-provided struct.
 //
@@ -31,8 +31,7 @@ func UnmarshalBody(body string, unmarshal func([]byte) error) error {
 		return nil
 	}
 
-	yamlValue := make(map[string]any)
-	jsonValue, err := yamlToJSON([]byte(normaliseBody(body)), &yamlValue)
+	jsonValue, err := jsonShaped([]byte(normaliseBody(body)), '{')
 	if err != nil {
 		return fmt.Errorf("yaml body: %w", err)
 	}
@@ -50,8 +49,7 @@ func UnmarshalListBody(body string, unmarshal func([]byte) error) error {
 		return nil
 	}
 
-	var seq []any
-	jsonValue, err := yamlToJSON([]byte(normaliseBody(body)), &seq)
+	jsonValue, err := jsonShaped([]byte(normaliseBody(body)), '[')
 	if err != nil {
 		return fmt.Errorf("yaml body: %w", err)
 	}

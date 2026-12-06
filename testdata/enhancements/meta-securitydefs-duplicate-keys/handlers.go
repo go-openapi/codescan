@@ -11,7 +11,7 @@
 // the spec decode aborts.
 //
 // 2. yaml sub-parser: a duplicate mapping key at any depth silently
-// keeps its last value. Here api_key declares "type:" twice on purpose.
+// keeps its first value. Here api_key declares "type:" twice on purpose.
 //
 // Diagnostic emission on duplicates is deferred: go-yaml records each
 // repeat with its position, but nothing reports it yet.
