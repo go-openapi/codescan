@@ -3,7 +3,7 @@
 // Package interfacenames is the test-backed witness for the "Interface-method
 // property names" how-to. An interface method has no natural JSON
 // serialization, so codescan invents a property name by running the
-// swag/mangling transform on the Go method name (ID → id, CreatedAt →
+// camelCase transform on the Go method name (ID → id, CreatedAt →
 // createdAt). It is scanned with SkipJSONifyInterfaceMethods off (the mangler
 // runs) and on (the Go method name is emitted verbatim). A swagger:name
 // override is taken verbatim either way.

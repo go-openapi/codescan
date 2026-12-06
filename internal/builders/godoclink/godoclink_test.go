@@ -6,12 +6,12 @@ package godoclink
 import (
 	"testing"
 
-	"github.com/go-openapi/swag/mangling"
+	"github.com/go-openapi/codescan/internal/scanner"
 	"github.com/go-openapi/testify/v2/assert"
 )
 
 func TestClean(t *testing.T) {
-	m := mangling.NewNameMangler()
+	m := scanner.NewMangler()
 
 	cases := []struct {
 		name string
@@ -66,7 +66,7 @@ func TestClean(t *testing.T) {
 }
 
 func TestCleanLeavesInitialismCasing(t *testing.T) {
-	m := mangling.NewNameMangler()
-	// ToHumanNameLower keeps recognized initialisms cased; CleanGoDoc must not re-case them mid-sentence.
+	m := scanner.NewMangler()
+	// Humanize keeps recognized initialisms cased; CleanGoDoc must not re-case them mid-sentence.
 	assert.Equal(t, "Serves over an HTTP server.", Clean("Serves over an [HTTPServer].", Options{Mangler: &m}))
 }

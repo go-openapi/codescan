@@ -342,8 +342,7 @@ type Options struct {
 	//
 	// An interface method has no "natural" JSON serialization (Go's encoding/json cannot marshal
 	// embedded interface methods without a custom marshaler), so codescan invents a default property
-	// name by running the swag/mangling ToJSONName transform on the Go method name (`CreatedAt` →
-	// `createdAt`, `ID` → `id`).
+	// name by running mangling.GoMangler.JSONName on the Go method name (`CreatedAt` → `createdAt`, `ID` → `id`).
 	//
 	// This convention will not always match the author's intent — e.g. an interface already named
 	// for its JSON shape, or a codebase with its own canonical-name discipline.

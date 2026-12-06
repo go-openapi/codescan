@@ -30,6 +30,8 @@ github.com/fsnotify/fsnotify v1.10.1 h1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx5
 github.com/fsnotify/fsnotify v1.10.1/go.mod h1:TLheqan6HD6GBK6PrDWyDPBaEV8LspOxvPSjC+bVfgo=
 github.com/go-openapi/analysis v1.0.2 h1:tw0F2PCPAg1MmLJT+wdn2F7h54VJKE3eY/lGTlkInP4=
 github.com/go-openapi/analysis v1.0.2/go.mod h1:u2Q/Pl+DHAIZ300r9QoWTHJ8MAPN7OwL2rKeEEKLz2I=
+github.com/go-openapi/codegen/mangling v0.0.9 h1:z8/6Yy/UIs5JBK+LYun5J6x6zH40J+wCaKC80fCbnWs=
+github.com/go-openapi/codegen/mangling v0.0.9/go.mod h1:prFqcNq34x0YiZQE+hVgeZpvrg9Fkyj1MlKNc2sBbCQ=
 github.com/go-openapi/core/json v0.0.5 h1:vIrL93GKQgbyMBjgJw9skWs2uK0OTi3rFslPE49YNNQ=
 github.com/go-openapi/core/json v0.0.5/go.mod h1:iUgI9IOoocio57+WkMR3YKPVGcMYpjl9UsMRy33dUgU=
 github.com/go-openapi/core/json/lexers/yaml-lexer v0.0.5 h1:zewuLIzXWLpFbNTto13viERpKliyQdnU/yi4LJX3bUU=

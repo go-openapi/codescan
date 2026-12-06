@@ -25,14 +25,15 @@ func TestCoverage_Bug2637(t *testing.T) {
 
 	require.Len(t, doc.Definitions, 2, "the local and the mongo CreateDomainRequest are distinct")
 
-	// The local defined type (package bug2637, dir "2637") qualifies to X2637CreateDomainRequest; the
-	// mongo one to MongoCreateDomainRequest.
-	local, ok := doc.Definitions["X2637CreateDomainRequest"]
+	// The local defined type (package bug2637, dir "2637") qualifies to
+	// TwoThousandSixHundredAndThirtySevenCreateDomainRequest: an identifier cannot start with a digit, so the mangler
+	// spells the number out. The mongo one qualifies to MongoCreateDomainRequest.
+	local, ok := doc.Definitions["TwoThousandSixHundredAndThirtySevenCreateDomainRequest"]
 	require.True(t, ok, "the local defined type keeps its own (qualified) definition")
 	require.Contains(t, doc.Definitions, "MongoCreateDomainRequest")
 
 	ref := local.Ref.String()
-	assert.NotEqual(t, "#/definitions/X2637CreateDomainRequest", ref,
+	assert.NotEqual(t, "#/definitions/TwoThousandSixHundredAndThirtySevenCreateDomainRequest", ref,
 		"G2: the definition must not reference itself")
 	assert.Equal(t, "#/definitions/MongoCreateDomainRequest", ref,
 		"the local defined type resolves to the mongo definition")

@@ -4,8 +4,8 @@
 // Package interface_name_verbatim witnesses Q9's resolved post-Stream-M
 // contract for interface-method property naming.
 //
-// Interface methods auto-jsonify via the swag/mangling NameMangler
-// (ToJSONName — lowercase-first camelCase) because Go's encoding/json
+// Interface methods auto-jsonify via the mangler's JSONName
+// (lowercase-first camelCase) because Go's encoding/json
 // can't naturally marshal embedded interfaces without a custom
 // marshaler, so the scanner invents a sensible default JSON name.
 //

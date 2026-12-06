@@ -5,7 +5,7 @@
 // the opt-out of the interface-method auto-jsonify mangler.
 //
 // An interface method has no natural JSON serialization, so by default codescan
-// runs the swag/mangling ToJSONName transform on the Go method name to invent a
+// runs the mangler's JSONName on the Go method name to invent a
 // property name (ID -> id, CreatedAt -> createdAt). With the opt-out set the Go
 // method name is emitted verbatim instead. A swagger:name override is always
 // taken verbatim, independent of the flag.

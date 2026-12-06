@@ -1071,10 +1071,10 @@ three cases.
 ## <a id="method-mangler"></a>§method-mangler — interface-method JSON-name derivation
 
 Interface methods can't carry struct tags. To pick a JSON property
-name for a method, `Builder.methodMangler` (a
-`mangling.NameMangler` from `go-openapi/swag`) applies the
-acronym-aware lower-first transform: `CreatedAt → createdAt`,
-`ID → id`, `ExternalID → externalId`.
+name for a method, `Builder.methodMangler` (a `mangling.GoMangler`
+from `go-openapi/codegen/mangling`) applies the acronym-aware
+lower-first transform, `JSONName`:
+`CreatedAt → createdAt`, `ID → id`, `ExternalID → externalId`.
 
 ### Principled asymmetry vs the struct path
 

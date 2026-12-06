@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-openapi/swag/mangling"
+	"github.com/go-openapi/codescan/internal/scanner"
 )
 
 // scoreFunc is a named candidate readability score.
@@ -145,7 +145,7 @@ func TestConcatScoreExperiment(t *testing.T) {
 		"construction", // 12
 	}
 
-	m := mangling.NewNameMangler()
+	m := scanner.NewMangler()
 
 	funcs := []scoreFunc{
 		{"seed", scoreSeed},
@@ -164,7 +164,7 @@ func TestConcatScoreExperiment(t *testing.T) {
 		for i, ix := range idxs {
 			idents[i] = concatScoreCorpus[ix]
 		}
-		concat := m.ToGoName(strings.Join(idents, " "))
+		concat := m.IdentExported(strings.Join(idents, " "))
 		rows = append(rows, row{idents: idents, concat: concat})
 	}
 
@@ -191,7 +191,7 @@ func TestConcatScoreExperiment(t *testing.T) {
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "\nconcat readability scores (lower = more readable), ranked by weighted\n\n")
-	fmt.Fprintf(&b, "%-30s %-24s %4s %5s %3s", "idents", "ToGoName(concat)", "len", "maxW", "n")
+	fmt.Fprintf(&b, "%-30s %-24s %4s %5s %3s", "idents", "IdentExported(concat)", "len", "maxW", "n")
 	for _, f := range funcs {
 		fmt.Fprintf(&b, " %8s", f.name)
 	}
