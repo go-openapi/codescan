@@ -339,8 +339,8 @@ func TestEnclosingFoldsOnlyTheSymbol(t *testing.T) {
 	t.Parallel()
 
 	for _, c := range []struct{ in, want string }{
-		{"go.yaml.in/yaml/v3.(*parser).parse", "go.yaml.in/yaml/v3.(*parser).parse"},
-		{"go.yaml.in/yaml/v3.(*encoder).marshal.func1", "go.yaml.in/yaml/v3.(*encoder).marshal"},
+		{"github.com/go-openapi/go-yaml/codec.(*Encoder).encodeValue", "github.com/go-openapi/go-yaml/codec.(*Encoder).encodeValue"},
+		{"github.com/go-openapi/go-yaml/codec.(*Encoder).encodeTree.func1", "github.com/go-openapi/go-yaml/codec.(*Encoder).encodeTree"},
 		{"golang.org/x/tools/go/packages.(*loader).refine.func2.1", "golang.org/x/tools/go/packages.(*loader).refine"},
 		{"go/types.(*Checker).checkFiles", "go/types.(*Checker).checkFiles"},
 		{"main.func1", "main.func1"}, // nothing in front of it to fold into

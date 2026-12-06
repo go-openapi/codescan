@@ -383,7 +383,7 @@ func (o *Overlay) sites(phase scan.PhaseProfile, exact bool) []string {
 // and the modal is deliberately not wrapped. One segment is too few, though: our own package loader and the one it
 // stands in for both end in "packages", and a run through each is exactly what a reader compares. Two segments tell
 // "internal/packages" from "go/packages" - and carry a major version along with the library it belongs to, since
-// "v3.is_space" names nothing while "yaml/v3.is_space" says which library is doing the work.
+// "v2.MarshalEncode" names nothing while "json/v2.MarshalEncode" says which library is doing the work.
 func shortFunc(name string) string {
 	i := strings.LastIndex(name, "/")
 	if i < 0 {

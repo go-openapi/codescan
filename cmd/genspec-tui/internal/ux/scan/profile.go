@@ -626,7 +626,7 @@ func startsAGoroutine(fn string) bool {
 // entrances; kept apart they are two rows the reader has to add up, and neither name says more than the function they
 // were written in. The literals are folded back into it.
 func enclosing(fn string) string {
-	// Only the symbol is walked: the path in front of it is free to carry dots of its own (go.yaml.in/yaml/v3).
+	// Only the symbol is walked: the path in front of it is free to carry dots of its own (github.com/go-openapi/go-yaml).
 	start := 0
 	if i := strings.LastIndex(fn, "/"); i >= 0 {
 		start = i + 1

@@ -170,7 +170,7 @@ func aProfile() *scan.ProfileReport {
 			}},
 			Alloc: []scan.Site{
 				{Name: "encoding/json.Marshal", Bytes: 48 * mb, Objects: 12_000},
-				{Name: "go.yaml.in/yaml/v3.yaml_emitter_emit", Bytes: 5 * mb, Objects: 21},
+				{Name: "encoding/json/v2.MarshalEncode", Bytes: 5 * mb, Objects: 21},
 			},
 		},
 	}
@@ -202,8 +202,8 @@ func TestOverlayReportsAProfiledRun(t *testing.T) {
 	assert.Contains(t, got, "what allocated it — scanning")
 	assert.Contains(t, got, "182.0 MB")
 	assert.Contains(t, got, "what allocated it — rendering")
-	assert.Contains(t, got, "yaml/v3.yaml_emitter_emit",
-		"a major-version segment keeps the package before it: v3.yaml_emitter_emit names no library")
+	assert.Contains(t, got, "json/v2.MarshalEncode",
+		"a major-version segment keeps the package before it: v2.MarshalEncode names no library")
 	assert.Contains(t, got, "estimated from sampling")
 
 	assert.Contains(t, got, "too few to rank functions",
