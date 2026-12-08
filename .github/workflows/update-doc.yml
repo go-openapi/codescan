@@ -125,6 +125,9 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.sum
       -
+        name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@7668cf11fc8d478a9a91d4039cdf9d26f98981d8 # v1.5.0
+      -
         name: Set up node
         # Pinned rather than taken from the runner image: the playground is built here
         # and nowhere else, so an image bumping its preinstalled node would move the
