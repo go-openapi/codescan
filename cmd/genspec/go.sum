@@ -9,6 +9,7 @@ github.com/go-openapi/analysis v1.0.2/go.mod h1:u2Q/Pl+DHAIZ300r9QoWTHJ8MAPN7OwL
 github.com/go-openapi/codegen/mangling v0.0.9 h1:z8/6Yy/UIs5JBK+LYun5J6x6zH40J+wCaKC80fCbnWs=
 github.com/go-openapi/codegen/mangling v0.0.9/go.mod h1:prFqcNq34x0YiZQE+hVgeZpvrg9Fkyj1MlKNc2sBbCQ=
 github.com/go-openapi/core/json v0.0.5 h1:vIrL93GKQgbyMBjgJw9skWs2uK0OTi3rFslPE49YNNQ=
+github.com/go-openapi/core/json v0.0.5/go.mod h1:iUgI9IOoocio57+WkMR3YKPVGcMYpjl9UsMRy33dUgU=
 github.com/go-openapi/errors v0.22.9 h1:HI9+SyVYiRzyeBQGv0CbWbQa+u2S0nny7G7AhY+UMiM=
 github.com/go-openapi/errors v0.22.9/go.mod h1:R73q66sXP2smzAGgFOI4nqtusRK2xN5pYCjsij+KX58=
 github.com/go-openapi/go-yaml v0.0.3 h1:oT18hq/Cz/c0eQaixGxqZ5q4prqmlRFSRixEggrumnM=
