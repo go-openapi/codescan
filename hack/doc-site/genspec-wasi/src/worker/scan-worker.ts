@@ -5,13 +5,14 @@
 // would stall the page.
 
 import {
-  WASI, File, Directory, OpenFile, ConsoleStdout, PreopenDirectory,
+  File, Directory, OpenFile, ConsoleStdout, PreopenDirectory,
 } from '@bjorn3/browser_wasi_shim';
 import type { Inode } from '@bjorn3/browser_wasi_shim';
 import type { Envelope, Progress, ScanRequest, WorkerMessage, WorkerReply } from '../lib/types';
 import { argvFor } from '../lib/flags';
 import { explain } from '../lib/errors';
 import { expectedBytes } from '../lib/format';
+import { newWasi } from '../lib/wasi';
 
 const encoder = new TextEncoder();
 
@@ -143,7 +144,7 @@ async function scan(request: ScanRequest, report: (p: Progress) => void): Promis
     tree,
   ];
 
-  const wasi = new WASI(argvFor(request.options, 'embedded'), [], fds);
+  const wasi = newWasi(argvFor(request.options, 'embedded'), fds);
 
   // Every scan needs its own instance - the artifact is a WASI command that ends at proc_exit - so
   // this cost is paid every time, unlike the compile above.
