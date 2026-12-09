@@ -11,7 +11,7 @@ import (
 )
 
 func TestClean(t *testing.T) {
-	m := scanner.NewMangler()
+	m := scanner.NewMangler(false)
 
 	cases := []struct {
 		name string
@@ -66,7 +66,7 @@ func TestClean(t *testing.T) {
 }
 
 func TestCleanLeavesInitialismCasing(t *testing.T) {
-	m := scanner.NewMangler()
+	m := scanner.NewMangler(false)
 	// Humanize keeps recognized initialisms cased; CleanGoDoc must not re-case them mid-sentence.
 	assert.Equal(t, "Serves over an HTTP server.", Clean("Serves over an [HTTPServer].", Options{Mangler: &m}))
 }

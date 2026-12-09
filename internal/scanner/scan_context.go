@@ -349,7 +349,7 @@ func NewScanCtx(opts *Options) (*ScanCtx, error) {
 		return nil, err
 	}
 
-	mangler := NewMangler()
+	mangler := NewMangler(opts.TitleCaseCapsRuns)
 
 	return &ScanCtx{
 		pkgs:           pkgs,

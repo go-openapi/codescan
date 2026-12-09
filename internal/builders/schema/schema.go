@@ -61,7 +61,7 @@ type Builder struct {
 func NewBuilder(ctx *scanner.ScanCtx, decl *scanner.EntityDecl) *Builder {
 	return &Builder{
 		Builder:        common.New(ctx, decl),
-		methodMangler:  scanner.NewMangler(),
+		methodMangler:  *ctx.Mangler(),
 		skipExtensions: ctx.SkipExtensions(),
 		emitXGoType:    ctx.EmitXGoType(),
 	}

@@ -125,6 +125,25 @@ rather than the models. The always-correct flat concat stays the default; enable
 the nested shape only when you prefer it for the over-budget tail.
 {{% /notice %}}
 
+### Words in upper case
+
+A qualified name is built from words, so codescan has to decide how to case
+each one. A known initialism (`API`, `HTTP`, `ID`) stays in upper case. Another
+word written in upper case, such as `ACME` in `ACMEChallengeType`, keeps its
+case by default:
+
+| Go types | Default | `TitleCaseCapsRuns` |
+|---|---|---|
+| `api.ACMEChallengeType`, `system.ACMEChallengeType` | `APIACMEChallengeType`, `SystemACMEChallengeType` | `APIAcmeChallengeType`, `SystemAcmeChallengeType` |
+| `api.ACMEHTTPClient`, `system.ACMEHTTPClient` | `APIACMEHTTPClient`, `SystemACMEHTTPClient` | `APIAcmehttpClient`, `SystemAcmehttpClient` |
+
+The default gives the same names as codescan v0.36.7 and earlier. Set
+`TitleCaseCapsRuns` (`-title-case-caps-runs`) to title-case these words instead.
+It changes the names of existing definitions and every `$ref` to them, so
+regenerate your clients when you turn it on. It also changes the JSON name of
+an interface method (see
+[Interface-method property names]({{% relref "interface-method-names" %}})).
+
 ## When to tune vs. let it auto-resolve
 
 - **Pin** the names that appear in your public API contract — clients,

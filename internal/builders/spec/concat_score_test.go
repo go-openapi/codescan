@@ -145,7 +145,7 @@ func TestConcatScoreExperiment(t *testing.T) {
 		"construction", // 12
 	}
 
-	m := scanner.NewMangler()
+	m := scanner.NewMangler(false)
 
 	funcs := []scoreFunc{
 		{"seed", scoreSeed},

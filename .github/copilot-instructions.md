@@ -61,7 +61,7 @@ Fixtures:
   `PruneUnusedModels`, `InputSpec` overlay, plus feature flags grouped by concern:
   - alias / `$ref` siblings: `RefAliases`, `TransparentAliases`, `DescWithRef` (deprecated),
     `EmitRefSiblings`, `SkipAllOfCompounding`, `DefaultAllOfForEmbeds`.
-  - naming: `NameFromTags`, `SkipJSONifyInterfaceMethods`, `NameConcatBudget`, `EmitHierarchicalNames`.
+  - naming: `NameFromTags`, `SkipJSONifyInterfaceMethods`, `NameConcatBudget`, `EmitHierarchicalNames`, `TitleCaseCapsRuns`.
   - descriptions / comments: `SingleLineCommentAsDescription`, `AfterDeclComments`, `CleanGoDoc`.
   - extensions / output: `SetXNullableForPointers`, `EmitXGoType`, `SkipEnumDescriptions`, `SkipExtensions`.
   - callbacks: `OnDiagnostic` (sole output channel — codescan never writes to stdout/stderr),

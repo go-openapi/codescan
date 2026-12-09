@@ -1,5 +1,5 @@
-github.com/go-openapi/codegen/mangling v0.0.9 h1:z8/6Yy/UIs5JBK+LYun5J6x6zH40J+wCaKC80fCbnWs=
-github.com/go-openapi/codegen/mangling v0.0.9/go.mod h1:prFqcNq34x0YiZQE+hVgeZpvrg9Fkyj1MlKNc2sBbCQ=
+github.com/go-openapi/codegen/mangling v0.0.11 h1:NBTWzVu7gYkAXqq8sZIjGUOeXznt9FZ19KD1l8y1ycc=
+github.com/go-openapi/codegen/mangling v0.0.11/go.mod h1:bI5e9Nzhdg88KjEZA68QTHTNMLm5dyArdrFcMHfc4h8=
 github.com/go-openapi/core/json v0.0.5 h1:vIrL93GKQgbyMBjgJw9skWs2uK0OTi3rFslPE49YNNQ=
 github.com/go-openapi/core/json v0.0.5/go.mod h1:iUgI9IOoocio57+WkMR3YKPVGcMYpjl9UsMRy33dUgU=
 github.com/go-openapi/go-yaml v0.0.3 h1:oT18hq/Cz/c0eQaixGxqZ5q4prqmlRFSRixEggrumnM=
