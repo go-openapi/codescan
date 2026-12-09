@@ -306,6 +306,47 @@ type Dog struct {
 ` },
     ],
   },
+  {
+    id: "naming",
+    title: "Naming",
+    blurb: "Names codescan builds: a package prefix on a name collision, and JSON names for interface methods.",
+    files: () => [
+      { path: "go.mod", text: `module example.com/naming
+
+go 1.25.0
+` },
+      { path: "api/challenge.go", text: `// Package api is the public half of the service.
+package api
+
+// ACMEChallengeType is how a certificate request proves who owns a domain.
+//
+// swagger:model
+type ACMEChallengeType string
+
+// Account is what a client holds.
+//
+// swagger:model
+type Account interface {
+	// The account's identifier
+	ID() string
+
+	// The ACME directory the account registered with
+	GetACME() string
+
+	// When the account was opened
+	CreatedAt() string
+}
+` },
+      { path: "system/challenge.go", text: `// Package system is the operator's half. It declares a type of the same name as api does.
+package system
+
+// ACMEChallengeType is the challenge the operator configured.
+//
+// swagger:model
+type ACMEChallengeType string
+` },
+    ],
+  },
 ];
 
 /** What opens on a cold visit. Models first: it is the smallest complete thing codescan does. */

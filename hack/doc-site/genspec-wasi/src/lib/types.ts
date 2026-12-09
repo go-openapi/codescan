@@ -14,6 +14,8 @@ export type ScanOptions = {
   transparentAliases: boolean;
   setXNullableForPointers: boolean;
   skipExtensions: boolean;
+  titleCaseCapsRuns: boolean;
+  skipJSONifyInterfaceMethods: boolean;
   buildTags: string;
 };
 
@@ -24,6 +26,8 @@ export const defaultOptions: ScanOptions = {
   transparentAliases: false,
   setXNullableForPointers: false,
   skipExtensions: false,
+  titleCaseCapsRuns: false,
+  skipJSONifyInterfaceMethods: false,
   buildTags: '',
 };
 

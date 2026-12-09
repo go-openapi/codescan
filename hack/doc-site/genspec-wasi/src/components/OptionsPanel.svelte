@@ -10,6 +10,8 @@
     ['transparentAliases', 'Transparent aliases', 'aliases never produce a definition'],
     ['setXNullableForPointers', 'x-nullable for pointers', 'mark pointer fields nullable'],
     ['skipExtensions', 'Skip extensions', 'suppress the x-go-* vendor extensions'],
+    ['titleCaseCapsRuns', 'Title-case caps runs', 'ACME in a built name becomes Acme: APIAcmeType, getAcme'],
+    ['skipJSONifyInterfaceMethods', 'Verbatim interface methods', 'name a property after its method: GetACME, not getACME'],
   ] as const;
 </script>
 
