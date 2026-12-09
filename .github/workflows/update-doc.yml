@@ -144,9 +144,8 @@ jobs:
           # command in the workspace would fail on them. The playground needs the root module
           # alone, which is what turning the workspace off leaves.
           GOWORK: off
+        working-directory: ./hack/doc-site/genspec-wasi
         run: |
-          cd hack/doc-site/genspec-wasi
-
           # npm ci rather than npm install: the lock file is what makes this reproducible, and a
           # doc build is not the place to pick up a new minor.
           npm ci
@@ -158,14 +157,13 @@ jobs:
           test -f ../hugo/themes/codescan-static/playground/genspec-wasi.wasm
       -
         name: Prepare config
+        working-directory: ./hack/doc-site/hugo
         run: |
           # Builds a commit-dependant extra config to inject parameterization.
           # HUGO doesn't support config from the command line.
           #
           # Set specific parameters that are used in some parameterized document.
           # This is used to keep up-to-date installation instructions.
-          cd hack/doc-site/hugo
-
           ROOT=$(git rev-parse --show-toplevel)
           VERSION_MESSAGE="Documentation set for latest master."
           REQUIRED_GO_VERSION=$(grep "^go\s" "${ROOT}"/go.mod|cut -d" " -f2)
@@ -185,20 +183,24 @@ jobs:
             | sed "s|{{ BUILD_TIME }}|${BUILD_TIME}|g" \
             > codescan.yaml
       -
-        name: Build site with Hugo
-        uses: crazy-max/ghaction-hugo@d629f74d3e4a9da53050610da35a59863ab9b26c # v3.3.0
+        name: Install Hugo
+        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
-          version: v0.153.3  # <- pin the HUGO version, as they often break things
+          hugo-version: '0.153.3'  # <- pin the HUGO version, as they often break things
           extended: true
-          args: >
-            --config hugo.yaml,codescan.yaml
-            --buildDrafts
-            --cleanDestinationDir
-            --minify
-            --printPathWarnings
-            --ignoreCache
-            --noBuildLock
-            --logLevel info
+      -
+        name: Build doc site with Hugo
+        working-directory: ./hack/doc-site/hugo
+        run: |
+          hugo \
+            --config hugo.yaml,codescan.yaml \
+            --buildDrafts \
+            --cleanDestinationDir \
+            --minify \
+            --printPathWarnings \
+            --ignoreCache \
+            --noBuildLock \
+            --logLevel info \
             --source ${{ github.workspace }}/hack/doc-site/hugo
       -
         name: Upload artifact
