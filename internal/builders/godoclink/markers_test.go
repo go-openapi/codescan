@@ -20,7 +20,7 @@ func fakeResolver(table map[string]Resolution) Resolver {
 }
 
 func TestClean_EmitsMarkersForResolvableLinks(t *testing.T) {
-	m := scanner.NewMangler()
+	m := scanner.NewMangler(false)
 	resolve := fakeResolver(map[string]Resolution{
 		"Person":         {DefKey: "x/models/Person"},
 		"Order.CustName": {DefKey: "x/models/Order", Suffix: ".customer_name"},
@@ -39,7 +39,7 @@ func TestClean_EmitsMarkersForResolvableLinks(t *testing.T) {
 }
 
 func TestClean_LeadingSelfNameMarker(t *testing.T) {
-	m := scanner.NewMangler()
+	m := scanner.NewMangler(false)
 	out := Clean("Widget is owned by a [Person].",
 		Options{
 			Mangler:  &m,
@@ -52,7 +52,7 @@ func TestClean_LeadingSelfNameMarker(t *testing.T) {
 }
 
 func TestClean_NoSelfMarkerWithoutResolver(t *testing.T) {
-	m := scanner.NewMangler()
+	m := scanner.NewMangler(false)
 	// With no Resolver, the leading self-name is left verbatim (its exposed name is unknowable) and links are humanized
 	// — the P1 / live behaviour.
 	out := Clean("Widget is owned by a [Person].",
@@ -63,7 +63,7 @@ func TestClean_NoSelfMarkerWithoutResolver(t *testing.T) {
 }
 
 func TestSubstituteMarkers_RoundTrip(t *testing.T) {
-	m := scanner.NewMangler()
+	m := scanner.NewMangler(false)
 	resolve := fakeResolver(map[string]Resolution{
 		"Person":         {DefKey: "x/Person"},
 		"Order.CustName": {DefKey: "x/Order", Suffix: ".customer_name"},

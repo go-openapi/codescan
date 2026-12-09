@@ -1120,6 +1120,13 @@ no-override fallback. The on/off contract is pinned by
 `testdata/enhancements/interface-no-mangle/` +
 `integration/coverage_skip_jsonify_interface_test.go`.
 
+`methodMangler` is the scan's shared mangler (`ScanCtx.Mangler`), so
+**`Options.TitleCaseCapsRuns`** applies here too: by default a word in
+upper case that is not a known initialism keeps its case (`GetACME` →
+`getACME`); with the option it is title-cased (`getAcme`). Pinned by
+`testdata/enhancements/caps-runs/` +
+`integration/coverage_caps_runs_test.go`.
+
 ### `swagger:name X` is verbatim
 
 When the author provides `swagger:name X` on an interface method,

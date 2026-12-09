@@ -295,6 +295,11 @@ and is what `internal/scanner/README.md#loader` cites for its figures.
     groups as nested container definitions (`#/definitions/<pkg>/<Name>`) instead
     of long flat concats. Default off because nested pointers only resolve under
     `ExpandSpec` and confuse definition-enumerating consumers (e.g. go-swagger codegen).
+  - `TitleCaseCapsRuns` — opt-in (default false): title-case a word in upper case
+    that is not a known initialism, in a collision-prefixed definition name
+    (`APIAcmeChallengeType`) and an interface method's JSON name (`getAcme`). The
+    default keeps it (`APIACMEChallengeType`, `getACME`), as swag/mangling did.
+    Drives `mangling.WithKeepCapsRuns` in `scanner.NewMangler`. go-openapi/codescan#199.
   - `SkipExtensions` — suppress `x-go-*` vendor extensions.
   - `OnDiagnostic` — callback sink for all scan-time observations (the only output
     channel; codescan never writes to stdout/stderr).

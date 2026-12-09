@@ -1,0 +1,58 @@
+{
+  "swagger": "2.0",
+  "paths": {},
+  "definitions": {
+    "APIAcmeChallengeType": {
+      "type": "string",
+      "title": "ACMEChallengeType is a challenge type.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/caps-runs/api"
+    },
+    "APIAcmehttpClient": {
+      "type": "object",
+      "title": "ACMEHTTPClient puts an unknown word in upper case next to a known initialism.",
+      "properties": {
+        "challenge": {
+          "$ref": "#/definitions/APIAcmeChallengeType"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/caps-runs/api"
+    },
+    "Account": {
+      "type": "object",
+      "title": "Account is a model whose interface methods hold words in upper case.",
+      "properties": {
+        "acmeChallenge": {
+          "description": "ACMEChallenge gives \"acmeChallenge\" either way: a leading word is lower-cased whole.",
+          "type": "string",
+          "x-go-name": "ACMEChallenge"
+        },
+        "getAcme": {
+          "description": "GetACME gives \"getACME\" by default, \"getAcme\" with TitleCaseCapsRuns.",
+          "type": "string",
+          "x-go-name": "GetACME"
+        },
+        "getHttpStatus": {
+          "description": "GetHTTPStatus gives \"getHttpStatus\" either way: a known initialism is cased as a word.",
+          "type": "string",
+          "x-go-name": "GetHTTPStatus"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/caps-runs"
+    },
+    "SystemAcmeChallengeType": {
+      "type": "string",
+      "title": "ACMEChallengeType is a challenge type.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/caps-runs/system"
+    },
+    "SystemAcmehttpClient": {
+      "type": "object",
+      "title": "ACMEHTTPClient puts an unknown word in upper case next to a known initialism.",
+      "properties": {
+        "challenge": {
+          "$ref": "#/definitions/SystemAcmeChallengeType"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/caps-runs/system"
+    }
+  }
+}

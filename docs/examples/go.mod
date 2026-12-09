@@ -14,7 +14,7 @@ require (
 )
 
 require (
-	github.com/go-openapi/codegen/mangling v0.0.9 // indirect
+	github.com/go-openapi/codegen/mangling v0.0.11 // indirect
 	github.com/go-openapi/core/json v0.0.5 // indirect
 	github.com/go-openapi/errors v0.22.9 // indirect
 	github.com/go-openapi/go-yaml v0.0.3 // indirect

@@ -106,6 +106,10 @@ var boolOptions = []option[bool]{ //nolint:gochecknoglobals // the flag table, r
 		func(o *Options) *bool { return &o.SkipJSONifyInterfaceMethods },
 	},
 	{
+		sectionEmit, "title-case-caps-runs", false, "title-case a word in upper case in a built name: APIAcmeType, not APIACMEType",
+		func(o *Options) *bool { return &o.TitleCaseCapsRuns },
+	},
+	{
 		sectionEmit, "emit-hierarchical-names", false, "emit over-budget collision groups as nested definitions",
 		func(o *Options) *bool { return &o.EmitHierarchicalNames },
 	},

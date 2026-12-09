@@ -43,6 +43,12 @@ Reading the two panes:
   mangler, so the flag never touches it (and never re-mangles it to
   `explicitName`).
 
+A word written in upper case that is not a known initialism keeps its case
+after the first word: `GetACME()` → `getACME`. Set `TitleCaseCapsRuns` to get
+`getAcme`. The first word is lower-cased whole either way: `ACMEChallenge()` →
+`acmeChallenge`. A known initialism is cased like any other word:
+`GetHTTPStatus()` → `getHttpStatus`.
+
 {{% notice style="note" %}}
 This flag only affects **interface methods**, which have no JSON serialization to
 mirror. Struct-field property names are untouched — they always reflect what

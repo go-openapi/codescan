@@ -116,6 +116,7 @@ func New(cfg *codescan.Options) Overlay {
 
 			// Naming.
 			{groupNaming, "EmitHierarchicalNames", "nest colliding names, not concats", &cfg.EmitHierarchicalNames, nil},
+			{groupNaming, "TitleCaseCapsRuns", "ACME in a built name becomes Acme", &cfg.TitleCaseCapsRuns, nil},
 			{
 				groupNaming, "SkipJSONifyInterfaceMethods", "interface methods keep their names",
 				&cfg.SkipJSONifyInterfaceMethods, nil,
