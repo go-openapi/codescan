@@ -33,6 +33,13 @@ describe('argvFor', () => {
     expect(argv).toContain('-ref-aliases=true');
   });
 
+  it('passes the naming options under their real flag names', () => {
+    const argv = argvFor({ ...defaultOptions, titleCaseCapsRuns: true, skipJSONifyInterfaceMethods: true }, 'embedded');
+
+    expect(argv).toContain('-title-case-caps-runs=true');
+    expect(argv).toContain('-skip-jsonify-interface-methods=true');
+  });
+
   it('says nothing about the standard library when the artifact carries its own copy', () => {
     // The embedded archive is picked up by the command itself. Naming a flag here would either
     // point at a path that is not mounted, or turn on the degraded mode we are trying to leave.

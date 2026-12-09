@@ -10,6 +10,8 @@ const booleans: Array<[keyof ScanOptions, string]> = [
   ['transparentAliases', 'transparent-aliases'],
   ['setXNullableForPointers', 'set-x-nullable-for-pointers'],
   ['skipExtensions', 'skip-extensions'],
+  ['titleCaseCapsRuns', 'title-case-caps-runs'],
+  ['skipJSONifyInterfaceMethods', 'skip-jsonify-interface-methods'],
 ];
 
 // argvFor renders the command line the guest sees. The guest has no toolchain and nothing mounted
