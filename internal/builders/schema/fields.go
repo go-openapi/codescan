@@ -27,7 +27,7 @@ type fieldCarrier struct {
 	afld      *ast.Field // AST field, used for block-comment lookup
 	fd        fieldDoc   // pre-scanned doc-comment signals
 	isString  bool       // JSON tag's ",string" option (struct only)
-	omitEmpty bool       // affects the nullable rule (struct only)
+	omittable bool       // json tag has ,omitempty or ,omitzero: affects the nullable rule (struct only)
 }
 
 // propOwner records the writer of a property: the Go field name and the embed-recursion depth at
@@ -128,7 +128,7 @@ func (s *Builder) applyFieldCarrier(c fieldCarrier, target *oaispec.Schema, name
 	if ps.Ref.String() == "" && c.name != c.goName {
 		resolvers.AddExtension(&ps.VendorExtensible, "x-go-name", c.goName, s.skipExtensions)
 	}
-	if _, isPointer := c.propType.(*types.Pointer); isPointer && !c.omitEmpty {
+	if _, isPointer := c.propType.(*types.Pointer); isPointer && !c.omittable {
 		s.applyNullable(&ps)
 	}
 
@@ -265,7 +265,7 @@ func (s *Builder) structFieldCarrier(fld *types.Var, decl *scanner.EntityDecl, t
 		return fieldCarrier{}, false, nil
 	}
 
-	name, ignore, isString, omitEmpty, err := resolvers.ParseFieldTag(afld, fld.Name(), s.Ctx.NameFromTags())
+	name, ignore, isString, omittable, err := resolvers.ParseFieldTag(afld, fld.Name(), s.Ctx.NameFromTags())
 	if err != nil {
 		return fieldCarrier{}, false, err
 	}
@@ -297,7 +297,7 @@ func (s *Builder) structFieldCarrier(fld *types.Var, decl *scanner.EntityDecl, t
 		afld:      afld,
 		fd:        fd,
 		isString:  isString,
-		omitEmpty: omitEmpty,
+		omittable: omittable,
 	}, true, nil
 }
 

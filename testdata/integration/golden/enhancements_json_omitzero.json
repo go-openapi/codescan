@@ -1,0 +1,58 @@
+{
+  "swagger": "2.0",
+  "paths": {},
+  "definitions": {
+    "Item": {
+      "type": "object",
+      "title": "Item mixes pointers with every json omission option.",
+      "properties": {
+        "both": {
+          "description": "Both is dropped when nil.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Both"
+        },
+        "leaf": {
+          "$ref": "#/definitions/Leaf"
+        },
+        "omitEmpty": {
+          "description": "OmitEmpty is dropped when nil.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "OmitEmpty"
+        },
+        "omitZero": {
+          "description": "OmitZero is dropped when nil.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "OmitZero"
+        },
+        "plain": {
+          "description": "Plain is always written, as null when nil.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Plain",
+          "x-nullable": true
+        },
+        "value": {
+          "description": "Value is not a pointer: never nullable.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Value"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/json-omitzero"
+    },
+    "Leaf": {
+      "type": "object",
+      "title": "Leaf is embedded by name in Item.",
+      "properties": {
+        "note": {
+          "type": "string",
+          "x-go-name": "Note"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/json-omitzero"
+    }
+  }
+}

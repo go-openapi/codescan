@@ -27,8 +27,9 @@ codescan.Run(&codescan.Options{
 ```
 
 {{% notice style="info" %}}
-**`omitempty` changes the meaning.** A pointer field tagged
-`json:"…,omitempty"` is treated as *optional* (may be absent) rather than
-*nullable* (may be `null`), so it does **not** receive `x-nullable` even with the
-option on. Drop `omitempty` when you mean the value can be present-but-null.
+**`omitempty` and `omitzero` change the meaning.** A pointer field tagged
+`json:"…,omitempty"` or `json:"…,omitzero"` is treated as *optional* (may be
+absent) rather than *nullable* (may be `null`), so it does **not** receive
+`x-nullable` even with the option on. Drop the option when you mean the value can
+be present-but-null.
 {{% /notice %}}
