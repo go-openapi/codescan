@@ -41,6 +41,9 @@ export function argvFor(options: ScanOptions, stdlib: 'embedded' | 'mounted' | '
   if (options.buildTags.trim()) {
     argv.push('-build-tags', options.buildTags.trim());
   }
+  if (options.validationTags.trim()) {
+    argv.push('-validation-tags', options.validationTags.trim());
+  }
   argv.push('-workdir', '/src', './...');
 
   return argv;

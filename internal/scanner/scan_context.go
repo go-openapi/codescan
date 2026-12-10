@@ -465,6 +465,10 @@ func (s *ScanCtx) InferRequired() bool {
 	return s.opts.InferRequired
 }
 
+func (s *ScanCtx) ValidationTags() []string {
+	return s.opts.ValidationTags
+}
+
 func (s *ScanCtx) SingleLineCommentAsDescription() bool {
 	return s.opts.SingleLineCommentAsDescription
 }

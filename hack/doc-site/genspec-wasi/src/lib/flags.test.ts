@@ -65,6 +65,13 @@ describe('argvFor', () => {
     expect(argvFor({ ...defaultOptions, buildTags: ' integration ' }, 'embedded')).toContain('integration');
   });
 
+  it('omits validation tags when there are none, and passes them under their real flag name', () => {
+    expect(argvFor(defaultOptions, 'embedded')).not.toContain('-validation-tags');
+    const argv = argvFor({ ...defaultOptions, validationTags: ' binding,validate ' }, 'embedded');
+    expect(argv).toContain('-validation-tags');
+    expect(argv).toContain('binding,validate');
+  });
+
   it('ends with the working directory and the pattern', () => {
     expect(argvFor(defaultOptions, 'embedded').slice(-3)).toEqual(['-workdir', '/src', './...']);
   });

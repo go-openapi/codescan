@@ -365,6 +365,13 @@ const (
 	//
 	// Warning.
 	CodeIneffectiveAnnotation Code = "scan.ineffective-annotation"
+
+	// CodeInvalidValidationTag fires when a struct tag named in Options.ValidationTags (`binding:`,
+	// `validate:`) is one go-playground/validator would refuse to parse: an empty entry or rule name,
+	// `keys` not right after `dive`, `endkeys` without `keys`. The tag is skipped.
+	//
+	// Warning.
+	CodeInvalidValidationTag Code = "scan.invalid-validation-tag"
 )
 
 // Diagnostic is one observation about a comment block.

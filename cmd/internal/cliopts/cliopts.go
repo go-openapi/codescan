@@ -222,6 +222,12 @@ var listOptions = []listOption{ //nolint:gochecknoglobals // the flag table, rea
 		field:   func(o *Options) *[]string { return &o.ExcludeTags },
 	},
 	{
+		name:    "validation-tags",
+		section: sectionEmit,
+		help:    `comma-separated struct tags read as go-playground/validator rules ("binding" for gin, "validate")`,
+		field:   func(o *Options) *[]string { return &o.ValidationTags },
+	},
+	{
 		name:    "name-from-tags",
 		section: sectionEmit,
 		help: `ordered struct tags a field's name derives from (default "json"; pass empty to use the Go` + "\n" +

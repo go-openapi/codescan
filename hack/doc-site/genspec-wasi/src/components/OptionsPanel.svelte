@@ -30,6 +30,11 @@
     <input type="text" bind:value={playground.options.buildTags} placeholder="e.g. integration" />
   </label>
 
+  <label class="text">
+    <span>Validation tags</span>
+    <input type="text" bind:value={playground.options.validationTags} placeholder="e.g. binding,validate" />
+  </label>
+
   <p class="muted">
     The standard library is synthesized rather than read, so structural detail is lost — see the
     <code>-stub-stdlib</code> advisory.
