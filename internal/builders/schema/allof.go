@@ -88,11 +88,19 @@ func (s *Builder) scanEmbeddedFields(
 		if target == nil {
 			target = &oaispec.Schema{}
 		}
+		// A `required:` annotation on the embed applies to the properties it contributes
+		// (go-swagger#2701), here those of its allOf member.
+		saved := s.embedInherited
+		s.embedInherited = s.ReadEmbedInheritance(afld.Doc, saved)
 		var newSch oaispec.Schema
 		buildErr := s.buildAllOf(fld.Type(), &newSch)
+		s.embedInherited = saved
 		restoreOmits()
 		if buildErr != nil {
 			return nil, false, buildErr
+		}
+		if newSch.Ref.String() != "" {
+			s.warnRequiredBehindRef(afld, fld)
 		}
 
 		if fd.AllOfClass != "" {
@@ -129,6 +137,20 @@ func (s *Builder) warnIneffectiveEmbedAnnotations(afld *ast.Field, fd fieldDoc) 
 	s.RecordDiagnostic(grammar.Warnf(s.Ctx.PosOf(afld.Pos()), grammar.CodeIneffectiveAnnotation,
 		"%s on an embedded field has no effect and is ignored; annotate the embedded type's own "+
 			"declaration instead", strings.Join(annotations, " and ")))
+}
+
+// warnRequiredBehindRef reports a `required:` annotation on an embed composed as a $ref allOf member.
+//
+// The member's properties belong to the shared definition it references, which other schemas use
+// too, so the annotation cannot mark them required.
+func (s *Builder) warnRequiredBehindRef(afld *ast.Field, fld *types.Var) {
+	if !s.ParseBlock(afld.Doc).Has(grammar.KwRequired) {
+		return
+	}
+
+	s.RecordDiagnostic(grammar.Warnf(s.Ctx.PosOf(afld.Pos()), grammar.CodeIneffectiveAnnotation,
+		"required: on an embedded field has no effect when %s is composed as a $ref allOf member; "+
+			"mark the fields required on its own declaration instead", typeLabel(fld.Type())))
 }
 
 // buildPlainEmbed handles an anonymous embed that carries no `swagger:allOf` annotation, returning

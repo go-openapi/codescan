@@ -358,7 +358,8 @@ const (
 	// CodeIneffectiveAnnotation fires when an annotation is well-formed and recognised, but the position it was written in
 	// does not consult it — so it is accepted, validated, and discarded.
 	//
-	// Currently: `swagger:strfmt` / `swagger:type` in the doc comment of an EMBEDDED field.
+	// Currently: `swagger:strfmt` / `swagger:type` in the doc comment of an EMBEDDED field, and `required:` on an
+	// embedded field composed as a $ref allOf member, whose properties belong to the shared definition.
 	// On a regular field both are honoured, which makes the silence misleading; an embed contributes its type's
 	// shape, and the embedded type's own declaration fixes that shape, never the embedding site.
 	//

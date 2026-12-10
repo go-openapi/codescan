@@ -257,11 +257,17 @@ and is what `internal/scanner/README.md#loader` cites for its figures.
     Json-named embeds (go-swagger#2038) and interface embeds are unaffected;
     `swagger:allOf` already wins. See `internal/builders/schema/README.md#allof`.
   - `SetXNullableForPointers` — emit `x-nullable: true` on pointer fields.
+  - `InferRequired` — opt-in (default false): a struct field's property is
+    required unless the field is a pointer, its json tag has `,omitempty` /
+    `,omitzero`, or its comment sets `x-nullable`/`x-isnullable: true`,
+    `readOnly: true`, a `default:` or `required:` (which always wins). Schema
+    properties only: not interface methods, non-body parameters or response
+    headers. go-swagger#3275. See `internal/builders/schema/README.md#infer-required`.
   - `NameFromTags` — ordered list of struct-tag types a field's emitted name is
     derived from (schema properties, parameters, response headers). First listed
     tag that supplies a usable name wins. nil/unset ⇒ `["json"]` (historic);
     explicit empty slice ⇒ Go field name. Only the name; encoding/json directives
-    (`-`, `,omitempty`, `,string`) always come from the `json` tag. e.g.
+    (`-`, `,omitempty`, `,omitzero`, `,string`) always come from the `json` tag. e.g.
     `["form","json"]` for gin (go-swagger#2912/#1391).
   - `SkipJSONifyInterfaceMethods` — opt out (default false) of the auto-jsonify
     mangler on interface-method property names (`ID`→`id`, `CreatedAt`→`createdAt`).

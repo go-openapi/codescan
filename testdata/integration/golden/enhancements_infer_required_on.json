@@ -1,0 +1,340 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/items": {
+      "post": {
+        "tags": [
+          "items"
+        ],
+        "operationId": "createItem",
+        "parameters": [
+          {
+            "type": "boolean",
+            "x-go-name": "Verbose",
+            "description": "Verbose is a query parameter: the inference leaves it alone.",
+            "name": "verbose",
+            "in": "query"
+          },
+          {
+            "x-go-name": "Body",
+            "description": "Body is the payload.",
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Payload"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "created"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Base": {
+      "type": "object",
+      "title": "Base is embedded without a name: its fields are promoted and keep their own tags.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "description": "ID is required.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ID"
+        },
+        "label": {
+          "description": "Label is optional.",
+          "type": "string",
+          "x-go-name": "Label"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    },
+    "Embedding": {
+      "type": "object",
+      "title": "Embedding mixes the embed shapes.",
+      "required": [
+        "id",
+        "maybe",
+        "other",
+        "own"
+      ],
+      "properties": {
+        "holder": {
+          "$ref": "#/definitions/Holder"
+        },
+        "id": {
+          "description": "ID is required.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ID"
+        },
+        "label": {
+          "description": "Label is optional.",
+          "type": "string",
+          "x-go-name": "Label"
+        },
+        "maybe": {
+          "description": "Maybe would be optional, but the embed is required.",
+          "type": "string",
+          "x-go-name": "Maybe"
+        },
+        "other": {
+          "$ref": "#/definitions/Other"
+        },
+        "own": {
+          "description": "Own is required.",
+          "type": "string",
+          "x-go-name": "Own"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    },
+    "Extra": {
+      "type": "object",
+      "title": "Extra is embedded with required: true, which makes every promoted field required.",
+      "properties": {
+        "maybe": {
+          "description": "Maybe would be optional, but the embed is required.",
+          "type": "string",
+          "x-go-name": "Maybe"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    },
+    "Holder": {
+      "type": "object",
+      "title": "Holder is embedded as a pointer under a json name.",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "x-go-name": "Value"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    },
+    "Item": {
+      "type": "object",
+      "title": "Item has one field per row of the rule.",
+      "required": [
+        "scalar",
+        "struct",
+        "slice",
+        "map",
+        "any",
+        "NoTag",
+        "notNullable",
+        "explicitRequired",
+        "inline"
+      ],
+      "properties": {
+        "NoTag": {
+          "description": "NoTag is required, under its Go name.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "any": {
+          "description": "Any is required.",
+          "x-go-name": "Any"
+        },
+        "default": {
+          "description": "Default is optional.",
+          "type": "integer",
+          "format": "int64",
+          "default": 3,
+          "x-go-name": "Default"
+        },
+        "explicitOptional": {
+          "description": "ExplicitOptional is optional: the comment wins.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ExplicitOptional"
+        },
+        "explicitRequired": {
+          "description": "ExplicitRequired is required: the comment wins over the pointer.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ExplicitRequired"
+        },
+        "inline": {
+          "description": "Inline is required, and so is its field A.",
+          "type": "object",
+          "required": [
+            "a"
+          ],
+          "properties": {
+            "a": {
+              "type": "string",
+              "x-go-name": "A"
+            },
+            "b": {
+              "type": "string",
+              "x-go-name": "B"
+            }
+          },
+          "x-go-name": "Inline"
+        },
+        "isNullable": {
+          "description": "IsNullable is optional.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-go-name": "IsNullable",
+          "x-isnullable": true
+        },
+        "map": {
+          "description": "Map is required.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "x-go-name": "Map"
+        },
+        "notNullable": {
+          "description": "NotNullable is required: x-nullable is false.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-go-name": "NotNullable",
+          "x-nullable": false
+        },
+        "nullable": {
+          "description": "Nullable is optional.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-go-name": "Nullable",
+          "x-nullable": true
+        },
+        "omitEmpty": {
+          "description": "OmitEmpty is optional.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "OmitEmpty"
+        },
+        "omitZero": {
+          "$ref": "#/definitions/Leaf"
+        },
+        "pointer": {
+          "description": "Pointer is optional.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Pointer"
+        },
+        "readOnly": {
+          "description": "ReadOnly is optional.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ReadOnly",
+          "readOnly": true
+        },
+        "refReadOnly": {
+          "description": "RefReadOnly is optional: readOnly moves into an allOf wrapper around the $ref.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Leaf"
+            },
+            {
+              "readOnly": true
+            }
+          ],
+          "x-go-name": "RefReadOnly"
+        },
+        "scalar": {
+          "description": "Scalar is required.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Scalar"
+        },
+        "slice": {
+          "description": "Slice is required: a nil slice is written as null, but the key is there.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-go-name": "Slice"
+        },
+        "struct": {
+          "$ref": "#/definitions/Leaf"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    },
+    "Leaf": {
+      "type": "object",
+      "title": "Leaf is referenced by several fields.",
+      "required": [
+        "note"
+      ],
+      "properties": {
+        "note": {
+          "type": "string",
+          "x-go-name": "Note"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    },
+    "Other": {
+      "type": "object",
+      "title": "Other is embedded under a json name.",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "x-go-name": "Value"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    },
+    "Payload": {
+      "type": "object",
+      "title": "Payload is the body of createItem: its schema gets inferred required.",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "Name is required.",
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "note": {
+          "description": "Note is optional.",
+          "type": "string",
+          "x-go-name": "Note"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    },
+    "Shape": {
+      "type": "object",
+      "title": "Shape is an interface model: its methods get no inferred required.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "sides": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Sides"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/infer-required"
+    }
+  }
+}

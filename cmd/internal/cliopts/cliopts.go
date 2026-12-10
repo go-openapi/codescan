@@ -76,6 +76,10 @@ var boolOptions = []option[bool]{ //nolint:gochecknoglobals // the flag table, r
 		func(o *Options) *bool { return &o.SetXNullableForPointers },
 	},
 	{
+		sectionEmit, "infer-required", false, "make a field required unless it is a pointer, omitempty/omitzero, nullable, readOnly or has a default",
+		func(o *Options) *bool { return &o.InferRequired },
+	},
+	{
 		sectionEmit, "skip-extensions", false, "omit the x-go-* vendor extensions",
 		func(o *Options) *bool { return &o.SkipExtensions },
 	},

@@ -40,6 +40,12 @@ describe('argvFor', () => {
     expect(argv).toContain('-skip-jsonify-interface-methods=true');
   });
 
+  it('passes infer-required under its real flag name', () => {
+    const argv = argvFor({ ...defaultOptions, inferRequired: true }, 'embedded');
+
+    expect(argv).toContain('-infer-required=true');
+  });
+
   it('says nothing about the standard library when the artifact carries its own copy', () => {
     // The embedded archive is picked up by the command itself. Naming a flag here would either
     // point at a path that is not mounted, or turn on the degraded mode we are trying to leave.

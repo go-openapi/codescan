@@ -433,6 +433,25 @@ type Options struct {
 	// See go-swagger/go-swagger#2924.
 	EmitXGoType bool
 
+	// InferRequired puts a struct field's property in the enclosing schema's `required` list when
+	// nothing about the field allows it to be missing. The property stays optional when:
+	//
+	//   - the field is a pointer;
+	//   - its json tag has `,omitempty` or `,omitzero`;
+	//   - its comment sets `x-nullable: true` or `x-isnullable: true`;
+	//   - its comment sets `readOnly: true` or a `default:`;
+	//   - its comment has a `required:` line, which always wins, true or false.
+	//
+	// Slices, maps and interfaces without `,omitempty` are required: encoding/json writes their key
+	// even when the value is nil (as null).
+	//
+	// Only schema properties built from struct fields are inferred: not interface-method properties,
+	// not `swagger:parameters` fields other than a body schema, not response headers.
+	//
+	// false (default) keeps `required` to the explicit `required: true` annotations.
+	// See go-swagger/go-swagger#3275.
+	InferRequired bool
+
 	// SingleLineCommentAsDescription routes a single-line doc comment to the object's `description`
 	// regardless of trailing punctuation, never to `title` / `summary`.
 	//

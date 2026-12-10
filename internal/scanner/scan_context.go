@@ -461,6 +461,10 @@ func (s *ScanCtx) EmitXGoType() bool {
 	return s.opts.EmitXGoType
 }
 
+func (s *ScanCtx) InferRequired() bool {
+	return s.opts.InferRequired
+}
+
 func (s *ScanCtx) SingleLineCommentAsDescription() bool {
 	return s.opts.SingleLineCommentAsDescription
 }

@@ -133,6 +133,7 @@ func New(cfg *codescan.Options) Overlay {
 
 			// Types & extensions.
 			{groupTypes, "SetXNullableForPointers", "pointer fields get x-nullable", &cfg.SetXNullableForPointers, nil},
+			{groupTypes, "InferRequired", "required unless pointer or omitempty", &cfg.InferRequired, nil},
 			{groupTypes, "SkipExtensions", "omit x-go-* vendor extensions", depSkipExtensions, nil},
 			{
 				groupTypes, "EmitXGoType", "stamp x-go-type on definitions", &cfg.EmitXGoType,

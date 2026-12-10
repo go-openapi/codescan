@@ -28,6 +28,36 @@
       },
       "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/embed-inheritance"
     },
+    "Gadget": {
+      "description": "Gadget embeds the Part model with a `required:` annotation. Promoted (the\ndefault), the copied code is required on Gadget. Under DefaultAllOfForEmbeds\nthe member is a $ref to the shared Part definition, which the annotation\ncannot change: the scan warns that it has no effect.",
+      "type": "object",
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "x-go-name": "Code"
+        },
+        "label": {
+          "description": "Label is a normal field that is NOT required.",
+          "type": "string",
+          "x-go-name": "Label"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/embed-inheritance"
+    },
+    "Part": {
+      "description": "Part is a model. Promoted, its fields are copied into the embedder; composed\nas allOf, it is a $ref member.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "x-go-name": "Code"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/embed-inheritance"
+    },
     "Widget": {
       "description": "Widget embeds Base with a `required:` annotation on the embed, so the\npromoted id/name become required on Widget.",
       "type": "object",
