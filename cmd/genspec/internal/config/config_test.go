@@ -15,7 +15,6 @@ import (
 
 	"github.com/go-openapi/codescan/cmd/genspec/internal/diagnostics"
 	"github.com/go-openapi/codescan/cmd/genspec/internal/sentinel"
-	"github.com/go-openapi/swag/conv"
 	"github.com/go-openapi/testify/v2/assert"
 	"github.com/go-openapi/testify/v2/require"
 
@@ -29,7 +28,7 @@ func TestResolveFormat(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			got, err := resolveFormat(conv.Pointer(tc.format), conv.Pointer(tc.output))
+			got, err := resolveFormat(new(tc.format), new(tc.output))
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, got)
 		})
@@ -38,7 +37,7 @@ func TestResolveFormat(t *testing.T) {
 	t.Run("should reject unsupported format", func(t *testing.T) {
 		t.Parallel()
 
-		_, err := resolveFormat(conv.Pointer("toml"), conv.Pointer("-"))
+		_, err := resolveFormat(new("toml"), new("-"))
 
 		require.ErrorIs(t, err, sentinel.ErrUsage)
 		assert.Contains(t, err.Error(), "toml")
@@ -58,25 +57,25 @@ func TestResolveColor(t *testing.T) {
 
 	t.Run("should resolve colors", func(t *testing.T) {
 		t.Run("with ColorAlways", func(t *testing.T) {
-			always, err := resolveColor(conv.Pointer(ColorAlways), &bytes.Buffer{})
+			always, err := resolveColor(new(ColorAlways), &bytes.Buffer{})
 			require.NoError(t, err)
 			assert.True(t, always, "a buffer is not a terminal, and -color=always does not ask")
 		})
 
 		t.Run("with ColorNever", func(t *testing.T) {
-			never, err := resolveColor(conv.Pointer(ColorNever), os.Stderr)
+			never, err := resolveColor(new(ColorNever), os.Stderr)
 			require.NoError(t, err)
 			assert.False(t, never)
 		})
 
 		t.Run("with invalid value", func(t *testing.T) {
-			_, err := resolveColor(conv.Pointer("sometimes"), &bytes.Buffer{})
+			_, err := resolveColor(new("sometimes"), &bytes.Buffer{})
 			require.ErrorIs(t, err, sentinel.ErrUsage)
 		})
 
 		t.Run("without a terminal", func(t *testing.T) {
 			// Covers the case every pipeline meets: a redirected stream gets no escape codes without anybody having to say so.
-			auto, err := resolveColor(conv.Pointer(ColorAuto), &bytes.Buffer{})
+			auto, err := resolveColor(new(ColorAuto), &bytes.Buffer{})
 			require.NoError(t, err)
 			assert.False(t, auto)
 
@@ -84,7 +83,7 @@ func TestResolveColor(t *testing.T) {
 			require.NoError(t, err)
 			defer func() { _ = file.Close() }()
 
-			auto, err = resolveColor(conv.Pointer(ColorAuto), file)
+			auto, err = resolveColor(new(ColorAuto), file)
 			require.NoError(t, err)
 			assert.False(t, auto, "a regular file is not a terminal either")
 		})
@@ -93,7 +92,7 @@ func TestResolveColor(t *testing.T) {
 			t.Setenv("NO_COLOR", "1")
 			// Not on a terminal to begin with, so this states the environment is consulted at all rather than
 			// that it wins - which is the most this can check without one.
-			auto, err := resolveColor(conv.Pointer(ColorAuto), &bytes.Buffer{})
+			auto, err := resolveColor(new(ColorAuto), &bytes.Buffer{})
 			require.NoError(t, err)
 			assert.False(t, auto)
 		})
@@ -102,7 +101,7 @@ func TestResolveColor(t *testing.T) {
 			t.Setenv("TERM", "dum")
 			// Not on a terminal to begin with, so this states the environment is consulted at all rather than
 			// that it wins - which is the most this can check without one.
-			auto, err := resolveColor(conv.Pointer(ColorAuto), &bytes.Buffer{})
+			auto, err := resolveColor(new(ColorAuto), &bytes.Buffer{})
 			require.NoError(t, err)
 			assert.False(t, auto)
 		})
@@ -118,21 +117,21 @@ func TestResolveColor(t *testing.T) {
 func TestResolveFailOn(t *testing.T) {
 	t.Parallel()
 
-	_, failing, err := resolveFailOn(conv.Pointer(FailNever))
+	_, failing, err := resolveFailOn(new(FailNever))
 	require.NoError(t, err)
 	assert.False(t, failing, "the default lets a scan report whatever it likes and still succeed")
 
-	severity, failing, err := resolveFailOn(conv.Pointer(FailError))
+	severity, failing, err := resolveFailOn(new(FailError))
 	require.NoError(t, err)
 	assert.True(t, failing)
 	assert.Equal(t, codescan.SeverityError, severity)
 
-	severity, failing, err = resolveFailOn(conv.Pointer(FailWarning))
+	severity, failing, err = resolveFailOn(new(FailWarning))
 	require.NoError(t, err)
 	assert.True(t, failing)
 	assert.Equal(t, codescan.SeverityWarning, severity)
 
-	_, _, err = resolveFailOn(conv.Pointer("hint"))
+	_, _, err = resolveFailOn(new("hint"))
 	require.ErrorIs(t, err, sentinel.ErrUsage, "hints are not a threshold: a scan that fails on them fails always")
 
 	_, _, err = resolveFailOn(nil)
