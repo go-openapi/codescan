@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package validationtags holds the annotated declarations used by the
-// "Required from validation tags" how-to. validationtags_test.go scans it
+// "Validations from struct tags" how-to. validationtags_test.go scans it
 // twice — without and with ValidationTags — and writes the before/after golden
 // fragments the guide renders.
 package validationtags
@@ -16,18 +16,21 @@ type Signup struct {
 	Email string `json:"email" binding:"required,email"`
 
 	// Name is required, although it is a pointer.
-	Name *string `json:"name" binding:"required"`
+	Name *string `json:"name" binding:"required,min=2,max=64"`
 
-	// Age has rules, but not required.
+	// Age has bounds, but is not required.
 	Age int `json:"age" binding:"gte=0,lte=150"`
 
-	// Tags: required applies to each element, not to the list.
-	Tags []string `json:"tags" binding:"dive,required"`
+	// Plan is one of three values.
+	Plan string `json:"plan" binding:"oneof=free pro team"`
 
-	// Nick: the comment wins over the tag.
+	// Tags holds up to five tags of up to 20 characters each.
+	Tags []string `json:"tags" binding:"max=5,dive,max=20"`
+
+	// Nick: the comment wins over the tag's minimum.
 	//
-	// required: false
-	Nick string `json:"nick" binding:"required"`
+	// min length: 3
+	Nick string `json:"nick" binding:"min=1,max=16"`
 }
 
 // endsnippet:model

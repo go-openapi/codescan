@@ -13,6 +13,7 @@ import (
 	"github.com/go-openapi/codescan/internal/builders/common"
 	"github.com/go-openapi/codescan/internal/builders/handlers"
 	"github.com/go-openapi/codescan/internal/builders/resolvers"
+	"github.com/go-openapi/codescan/internal/builders/tagrules"
 	"github.com/go-openapi/codescan/internal/parsers/grammar"
 	"github.com/go-openapi/codescan/internal/scanner"
 	oaispec "github.com/go-openapi/spec"
@@ -117,10 +118,15 @@ func (s *Builder) applyFieldCarrier(c fieldCarrier, target *oaispec.Schema, name
 		ps.Items = nil
 	}
 
-	// required from a validation tag (Options.ValidationTags) goes in before the comment block, so a
-	// `required:` line in the comment overrides it.
-	if !c.fromMethod && common.RequiredByTags(s.ValidationTags(c.afld)) {
-		handlers.SetRequired(target, c.name, true)
+	// Validation tags (Options.ValidationTags) go in before the comment block, so an annotation
+	// overrides them: `required` on the enclosing object, the other rules on the property.
+	if specs := s.ValidationTags(c.afld); len(specs) > 0 && !c.fromMethod {
+		if common.RequiredByTags(specs) {
+			handlers.SetRequired(target, c.name, true)
+		}
+		locked := c.fd.StrfmtName != "" || c.fd.TypeOverride != ""
+		s.ApplyValidationTags(specs, c.afld, c.propType,
+			tagrules.SchemaTarget(&ps, c.propType, locked, s.FormatAnnotated))
 	}
 
 	s.applyBlockToField(c.afld, target, &ps, c.name)

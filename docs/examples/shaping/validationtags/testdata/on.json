@@ -7,30 +7,50 @@
   ],
   "properties": {
     "age": {
-      "description": "Age has rules, but not required.",
+      "description": "Age has bounds, but is not required.",
       "type": "integer",
       "format": "int64",
+      "maximum": 150,
+      "minimum": 0,
       "x-go-name": "Age"
     },
     "email": {
       "description": "Email identifies the user.",
       "type": "string",
+      "format": "email",
       "x-go-name": "Email"
     },
     "name": {
       "description": "Name is required, although it is a pointer.",
       "type": "string",
+      "maxLength": 64,
+      "minLength": 2,
       "x-go-name": "Name"
     },
     "nick": {
-      "description": "Nick: the comment wins over the tag.",
+      "description": "Nick: the comment wins over the tag's minimum.",
       "type": "string",
+      "maxLength": 16,
+      "minLength": 3,
       "x-go-name": "Nick"
     },
+    "plan": {
+      "description": "Plan is one of three values.",
+      "type": "string",
+      "enum": [
+        "free",
+        "pro",
+        "team"
+      ],
+      "x-go-name": "Plan"
+    },
     "tags": {
+      "description": "Tags holds up to five tags of up to 20 characters each.",
       "type": "array",
+      "maxItems": 5,
       "items": {
-        "type": "string"
+        "type": "string",
+        "maxLength": 20
       },
       "x-go-name": "Tags"
     }

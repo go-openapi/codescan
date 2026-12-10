@@ -57,8 +57,7 @@ func goldenDef(t *testing.T, doc *spec.Swagger, feature string) {
 	assert.JSONEq(t, string(want), string(got))
 }
 
-// TestValidationTags emits the before/after fragments and asserts the toggle:
-// only email and name become required.
+// TestValidationTags emits the before/after fragments and asserts the toggle.
 func TestValidationTags(t *testing.T) {
 	off := scan(t, nil)
 	on := scan(t, []string{"binding"})
@@ -68,4 +67,10 @@ func TestValidationTags(t *testing.T) {
 
 	assert.Empty(t, off.Definitions["Signup"].Required, "default: tags are not read")
 	assert.ElementsMatch(t, []string{"email", "name"}, on.Definitions["Signup"].Required)
+
+	props := on.Definitions["Signup"].Properties
+	assert.Equal(t, "email", props["email"].Format)
+	assert.Equal(t, []any{"free", "pro", "team"}, props["plan"].Enum)
+	assert.Equal(t, int64(3), *props["nick"].MinLength, "the comment wins")
+	assert.Equal(t, int64(16), *props["nick"].MaxLength)
 }

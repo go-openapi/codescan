@@ -372,6 +372,13 @@ const (
 	//
 	// Warning.
 	CodeInvalidValidationTag Code = "scan.invalid-validation-tag"
+
+	// CodeUnappliedValidationTag fires when a validation-tag rule has a Swagger equivalent but cannot be
+	// placed: the field's Go kind and its emitted Swagger type disagree (a `[16]byte` UUID emitted as a
+	// string, a TextMarshaler), or the field is emitted as a $ref. The rule is skipped.
+	//
+	// Hint.
+	CodeUnappliedValidationTag Code = "scan.unapplied-validation-tag"
 )
 
 // Diagnostic is one observation about a comment block.
