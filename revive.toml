@@ -19,4 +19,6 @@ disabled = true
 [rule.cyclomatic]
 arguments = [30]
 [rule.cognitive-complexity]
-arguments = [30]
+arguments = [36]
+[rule.unused-parameter]
+exclude = ["testdata/**/*.go","goparsing/**/*.go"]

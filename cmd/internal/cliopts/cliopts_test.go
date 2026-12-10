@@ -43,8 +43,7 @@ func TestFlagsCoverEveryValueTypedOption(t *testing.T) {
 	covered[coveredByLoader] = loaderFlag
 
 	typ := reflect.TypeFor[Options]()
-	for i := range typ.NumField() {
-		f := typ.Field(i)
+	for f := range typ.Fields() {
 		if !f.IsExported() || !isValueTyped(f.Type) {
 			continue
 		}

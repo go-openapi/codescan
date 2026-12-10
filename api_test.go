@@ -38,6 +38,7 @@ func TestRun_InvalidWorkDir(t *testing.T) {
 	require.Error(t, err)
 }
 
+//nolint:dupword
 func TestSetEnumDoesNotPanic(t *testing.T) {
 	// Regression: ensure Run() does not panic on minimal source with an enum.
 	dir := t.TempDir()

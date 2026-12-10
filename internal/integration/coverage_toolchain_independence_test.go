@@ -48,7 +48,7 @@ func TestToolchainIndependence_FullScan(t *testing.T) {
 		// This is "not meaningful if the binary is copied to another machine".
 		// That stale value is precisely the signal this guard needs: it is the path the old go/importer consulted,
 		// and its absence at runtime is what reproduces the bug's environment.
-		baked := runtime.GOROOT() //nolint:staticcheck // intentionally reading the stale build-time GOROOT to prove build!=run divergence
+		baked := runtime.GOROOT() // intentionally reading the stale build-time GOROOT to prove build!=run divergence
 		t.Logf("baked runtime.GOROOT()=%q; runtime GOROOT env=%q", baked, os.Getenv("GOROOT"))
 		require.NotEmpty(t, baked, "binary has no baked GOROOT — cannot assert divergence")
 

@@ -50,13 +50,15 @@ func TestOptions_OverlayCoversEveryBoolKnob(t *testing.T) {
 
 	cfg := reflect.ValueOf(cfgPtr).Elem()
 	typ := cfg.Type()
+	require.Equal(t, cfg.NumField(), typ.NumField())
+
 	for i := range typ.NumField() {
 		f := typ.Field(i)
 		if !f.IsExported() || f.Type.Kind() != reflect.Bool {
 			continue
 		}
 
-		ptr, ok := cfg.Field(i).Addr().Interface().(*bool)
+		ptr, ok := reflect.TypeAssert[*bool](cfg.Field(i).Addr())
 		require.True(t, ok, "Options.%s", f.Name)
 
 		if label, inOverlay := covered[ptr]; inOverlay {
@@ -87,6 +89,8 @@ func TestOptions_OmissionListIsCurrent(t *testing.T) {
 	}
 
 	typ := reflect.TypeOf(*cfg)
+	require.NotNil(t, typ)
+
 	for name, reason := range deliberatelyOmitted {
 		f, ok := typ.FieldByName(name)
 		assert.True(t, ok, "deliberatelyOmitted names Options.%s, which no longer exists", name)
@@ -108,7 +112,8 @@ func TestOptions_EveryRowPointsIntoTheConfig(t *testing.T) {
 		if f := cfg.Type().Field(i); !f.IsExported() || f.Type.Kind() != reflect.Bool {
 			continue
 		}
-		if ptr, ok := cfg.Field(i).Addr().Interface().(*bool); ok {
+		ptr, ok := reflect.TypeAssert[*bool](cfg.Field(i).Addr())
+		if ok {
 			inCfg[ptr] = true
 		}
 	}

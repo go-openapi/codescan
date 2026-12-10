@@ -783,52 +783,7 @@ func TestAliasedTopLevelModels(t *testing.T) {
 				require.TrueT(t, hasCustomer)
 			})
 
-			t.Run("with schema builder", func(t *testing.T) {
-				require.NotNil(t, decl)
-				builder := NewBuilder(ctx, decl)
-
-				t.Run("should build model for Customer", func(t *testing.T) {
-					models := make(map[string]oaispec.Schema)
-					require.NoError(t, builder.Build(WithDefinitions(models)))
-
-					assertRefDefinition(t, models, scantest.ResolveTestKey(t, models, "Customer"),
-						"#/definitions/"+fixturesModule+"/goparsing/spec/User", "")
-				})
-
-				t.Run("should have discovered models for User and Customer", func(t *testing.T) {
-					require.Len(t, builder.PostDeclarations(), 2)
-					foundUserIndex := -1
-					foundCustomerIndex := -1
-
-					for i, discoveredDecl := range builder.PostDeclarations() {
-						switch discoveredDecl.Obj().Name() {
-						case "User":
-							foundUserIndex = i
-						case "Customer":
-							foundCustomerIndex = i
-						}
-					}
-					require.GreaterOrEqualT(t, foundUserIndex, 0)
-					require.GreaterOrEqualT(t, foundCustomerIndex, 0)
-					postDecls := builder.PostDeclarations()
-					require.GreaterT(t, len(postDecls), foundUserIndex)
-
-					userBuilder := NewBuilder(ctx, postDecls[foundUserIndex])
-
-					t.Run("should build model for User", func(t *testing.T) {
-						models := make(map[string]oaispec.Schema)
-						require.NoError(t, userBuilder.Build(WithDefinitions(models)))
-
-						require.MapContainsT(t, models, scantest.ResolveTestKey(t, models, "User"))
-
-						user := models[scantest.ResolveTestKey(t, models, "User")]
-						assert.TrueT(t, user.Type.Contains("object"))
-
-						userProperties := user.Properties
-						require.MapContainsT(t, userProperties, "name")
-					})
-				})
-			})
+			t.Run("with schema builder", testAliasedTopLevelWithSchema(ctx, decl))
 		})
 	})
 
@@ -884,6 +839,55 @@ func TestAliasedTopLevelModels(t *testing.T) {
 			})
 		})
 	})
+}
+
+func testAliasedTopLevelWithSchema(ctx *scanner.ScanCtx, decl *scanner.EntityDecl) func(*testing.T) {
+	return func(t *testing.T) {
+		require.NotNil(t, decl)
+		builder := NewBuilder(ctx, decl)
+
+		t.Run("should build model for Customer", func(t *testing.T) {
+			models := make(map[string]oaispec.Schema)
+			require.NoError(t, builder.Build(WithDefinitions(models)))
+
+			assertRefDefinition(t, models, scantest.ResolveTestKey(t, models, "Customer"),
+				"#/definitions/"+fixturesModule+"/goparsing/spec/User", "")
+		})
+
+		t.Run("should have discovered models for User and Customer", func(t *testing.T) {
+			require.Len(t, builder.PostDeclarations(), 2)
+			foundUserIndex := -1
+			foundCustomerIndex := -1
+
+			for i, discoveredDecl := range builder.PostDeclarations() {
+				switch discoveredDecl.Obj().Name() {
+				case "User":
+					foundUserIndex = i
+				case "Customer":
+					foundCustomerIndex = i
+				}
+			}
+			require.GreaterOrEqualT(t, foundUserIndex, 0)
+			require.GreaterOrEqualT(t, foundCustomerIndex, 0)
+			postDecls := builder.PostDeclarations()
+			require.GreaterT(t, len(postDecls), foundUserIndex)
+
+			userBuilder := NewBuilder(ctx, postDecls[foundUserIndex])
+
+			t.Run("should build model for User", func(t *testing.T) {
+				models := make(map[string]oaispec.Schema)
+				require.NoError(t, userBuilder.Build(WithDefinitions(models)))
+
+				require.MapContainsT(t, models, scantest.ResolveTestKey(t, models, "User"))
+
+				user := models[scantest.ResolveTestKey(t, models, "User")]
+				assert.TrueT(t, user.Type.Contains("object"))
+
+				userProperties := user.Properties
+				require.MapContainsT(t, userProperties, "name")
+			})
+		})
+	}
 }
 
 func TestEmbeddedAllOf(t *testing.T) {

@@ -75,8 +75,8 @@ func goFields(v any) map[string]bool {
 	typ := reflect.TypeOf(v)
 	fields := make(map[string]bool, typ.NumField())
 
-	for i := range typ.NumField() {
-		tag, ok := typ.Field(i).Tag.Lookup("json")
+	for f := range typ.Fields() {
+		tag, ok := f.Tag.Lookup("json")
 		if !ok || tag == "-" {
 			continue
 		}

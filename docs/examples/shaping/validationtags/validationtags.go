@@ -4,6 +4,8 @@
 // "Validations from struct tags" how-to. validationtags_test.go scans it
 // twice — without and with ValidationTags — and writes the before/after golden
 // fragments the guide renders.
+//
+//nolint:tagalign // the order of tags may be significant to the scanner, when several tags declare divergent settings.
 package validationtags
 
 // snippet:model
