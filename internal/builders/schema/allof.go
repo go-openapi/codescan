@@ -48,7 +48,7 @@ func (s *Builder) scanEmbeddedFields(
 		if fd.Ignored {
 			continue
 		}
-		_, ignore, isString, omitEmpty, err := resolvers.ParseFieldTag(afld, fld.Name(), s.Ctx.NameFromTags())
+		_, ignore, isString, omittable, err := resolvers.ParseFieldTag(afld, fld.Name(), s.Ctx.NameFromTags())
 		if err != nil {
 			return nil, false, err
 		}
@@ -75,7 +75,7 @@ func (s *Builder) scanEmbeddedFields(
 		)
 
 		if !isAllOf {
-			target, err = s.buildPlainEmbed(fld, afld, fd, isString, omitEmpty, schema, target, nameByJSON)
+			target, err = s.buildPlainEmbed(fld, afld, fd, isString, omittable, schema, target, nameByJSON)
 			restoreOmits()
 			if err != nil {
 				return nil, false, err
@@ -147,7 +147,7 @@ func (s *Builder) warnIneffectiveEmbedAnnotations(afld *ast.Field, fd fieldDoc) 
 //     the contract that allOf is only produced for explicitly-annotated
 //     embeds.)
 func (s *Builder) buildPlainEmbed(
-	fld *types.Var, afld *ast.Field, fd fieldDoc, isString, omitEmpty bool,
+	fld *types.Var, afld *ast.Field, fd fieldDoc, isString, omittable bool,
 	schema, target *oaispec.Schema, nameByJSON map[string]propOwner,
 ) (*oaispec.Schema, error) {
 	if target == nil {
@@ -170,7 +170,7 @@ func (s *Builder) buildPlainEmbed(
 			afld:      afld,
 			fd:        fd,
 			isString:  isString,
-			omitEmpty: omitEmpty,
+			omittable: omittable,
 		}, target, nameByJSON)
 		return target, err
 	}

@@ -242,12 +242,12 @@ func TestParseFieldTag(t *testing.T) {
 
 	t.Run("no tag uses goName", func(t *testing.T) {
 		f := ident("Foo")
-		name, ignore, isString, omitEmpty, err := ParseFieldTag(f, "Foo", jsonTags)
+		name, ignore, isString, omittable, err := ParseFieldTag(f, "Foo", jsonTags)
 		require.NoError(t, err)
 		assert.EqualT(t, "Foo", name)
 		assert.FalseT(t, ignore)
 		assert.FalseT(t, isString)
-		assert.FalseT(t, omitEmpty)
+		assert.FalseT(t, omittable)
 	})
 
 	t.Run("empty goName falls back to first AST name", func(t *testing.T) {
@@ -260,12 +260,46 @@ func TestParseFieldTag(t *testing.T) {
 	t.Run("json tag renames", func(t *testing.T) {
 		f := ident("Foo")
 		f.Tag = &ast.BasicLit{Value: "`json:\"foo,omitempty\"`"}
-		name, ignore, isString, omitEmpty, err := ParseFieldTag(f, "Foo", jsonTags)
+		name, ignore, isString, omittable, err := ParseFieldTag(f, "Foo", jsonTags)
 		require.NoError(t, err)
 		assert.EqualT(t, "foo", name)
 		assert.FalseT(t, ignore)
 		assert.FalseT(t, isString)
-		assert.TrueT(t, omitEmpty)
+		assert.TrueT(t, omittable)
+	})
+
+	t.Run("json omitzero is omittable", func(t *testing.T) {
+		for _, tag := range []string{
+			"`json:\"foo,omitzero\"`",
+			"`json:\"foo,omitempty,omitzero\"`",
+			"`json:\"foo,omitzero,string\"`",
+		} {
+			f := ident("Foo")
+			f.Tag = &ast.BasicLit{Value: tag}
+			name, ignore, _, omittable, err := ParseFieldTag(f, "Foo", jsonTags)
+			require.NoError(t, err)
+			assert.EqualT(t, "foo", name, tag)
+			assert.FalseT(t, ignore, tag)
+			assert.TrueT(t, omittable, tag)
+		}
+	})
+
+	t.Run("omitzero on a non-json tag is not omittable", func(t *testing.T) {
+		f := ident("Foo")
+		f.Tag = &ast.BasicLit{Value: "`form:\"foo,omitzero\" json:\"foo\"`"}
+		name, _, _, omittable, err := ParseFieldTag(f, "Foo", []string{"form", "json"})
+		require.NoError(t, err)
+		assert.EqualT(t, "foo", name)
+		assert.FalseT(t, omittable)
+	})
+
+	t.Run("omitzero as a name is not a directive", func(t *testing.T) {
+		f := ident("Foo")
+		f.Tag = &ast.BasicLit{Value: "`json:\"omitzero\"`"}
+		name, _, _, omittable, err := ParseFieldTag(f, "Foo", jsonTags)
+		require.NoError(t, err)
+		assert.EqualT(t, "omitzero", name)
+		assert.FalseT(t, omittable)
 	})
 
 	t.Run("json:\"-\" marks ignored", func(t *testing.T) {
@@ -291,12 +325,12 @@ func TestParseFieldTag(t *testing.T) {
 		// Backticks wrap a single space — TrimSpace of `" "` != empty (outer check passes), but Unquote
 		// yields " " which does TrimSpace to empty — hits the final fallthrough.
 		f.Tag = &ast.BasicLit{Value: "` `"}
-		name, ignore, isString, omitEmpty, err := ParseFieldTag(f, "Foo", jsonTags)
+		name, ignore, isString, omittable, err := ParseFieldTag(f, "Foo", jsonTags)
 		require.NoError(t, err)
 		assert.EqualT(t, "Foo", name)
 		assert.FalseT(t, ignore)
 		assert.FalseT(t, isString)
-		assert.FalseT(t, omitEmpty)
+		assert.FalseT(t, omittable)
 	})
 
 	t.Run("malformed tag returns Unquote error", func(t *testing.T) {
@@ -322,11 +356,11 @@ func TestParseFieldTag(t *testing.T) {
 	t.Run("rename ignored on multi-name group, options still apply", func(t *testing.T) {
 		f := multi("R", "G")
 		f.Tag = &ast.BasicLit{Value: "`json:\"renamed,omitempty\"`"}
-		name, ignore, _, omitEmpty, err := ParseFieldTag(f, "G", jsonTags)
+		name, ignore, _, omittable, err := ParseFieldTag(f, "G", jsonTags)
 		require.NoError(t, err)
 		assert.EqualT(t, "G", name, "a single rename cannot name N members")
 		assert.FalseT(t, ignore)
-		assert.TrueT(t, omitEmpty, "omitempty still applies to every member")
+		assert.TrueT(t, omittable, "omitempty still applies to every member")
 	})
 
 	t.Run("json:\"-\" on multi-name group ignores all members", func(t *testing.T) {
@@ -376,11 +410,11 @@ func TestParseFieldTag(t *testing.T) {
 	t.Run("empty nameTags ignores tags for naming, directives still apply", func(t *testing.T) {
 		f := ident("Foo")
 		f.Tag = &ast.BasicLit{Value: "`json:\"foo,omitempty\"`"}
-		name, ignore, _, omitEmpty, err := ParseFieldTag(f, "Foo", []string{})
+		name, ignore, _, omittable, err := ParseFieldTag(f, "Foo", []string{})
 		require.NoError(t, err)
 		assert.EqualT(t, "Foo", name, "no tag consulted for the name")
 		assert.FalseT(t, ignore)
-		assert.TrueT(t, omitEmpty, "omitempty still read from the json tag")
+		assert.TrueT(t, omittable, "omitempty still read from the json tag")
 	})
 
 	t.Run("json:\"-\" still excludes regardless of nameTags", func(t *testing.T) {
@@ -394,12 +428,12 @@ func TestParseFieldTag(t *testing.T) {
 	t.Run("directives read from json even when name comes from form", func(t *testing.T) {
 		f := ident("Count")
 		f.Tag = &ast.BasicLit{Value: "`json:\",omitempty,string\" form:\"count\"`"}
-		name, ignore, isString, omitEmpty, err := ParseFieldTag(f, "Count", []string{"form", "json"})
+		name, ignore, isString, omittable, err := ParseFieldTag(f, "Count", []string{"form", "json"})
 		require.NoError(t, err)
 		assert.EqualT(t, "count", name)
 		assert.FalseT(t, ignore)
 		assert.TrueT(t, isString)
-		assert.TrueT(t, omitEmpty)
+		assert.TrueT(t, omittable)
 	})
 
 	t.Run("form name dropped on multi-name group", func(t *testing.T) {

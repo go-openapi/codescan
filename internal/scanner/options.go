@@ -330,7 +330,7 @@ type Options struct {
 	//     back to `json:` (go-swagger#2912, go-swagger#1391).
 	//
 	// Only the NAME is sourced this way.
-	// The encoding/json directives `-` (exclude), `,omitempty` (→ not required) and `,string` are
+	// The encoding/json directives `-` (exclude), `,omitempty`, `,omitzero` and `,string` are
 	// always read from the `json` tag regardless of this setting.
 	//
 	// Targeted renames — the `name:` keyword (parameters / response headers) and `swagger:name` /

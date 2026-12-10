@@ -1091,8 +1091,8 @@ several names on one line (`R, G, B, A uint8`) expands to one
 AST `*ast.Field` is the same node for all of them, so the name must
 come from the var, not `field.Names[0]` (go-swagger#2638). A json
 rename names a single field, so it is dropped for a multi-name group
-(each member keeps its Go name) while `-`, `,omitempty` and `,string`
-still apply to every member.
+(each member keeps its Go name) while `-`, `,omitempty`, `,omitzero`
+and `,string` still apply to every member.
 
 This asymmetry is intentional, not a quirk:
 
