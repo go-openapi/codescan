@@ -28,6 +28,28 @@ type Widget struct {
 	Extra string `json:"extra"`
 }
 
+// Part is a model. Promoted, its fields are copied into the embedder; composed
+// as allOf, it is a $ref member.
+//
+// swagger:model Part
+type Part struct {
+	Code string `json:"code"`
+}
+
+// Gadget embeds the Part model with a `required:` annotation. Promoted (the
+// default), the copied code is required on Gadget. Under DefaultAllOfForEmbeds
+// the member is a $ref to the shared Part definition, which the annotation
+// cannot change: the scan warns that it has no effect.
+//
+// swagger:model Gadget
+type Gadget struct {
+	// required: true
+	Part
+
+	// Label is a normal field that is NOT required.
+	Label string `json:"label"`
+}
+
 // envelope is the response body payload; it embeds Base as required too.
 type envelope struct {
 	// required: true

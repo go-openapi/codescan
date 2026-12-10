@@ -622,6 +622,13 @@ via allOf regardless — see [§embedded](#embedded)). Default off ⇒ output
 unchanged. Pinned by `testdata/enhancements/default-allof-embeds/` +
 `integration/coverage_default_allof_embeds_test.go`.
 
+A `required:` on such an embed (go-swagger#2701) travels with it: the allOf arm passes
+`embedInherited` down around `buildAllOf`, as `buildPlainEmbed` does, so an inline member lists
+the promoted properties in its own `required`. A `$ref` member cannot: its properties belong to the
+shared definition, so `warnRequiredBehindRef` raises `scan.ineffective-annotation` on the embed.
+An explicit `swagger:allOf` never gets this far: the grammar rejects `required:` under it
+(`parse.context-invalid`). Pinned by `TestCoverage_EmbedInheritanceAllOf`.
+
 The `swagger:allOf` arg, when present, is recorded as
 `x-class: <arg>` on the outer schema (`fd.AllOfClass`). This is the
 discriminator hint downstream go-swagger consumes.

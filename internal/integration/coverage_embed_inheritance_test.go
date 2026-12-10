@@ -71,5 +71,46 @@ func TestCoverage_EmbedInheritance(t *testing.T) {
 	assert.Equal(t, "#/definitions/bodyPayload", body.Schema.Ref.String(),
 		"in: body on the embed must make the embedded struct the response body (go-swagger#1635)")
 
+	// A promoted model embed: its fields are copied, so required: applies to the copies and leaves the
+	// shared Part definition alone.
+	assert.ElementsMatch(t, []string{"code"}, doc.Definitions["Gadget"].Required)
+	assert.Empty(t, doc.Definitions["Part"].Required)
+
 	scantest.CompareOrDumpJSON(t, doc, "embed_inheritance.json")
+}
+
+// TestCoverage_EmbedInheritanceAllOf covers the embed's `required:` when the embed is composed as an
+// allOf member by DefaultAllOfForEmbeds instead of promoted.
+// An inline member carries the inherited required list. A $ref member cannot: the scan raises
+// scan.ineffective-annotation on the embed.
+func TestCoverage_EmbedInheritanceAllOf(t *testing.T) {
+	var diags []codescan.Diagnostic
+	doc, err := runScan(&codescan.Options{
+		Packages:              []string{"./enhancements/embed-inheritance/..."},
+		WorkDir:               scantest.FixturesDir(),
+		ScanModels:            true,
+		DefaultAllOfForEmbeds: true,
+		OnDiagnostic:          func(d codescan.Diagnostic) { diags = append(diags, d) },
+	})
+	require.NoError(t, err)
+
+	widget := doc.Definitions["Widget"]
+	require.Len(t, widget.AllOf, 2)
+	assert.ElementsMatch(t, []string{"id", "name"}, widget.AllOf[0].Required,
+		"required: on a plain embed composed by DefaultAllOfForEmbeds must reach the inline member")
+	assert.Empty(t, widget.AllOf[1].Required)
+
+	gadget := doc.Definitions["Gadget"]
+	require.Len(t, gadget.AllOf, 2)
+	assert.Equal(t, "#/definitions/Part", gadget.AllOf[0].Ref.String())
+	assert.Empty(t, doc.Definitions["Part"].Required, "the shared Part definition is unchanged")
+
+	var ineffective []string
+	for _, d := range diags {
+		if d.Code == "scan.ineffective-annotation" {
+			ineffective = append(ineffective, d.Message)
+		}
+	}
+	require.Len(t, ineffective, 1, "only the $ref'd Part embed warns")
+	assert.Contains(t, ineffective[0], "required:")
 }
