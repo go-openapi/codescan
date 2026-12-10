@@ -162,6 +162,25 @@ same line means something one field down and nothing on an embed. Only
 `swagger:name`, `swagger:ignore` and a `required:` inheritance hint act on an
 embed itself — everything else describes the embedded type and belongs with it.
 
+The `required:` hint marks every field the embed promotes as required. Under
+`DefaultAllOfForEmbeds` it follows the embed into composition: an inline member
+lists those fields in its own `required`. A **model** embed composes as a `$ref`
+member instead, and its fields belong to the shared definition, which the hint
+cannot change. codescan reports that case under `scan.ineffective-annotation`:
+mark the fields `required: true` on the model's own declaration.
+
+```go
+// swagger:model Part
+type Part struct {
+	Code string `json:"code"`
+}
+
+type Gadget struct {
+	// required: true   ← no effect on the $ref member, and warned about
+	Part
+}
+```
+
 ## When an override cannot be composed
 
 Composition has one limit worth knowing. Inlining an embed **resolves** an
