@@ -18,6 +18,7 @@ export type ScanOptions = {
   titleCaseCapsRuns: boolean;
   skipJSONifyInterfaceMethods: boolean;
   buildTags: string;
+  validationTags: string;
 };
 
 export const defaultOptions: ScanOptions = {
@@ -31,6 +32,7 @@ export const defaultOptions: ScanOptions = {
   titleCaseCapsRuns: false,
   skipJSONifyInterfaceMethods: false,
   buildTags: '',
+  validationTags: '',
 };
 
 export type Severity = 'error' | 'warning' | 'hint';

@@ -41,7 +41,8 @@ the inline-object member (the second `allOf` element).
 ## Do not put other annotations beside it
 
 `swagger:allOf` takes no arguments, and no other classifier annotation belongs in
-an embedded field's doc comment. `swagger:strfmt` and `swagger:type` written
+an embedded field's doc comment. A `required:` line beside it is rejected as
+`parse.context-invalid`. `swagger:strfmt` and `swagger:type` written
 there are **ignored**, and codescan reports them under
 `scan.ineffective-annotation`:
 

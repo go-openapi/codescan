@@ -705,6 +705,12 @@ func (p *Builder) processParamField(fld *types.Var, decl *scanner.EntityDecl, se
 		}
 	}
 
+	// required from a validation tag (Options.ValidationTags) goes in before the comment block, so a
+	// `required:` line in the comment overrides it.
+	if common.RequiredByTags(p.ValidationTags(afld)) {
+		ps.Required = true
+	}
+
 	_, fieldSetRequired := p.ParseBlock(afld.Doc).GetBool(grammar.KwRequired)
 	if err := p.applyBlockToField(afld, &ps); err != nil {
 		return "", err

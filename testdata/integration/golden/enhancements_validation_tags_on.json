@@ -1,0 +1,144 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/signups": {
+      "get": {
+        "tags": [
+          "signups"
+        ],
+        "operationId": "listSignups",
+        "parameters": [
+          {
+            "type": "integer",
+            "format": "int64",
+            "x-go-name": "Page",
+            "description": "Page is required by its tag.",
+            "name": "page",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "format": "int64",
+            "x-go-name": "Size",
+            "description": "Size is optional.",
+            "name": "size",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "x-go-name": "Token",
+            "description": "Token is required by its tag.",
+            "name": "X-Token",
+            "in": "header",
+            "required": true
+          },
+          {
+            "type": "boolean",
+            "x-go-name": "Debug",
+            "description": "Debug is optional: the comment wins over the tag.",
+            "name": "debug",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "signups"
+        ],
+        "operationId": "createSignup",
+        "parameters": [
+          {
+            "x-go-name": "Body",
+            "description": "Body is required by its tag.",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Signup"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "created"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Signup": {
+      "type": "object",
+      "title": "Signup is a gin request body.",
+      "required": [
+        "email",
+        "name",
+        "nick",
+        "other"
+      ],
+      "properties": {
+        "age": {
+          "description": "Age has a tag without required: optional, unless InferRequired says otherwise.",
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Age"
+        },
+        "bad": {
+          "description": "Bad is optional: its tag is malformed, so the scan warns and skips it.",
+          "type": "string",
+          "x-go-name": "Bad"
+        },
+        "color": {
+          "description": "Color is optional: required is one side of a disjunction.",
+          "type": "string",
+          "x-go-name": "Color"
+        },
+        "email": {
+          "description": "Email is required by its tag.",
+          "type": "string",
+          "x-go-name": "Email"
+        },
+        "name": {
+          "description": "Name is required by its tag, although it is a pointer.",
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "nick": {
+          "description": "Nick is required by its tag, although its json tag has omitempty.",
+          "type": "string",
+          "x-go-name": "Nick"
+        },
+        "other": {
+          "description": "Other is required only when \"validate\" is listed.",
+          "type": "string",
+          "x-go-name": "Other"
+        },
+        "override": {
+          "description": "Override is optional: the comment wins over the tag.",
+          "type": "string",
+          "x-go-name": "Override"
+        },
+        "skip": {
+          "description": "Skip is optional: the validator skips this field.",
+          "type": "string",
+          "x-go-name": "Skip"
+        },
+        "tags": {
+          "description": "Tags is optional: required applies to the elements, after dive.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-go-name": "Tags"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/validation-tags"
+    }
+  }
+}

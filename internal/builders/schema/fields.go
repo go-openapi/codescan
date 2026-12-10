@@ -10,6 +10,7 @@ import (
 	"go/types"
 	"strings"
 
+	"github.com/go-openapi/codescan/internal/builders/common"
 	"github.com/go-openapi/codescan/internal/builders/handlers"
 	"github.com/go-openapi/codescan/internal/builders/resolvers"
 	"github.com/go-openapi/codescan/internal/parsers/grammar"
@@ -114,6 +115,12 @@ func (s *Builder) applyFieldCarrier(c fieldCarrier, target *oaispec.Schema, name
 		ps.Typed("string", c.fd.StrfmtName)
 		ps.Ref = oaispec.Ref{}
 		ps.Items = nil
+	}
+
+	// required from a validation tag (Options.ValidationTags) goes in before the comment block, so a
+	// `required:` line in the comment overrides it.
+	if !c.fromMethod && common.RequiredByTags(s.ValidationTags(c.afld)) {
+		handlers.SetRequired(target, c.name, true)
 	}
 
 	s.applyBlockToField(c.afld, target, &ps, c.name)

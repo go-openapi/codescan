@@ -63,7 +63,7 @@ Fixtures:
     `EmitRefSiblings`, `SkipAllOfCompounding`, `DefaultAllOfForEmbeds`.
   - naming: `NameFromTags`, `SkipJSONifyInterfaceMethods`, `NameConcatBudget`, `EmitHierarchicalNames`, `TitleCaseCapsRuns`.
   - descriptions / comments: `SingleLineCommentAsDescription`, `AfterDeclComments`, `CleanGoDoc`.
-  - extensions / output: `SetXNullableForPointers`, `InferRequired`, `EmitXGoType`, `SkipEnumDescriptions`, `SkipExtensions`.
+  - extensions / output: `SetXNullableForPointers`, `InferRequired`, `ValidationTags`, `EmitXGoType`, `SkipEnumDescriptions`, `SkipExtensions`.
   - callbacks: `OnDiagnostic` (sole output channel — codescan never writes to stdout/stderr),
     `OnProvenance` (cross-ref linker), `Debug` (deprecated no-op).
   See `.claude/CLAUDE.md` for per-flag semantics.

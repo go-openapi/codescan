@@ -127,6 +127,7 @@ for the grammar parser and its satellite helpers.
 | `grammar/` | The grammar parser — `NewParser`, `Block`, `Property`, keyword tables |
 | `yaml/` | YAML sub-parser used by grammar's typed-extensions surface and by operation / meta body unmarshal |
 | `routebody/` | Sub-parser for the multi-line body grammar (`Parameters:` / `Responses:`) nested under `swagger:route` / `swagger:operation`; emits typed `ParamDecl` / `ResponseDecl` + a `grammar.Block` dispatched through the shared `handlers` seam |
+| `validatetag/` | go-playground/validator tag parser (`binding:` / `validate:`): rules, `\|` alternatives, `dive`, `keys … endkeys`; read under `Options.ValidationTags` |
 | `security/` | Inline `Security:` block-body parser (genuine YAML) shared by `swagger:meta` / `route` / `operation`; normalises to the OpenAPI 2.0 `[]map[string][]string` shape |
 
 ### `internal/builders/` — Swagger object construction
@@ -263,6 +264,13 @@ and is what `internal/scanner/README.md#loader` cites for its figures.
     `readOnly: true`, a `default:` or `required:` (which always wins). Schema
     properties only: not interface methods, non-body parameters or response
     headers. go-swagger#3275. See `internal/builders/schema/README.md#infer-required`.
+  - `ValidationTags` — struct-tag keys read as go-playground/validator rules
+    (`["binding"]` for gin, `["validate"]`, or both); nil (default) reads none.
+    Phase 1: a `required` rule makes a schema property or a `swagger:parameters`
+    field required. A `required:` comment wins over the tag; the tag wins over
+    `InferRequired`; a tag never removes `required`. Parsed by
+    `internal/parsers/validatetag` (mirrors the validator's own tag parser);
+    a malformed tag raises `scan.invalid-validation-tag`. go-swagger#3275.
   - `NameFromTags` — ordered list of struct-tag types a field's emitted name is
     derived from (schema properties, parameters, response headers). First listed
     tag that supplies a usable name wins. nil/unset ⇒ `["json"]` (historic);

@@ -452,6 +452,19 @@ type Options struct {
 	// See go-swagger/go-swagger#3275.
 	InferRequired bool
 
+	// ValidationTags lists the struct-tag keys read as go-playground/validator rules: "binding" for
+	// gin, "validate" for go-playground/validator, or both. nil or empty (default) reads none.
+	//
+	// A field whose tag carries `required` is required: a schema property joins the enclosing
+	// `required` list, a `swagger:parameters` field becomes a required parameter. A `required:` line
+	// in the field's comment always wins over the tag, and the tag wins over InferRequired. A tag
+	// never makes a field optional.
+	//
+	// The validator's `required` also rejects a zero value (0, "", false); Swagger `required` checks
+	// only that the key is present. Rules with no Swagger equivalent are skipped. A tag the
+	// validator would refuse to parse raises a scan.invalid-validation-tag Warning.
+	ValidationTags []string
+
 	// SingleLineCommentAsDescription routes a single-line doc comment to the object's `description`
 	// regardless of trailing punctuation, never to `title` / `summary`.
 	//

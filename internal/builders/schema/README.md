@@ -27,6 +27,7 @@ trade-offs, and known quirks live here.
 - [§method-mangler](#method-mangler) — interface-method JSON-name derivation
 - [§user-overrides](#user-overrides) — explicit user-driven type/format overrides at decl-site and field-site
 - [§infer-required](#infer-required) — `InferRequired`: `required` from field shape (`infersRequired`)
+- [§validation-tags](#validation-tags) — `ValidationTags`: `required` from `binding:` / `validate:` struct tags
 - [§traceability](#traceability) — `x-go-name` / `x-go-package` / `x-go-type` origin extensions and `EmitXGoType`
 - [§additional-properties](#additional-properties) — the `swagger:additionalProperties` decl-level marker
 - [§pattern-properties](#pattern-properties) — the typed `swagger:patternProperties` decl-level marker
@@ -1324,6 +1325,27 @@ and no `required:` line. go-swagger#3275.
 
 Witness: `testdata/enhancements/infer-required` + `TestCoverage_InferRequired` (goldens off / on /
 with `DefaultAllOfForEmbeds`).
+
+---
+
+## <a id="validation-tags"></a>§validation-tags — `ValidationTags`: `required` from validation struct tags
+
+`Options.ValidationTags` names struct-tag keys (`binding` for gin, `validate` for go-playground) whose
+values are go-playground/validator rules. `common.Builder.ValidationTags` parses each listed key
+through `internal/parsers/validatetag` and records `scan.invalid-validation-tag` for a tag the
+validator would refuse; `common.RequiredByTags` checks for `required` on the value itself (not after
+`dive`, not inside a `|` disjunction).
+
+- **Order gives precedence.** `applyFieldCarrier` writes the tag's `required` *before*
+  `applyBlockToField`, so a `required:` line in the comment overwrites it either way. Inference
+  (`infersRequired`) runs after and only adds; the two union.
+- **Parameters** do the same in `processParamField`: `ps.Required = true` before the comment block.
+  Response headers have no `required` in Swagger 2.0, so phase 1 skips them.
+- Interface-method properties carry no tag and are skipped.
+
+Phase 2 (bounds, lengths, `oneof`, formats, `dive` → `items`) will apply through
+`ifaces.ValidationBuilder`. Witness: `testdata/enhancements/validation-tags` +
+`TestCoverage_ValidationTags`.
 
 ---
 

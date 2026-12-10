@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "title": "Signup is the body a gin handler binds.",
+  "required": [
+    "email",
+    "name"
+  ],
+  "properties": {
+    "age": {
+      "description": "Age has rules, but not required.",
+      "type": "integer",
+      "format": "int64",
+      "x-go-name": "Age"
+    },
+    "email": {
+      "description": "Email identifies the user.",
+      "type": "string",
+      "x-go-name": "Email"
+    },
+    "name": {
+      "description": "Name is required, although it is a pointer.",
+      "type": "string",
+      "x-go-name": "Name"
+    },
+    "nick": {
+      "description": "Nick: the comment wins over the tag.",
+      "type": "string",
+      "x-go-name": "Nick"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-go-name": "Tags"
+    }
+  },
+  "x-go-package": "github.com/go-openapi/codescan/docs/examples/shaping/validationtags"
+}
