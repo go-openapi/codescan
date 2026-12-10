@@ -224,7 +224,7 @@ var listOptions = []listOption{ //nolint:gochecknoglobals // the flag table, rea
 	{
 		name:    "validation-tags",
 		section: sectionEmit,
-		help:    `comma-separated struct tags read as go-playground/validator rules ("binding" for gin, "validate")`,
+		help:    `comma-separated struct tags whose go-playground/validator rules become Swagger validations ("binding" for gin, "validate")`,
 		field:   func(o *Options) *[]string { return &o.ValidationTags },
 	},
 	{

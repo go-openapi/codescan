@@ -27,7 +27,7 @@ trade-offs, and known quirks live here.
 - [§method-mangler](#method-mangler) — interface-method JSON-name derivation
 - [§user-overrides](#user-overrides) — explicit user-driven type/format overrides at decl-site and field-site
 - [§infer-required](#infer-required) — `InferRequired`: `required` from field shape (`infersRequired`)
-- [§validation-tags](#validation-tags) — `ValidationTags`: `required` from `binding:` / `validate:` struct tags
+- [§validation-tags](#validation-tags) — `ValidationTags`: Swagger validations from `binding:` / `validate:` struct tags
 - [§traceability](#traceability) — `x-go-name` / `x-go-package` / `x-go-type` origin extensions and `EmitXGoType`
 - [§additional-properties](#additional-properties) — the `swagger:additionalProperties` decl-level marker
 - [§pattern-properties](#pattern-properties) — the typed `swagger:patternProperties` decl-level marker
@@ -1328,24 +1328,32 @@ with `DefaultAllOfForEmbeds`).
 
 ---
 
-## <a id="validation-tags"></a>§validation-tags — `ValidationTags`: `required` from validation struct tags
+## <a id="validation-tags"></a>§validation-tags — `ValidationTags`: Swagger validations from validation struct tags
 
 `Options.ValidationTags` names struct-tag keys (`binding` for gin, `validate` for go-playground) whose
 values are go-playground/validator rules. `common.Builder.ValidationTags` parses each listed key
-through `internal/parsers/validatetag` and records `scan.invalid-validation-tag` for a tag the
-validator would refuse; `common.RequiredByTags` checks for `required` on the value itself (not after
-`dive`, not inside a `|` disjunction).
+through `internal/parsers/validatetag` (one `TagSpec` per key) and records
+`scan.invalid-validation-tag` for a tag the validator would refuse.
 
-- **Order gives precedence.** `applyFieldCarrier` writes the tag's `required` *before*
-  `applyBlockToField`, so a `required:` line in the comment overwrites it either way. Inference
-  (`infersRequired`) runs after and only adds; the two union.
-- **Parameters** do the same in `processParamField`: `ps.Required = true` before the comment block.
-  Response headers have no `required` in Swagger 2.0, so phase 1 skips them.
+- **`required`.** `common.RequiredByTags` checks for `required` on the value itself (not after `dive`,
+  not inside a `|` disjunction); `applyFieldCarrier` calls `handlers.SetRequired` on the enclosing
+  object.
+- **Every other rule** goes through `internal/builders/tagrules`: `Apply` takes the field's Go type
+  and a `Target` (`SchemaTarget` here; `ParamTarget` / `HeaderTarget` in the parameters and responses
+  builders) and writes through `ifaces.ValidationBuilder`. `KindOf` peels the Go type to the
+  validator's kind, which picks the keyword (`min` → `minLength`, `minimum`, `minItems` or
+  `minProperties`). A rule is written only when the emitted type matches that kind; otherwise, and on
+  a `$ref` level, it raises `scan.unapplied-validation-tag` (Hint). `dive` continues on `Items` or on
+  `AdditionalProperties`.
+- **Order gives precedence.** Tags are applied *before* `applyBlockToField`, so a comment annotation
+  overwrites them. A field-level `swagger:strfmt` / `swagger:type`, or one on the type's declaration
+  (`common.Builder.FormatAnnotated`), sets `Target.FormatLocked`: a tag format does not replace it.
+  Inference (`infersRequired`) runs after and only adds.
 - Interface-method properties carry no tag and are skipped.
 
-Phase 2 (bounds, lengths, `oneof`, formats, `dive` → `items`) will apply through
-`ifaces.ValidationBuilder`. Witness: `testdata/enhancements/validation-tags` +
-`TestCoverage_ValidationTags`.
+Not done: tag validations on a `$ref`'d field (would need `refOverrideCollector`). Witness:
+`testdata/enhancements/validation-tags{,-rules}` + `TestCoverage_ValidationTags{,Rules}`, and
+`tagrules_test.go` per mapping row.
 
 ---
 

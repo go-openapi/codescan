@@ -266,11 +266,15 @@ and is what `internal/scanner/README.md#loader` cites for its figures.
     headers. go-swagger#3275. See `internal/builders/schema/README.md#infer-required`.
   - `ValidationTags` — struct-tag keys read as go-playground/validator rules
     (`["binding"]` for gin, `["validate"]`, or both); nil (default) reads none.
-    Phase 1: a `required` rule makes a schema property or a `swagger:parameters`
-    field required. A `required:` comment wins over the tag; the tag wins over
-    `InferRequired`; a tag never removes `required`. Parsed by
-    `internal/parsers/validatetag` (mirrors the validator's own tag parser);
-    a malformed tag raises `scan.invalid-validation-tag`. go-swagger#3275.
+    `required` makes a schema property or a `swagger:parameters` field required;
+    `min`/`max`/`gt`/`gte`/`lt`/`lte`/`len`, `oneof`, `unique`, format rules and
+    `dive` become validations on properties, parameters and response headers,
+    the keyword chosen by the Go kind (`internal/builders/tagrules`). Comment
+    annotations win; a type-level `swagger:strfmt`/`swagger:type` wins over a
+    tag format; tags win over `InferRequired` and inferred formats; a tag never
+    removes `required`. Unplaceable rules raise `scan.unapplied-validation-tag`
+    (Hint), bad ones `scan.invalid-validation-tag`. go-swagger#3275. See
+    `internal/builders/schema/README.md#validation-tags`.
   - `NameFromTags` — ordered list of struct-tag types a field's emitted name is
     derived from (schema properties, parameters, response headers). First listed
     tag that supplies a usable name wins. nil/unset ⇒ `["json"]` (historic);

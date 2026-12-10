@@ -455,14 +455,26 @@ type Options struct {
 	// ValidationTags lists the struct-tag keys read as go-playground/validator rules: "binding" for
 	// gin, "validate" for go-playground/validator, or both. nil or empty (default) reads none.
 	//
-	// A field whose tag carries `required` is required: a schema property joins the enclosing
-	// `required` list, a `swagger:parameters` field becomes a required parameter. A `required:` line
-	// in the field's comment always wins over the tag, and the tag wins over InferRequired. A tag
-	// never makes a field optional.
+	// Rules with a Swagger 2.0 equivalent become validations on schema properties,
+	// `swagger:parameters` fields and response headers:
+	//
+	//   - `required`: the property joins the enclosing `required` list, the parameter is required;
+	//   - `min`, `max`, `gt`, `gte`, `lt`, `lte`, `len`: lengths, bounds, item counts or map sizes,
+	//     chosen by the field's Go kind as the validator does;
+	//   - `oneof` → `enum`, `unique` → `uniqueItems`, format rules (`email`, `uuid`, `url`, …) →
+	//     `format`;
+	//   - `dive`: the rules after it apply to `items`, or to a map's `additionalProperties`.
+	//
+	// An annotation in the field's comment always wins over a tag, and a `swagger:strfmt` or
+	// `swagger:type` on the field type's declaration wins over a tag format. A tag wins over
+	// InferRequired and over a format codescan inferred. A tag never makes a field optional. Keys
+	// apply in the order listed: a later key overwrites an earlier one.
 	//
 	// The validator's `required` also rejects a zero value (0, "", false); Swagger `required` checks
-	// only that the key is present. Rules with no Swagger equivalent are skipped. A tag the
-	// validator would refuse to parse raises a scan.invalid-validation-tag Warning.
+	// only that the key is present. Rules with no Swagger equivalent are skipped. A rule that cannot
+	// be placed (the emitted type differs from the Go kind, or the field is a $ref) raises a
+	// scan.unapplied-validation-tag Hint. A bad rule parameter (`min=abc`), or a tag the validator
+	// would refuse to parse, raises a scan.invalid-validation-tag Warning.
 	ValidationTags []string
 
 	// SingleLineCommentAsDescription routes a single-line doc comment to the object's `description`

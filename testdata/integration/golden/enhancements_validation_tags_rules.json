@@ -1,0 +1,267 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/products": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "operationId": "searchProducts",
+        "parameters": [
+          {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int64",
+            "x-go-name": "Page",
+            "description": "Page -- integer bounds on a query parameter.",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "enum": [
+              "name",
+              "price"
+            ],
+            "type": "string",
+            "x-go-name": "Sort",
+            "description": "Sort -- oneof on a query parameter.",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "x-go-name": "IDs",
+            "description": "IDs -- list counts, and items rules after dive.",
+            "name": "ids",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "uuid4",
+            "x-go-name": "Trace",
+            "description": "Trace -- a header parameter with a format.",
+            "name": "X-Trace",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/searchResponse"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Product": {
+      "type": "object",
+      "title": "Product has one field per mapping row.",
+      "properties": {
+        "attributes": {
+          "description": "Attributes -- map size, and map values on additionalProperties after dive.",
+          "type": "object",
+          "maxProperties": 8,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "x-go-name": "Attributes"
+        },
+        "bad": {
+          "description": "Bad -- min=abc is skipped with a warning, max=3 still applies.",
+          "type": "string",
+          "maxLength": 3,
+          "x-go-name": "Bad"
+        },
+        "barcode": {
+          "description": "Barcode -- the field's swagger:strfmt wins over the tag.",
+          "type": "string",
+          "format": "ssn",
+          "x-go-name": "Barcode"
+        },
+        "code": {
+          "description": "Code -- the declaration's swagger:strfmt wins over the tag.",
+          "type": "string",
+          "format": "isbn",
+          "x-go-name": "Code"
+        },
+        "color": {
+          "description": "Color -- oneof on a string, quoted values keep their spaces.",
+          "type": "string",
+          "enum": [
+            "red",
+            "green",
+            "light blue"
+          ],
+          "x-go-name": "Color"
+        },
+        "contact": {
+          "description": "Contact -- a format.",
+          "type": "string",
+          "format": "email",
+          "x-go-name": "Contact"
+        },
+        "digest": {
+          "description": "Digest -- a [16]byte is emitted as a string, so len=16 has nowhere to go: hint.",
+          "type": "string",
+          "format": "uuid",
+          "x-go-name": "Digest"
+        },
+        "grid": {
+          "description": "Grid -- nested dive.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 10,
+              "exclusiveMaximum": true,
+              "minimum": 0
+            }
+          },
+          "x-go-name": "Grid"
+        },
+        "id": {
+          "description": "ID -- a tag format replaces the format codescan inferred for strfmt.UUID.",
+          "type": "string",
+          "format": "uuid",
+          "x-go-name": "ID"
+        },
+        "labels": {
+          "description": "Labels -- list counts, unique, and rules for each element after dive.",
+          "type": "array",
+          "maxItems": 5,
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 2
+          },
+          "x-go-name": "Labels"
+        },
+        "name": {
+          "description": "Name -- string lengths.",
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 2,
+          "x-go-name": "Name"
+        },
+        "note": {
+          "description": "Note -- two keys apply in the order ValidationTags lists them; the later one wins.",
+          "type": "string",
+          "maxLength": 8,
+          "x-go-name": "Note"
+        },
+        "price": {
+          "description": "Price -- number bounds, the strict one exclusive.",
+          "type": "number",
+          "format": "double",
+          "maximum": 10000,
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "x-go-name": "Price"
+        },
+        "ref": {
+          "description": "Ref -- len on a string.",
+          "type": "string",
+          "maxLength": 8,
+          "minLength": 8,
+          "x-go-name": "Ref"
+        },
+        "released": {
+          "description": "Released -- a datetime layout picks a format.",
+          "type": "string",
+          "format": "date",
+          "x-go-name": "Released"
+        },
+        "site": {
+          "description": "Site -- url maps to uri.",
+          "type": "string",
+          "format": "uri",
+          "x-go-name": "Site"
+        },
+        "size": {
+          "description": "Size -- oneof on an integer.",
+          "type": "integer",
+          "format": "int64",
+          "enum": [
+            36,
+            38,
+            40
+          ],
+          "x-go-name": "Size"
+        },
+        "sku": {
+          "description": "SKU -- strict lengths move by one; len sets both.",
+          "type": "string",
+          "maxLength": 11,
+          "minLength": 4,
+          "x-go-name": "SKU"
+        },
+        "stock": {
+          "description": "Stock -- integer bounds.",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "x-go-name": "Stock"
+        },
+        "tags": {
+          "$ref": "#/definitions/Tags"
+        },
+        "title": {
+          "description": "Title -- the comment wins over the tag.",
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 5,
+          "x-go-name": "Title"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/validation-tags-rules"
+    },
+    "Tags": {
+      "type": "array",
+      "title": "Tags is a model, so a field of this type is a $ref.",
+      "items": {
+        "type": "string"
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/validation-tags-rules"
+    }
+  },
+  "responses": {
+    "searchResponse": {
+      "description": "SearchResponse has headers carrying rules.",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/Product"
+        }
+      },
+      "headers": {
+        "X-Pages": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "minimum": 1,
+            "type": "integer",
+            "format": "int64"
+          },
+          "description": "Pages -- items rules after dive on a header."
+        },
+        "X-Total": {
+          "minimum": 0,
+          "type": "integer",
+          "format": "int64",
+          "description": "Total -- number bounds on a header."
+        }
+      }
+    }
+  }
+}
