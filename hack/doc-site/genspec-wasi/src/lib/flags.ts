@@ -9,6 +9,7 @@ const booleans: Array<[keyof ScanOptions, string]> = [
   ['refAliases', 'ref-aliases'],
   ['transparentAliases', 'transparent-aliases'],
   ['setXNullableForPointers', 'set-x-nullable-for-pointers'],
+  ['inferRequired', 'infer-required'],
   ['skipExtensions', 'skip-extensions'],
   ['titleCaseCapsRuns', 'title-case-caps-runs'],
   ['skipJSONifyInterfaceMethods', 'skip-jsonify-interface-methods'],

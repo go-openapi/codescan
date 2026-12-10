@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "title": "Order is a purchase order.",
+  "required": [
+    "id",
+    "lines"
+  ],
+  "properties": {
+    "coupon": {
+      "description": "Coupon is optional: a pointer.",
+      "type": "string",
+      "x-go-name": "Coupon"
+    },
+    "id": {
+      "description": "ID identifies the order.",
+      "type": "integer",
+      "format": "int64",
+      "x-go-name": "ID"
+    },
+    "lines": {
+      "description": "Lines lists what was ordered.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-go-name": "Lines"
+    },
+    "note": {
+      "description": "Note is optional: omitempty.",
+      "type": "string",
+      "x-go-name": "Note"
+    },
+    "status": {
+      "description": "Status is optional: it has a default.",
+      "type": "string",
+      "default": "pending",
+      "x-go-name": "Status"
+    },
+    "tags": {
+      "description": "Tags is optional: it may be null.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-go-name": "Tags",
+      "x-nullable": true
+    },
+    "total": {
+      "description": "Total is optional: the server computes it.",
+      "type": "number",
+      "format": "double",
+      "x-go-name": "Total",
+      "readOnly": true
+    },
+    "version": {
+      "description": "Version is optional: the comment wins.",
+      "type": "integer",
+      "format": "int64",
+      "x-go-name": "Version"
+    }
+  },
+  "x-go-package": "github.com/go-openapi/codescan/docs/examples/shaping/inferrequired"
+}

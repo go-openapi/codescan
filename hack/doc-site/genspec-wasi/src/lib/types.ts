@@ -13,6 +13,7 @@ export type ScanOptions = {
   refAliases: boolean;
   transparentAliases: boolean;
   setXNullableForPointers: boolean;
+  inferRequired: boolean;
   skipExtensions: boolean;
   titleCaseCapsRuns: boolean;
   skipJSONifyInterfaceMethods: boolean;
@@ -25,6 +26,7 @@ export const defaultOptions: ScanOptions = {
   refAliases: false,
   transparentAliases: false,
   setXNullableForPointers: false,
+  inferRequired: false,
   skipExtensions: false,
   titleCaseCapsRuns: false,
   skipJSONifyInterfaceMethods: false,

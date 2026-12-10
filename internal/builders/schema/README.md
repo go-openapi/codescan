@@ -26,6 +26,7 @@ trade-offs, and known quirks live here.
 - [§json-dash](#json-dash) — what `json:"-"` does, and the two shapes it is confused with
 - [§method-mangler](#method-mangler) — interface-method JSON-name derivation
 - [§user-overrides](#user-overrides) — explicit user-driven type/format overrides at decl-site and field-site
+- [§infer-required](#infer-required) — `InferRequired`: `required` from field shape (`infersRequired`)
 - [§traceability](#traceability) — `x-go-name` / `x-go-package` / `x-go-type` origin extensions and `EmitXGoType`
 - [§additional-properties](#additional-properties) — the `swagger:additionalProperties` decl-level marker
 - [§pattern-properties](#pattern-properties) — the typed `swagger:patternProperties` decl-level marker
@@ -1294,6 +1295,35 @@ Semantics:
   under the default flags (see [§ref-override](#ref-override)).
 
 See `.claude/plans/features/swagger-description-override-design.md`.
+
+---
+
+## <a id="infer-required"></a>§infer-required — `InferRequired`: `required` from field shape
+
+With `InferRequired` on, `applyFieldCarrier` adds a struct field's property to the enclosing
+schema's `Required` list when `infersRequired` returns true: the field is not a pointer
+(`propType.Underlying()`), its json tag is not `omittable` (`,omitempty` / `,omitzero`), and its
+comment block has no `x-nullable: true`, no `x-isnullable: true`, no `readOnly: true`, no `default:`
+and no `required:` line. go-swagger#3275.
+
+- **Precedence.** An explicit `required:` on the field wins (the walker writes it; `infersRequired`
+  then returns false). Required inherited from an embedding field (go-swagger#2701,
+  `embedInherited`) comes next: when the embed sets `required:`, true or false, inference is skipped
+  for its promoted fields.
+- **The comment block, not the emitted schema.** `SkipExtensions` drops `x-nullable` before it is
+  stored, and a `$ref`'d field moves `readOnly`/`default` into an allOf wrapper (or drops them under
+  `SkipAllOfCompounding`). `infersRequired` reads `s.ParseBlock(afld.Doc)` so these modes infer the
+  same list.
+- **Interface methods are skipped** (`fieldCarrier.fromMethod`): a method has no json tag, so the
+  author has no way to opt out.
+- **Slices, maps and interfaces are required.** encoding/json writes their key even when nil (as
+  `null`), and go-openapi/validate checks `required` by key presence only. The `null` then fails the
+  type check, required or not.
+- **Scope.** Only the schema builder infers, so `swagger:parameters` non-body fields and response
+  headers (SimpleSchema mode, other builders) never do. A body parameter's schema does.
+
+Witness: `testdata/enhancements/infer-required` + `TestCoverage_InferRequired` (goldens off / on /
+with `DefaultAllOfForEmbeds`).
 
 ---
 
