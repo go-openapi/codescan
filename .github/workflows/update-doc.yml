@@ -120,7 +120,7 @@ jobs:
             themes/codescan-static/js/mermaid11/mermaid.min.js "${MERMAID_SHA256}"
       -
         name: Set up Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache-dependency-path: go.sum
@@ -132,7 +132,7 @@ jobs:
         # Pinned rather than taken from the runner image: the playground is built here
         # and nowhere else, so an image bumping its preinstalled node would move the
         # build with no change of ours. front-end-test.yml covers this version.
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: npm
@@ -224,7 +224,7 @@ jobs:
       -
         name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       -
         name: Report URL
         run: |
