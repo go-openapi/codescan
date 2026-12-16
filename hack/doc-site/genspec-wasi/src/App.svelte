@@ -60,14 +60,9 @@
   const counts = $derived(playground.counts);
   const bytes = $derived(playground.files.reduce((n, f) => n + f.text.length, 0));
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-  // Measured on the shell: embedded in a doc-site article the app may be half the width of the
-  // window, and our own box decides whether two panes fit.
-  let width = $state(0);
-  const stacked = $derived(width > 0 && width < 720);
 </script>
 
-<div class="pg-root shell" data-theme={theme.resolved} bind:clientWidth={width}>
+<div class="pg-root shell" data-theme={theme.resolved}>
   <Toolbar brand="codescan" tag="playground">
     {#snippet end()}
       <Examples {entries} current={playground.example || null} onOpen={(id) => playground.openExample(id)} />
@@ -111,7 +106,7 @@
     <Notice ondismiss={() => (playground.notice = '')}>{playground.notice}</Notice>
   {/if}
 
-  <SplitPane startLabel="the source pane" {stacked}>
+  <SplitPane startLabel="the source pane" stackBelow={720}>
     {#snippet start()}<SourcePane />{/snippet}
     {#snippet end()}<SpecPane />{/snippet}
   </SplitPane>

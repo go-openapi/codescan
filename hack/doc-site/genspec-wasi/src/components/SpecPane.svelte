@@ -95,34 +95,34 @@
   }
 </script>
 
-<section class="pane">
-  <div class="head">
-    <Tabs {tabs} bind:active label="Result view" idPrefix="codescan" />
+<section class="pg-pane">
+  <Tabs {tabs} bind:active label="Result view" idPrefix="codescan">
+    {#snippet end()}
+      <div class="tools" class:hidden={active !== 'spec'}>
+        <div class="formats" role="group" aria-label="Document format">
+          {#each ['json', 'yaml'] as const as f (f)}
+            <button
+              class="pg-btn-quiet fmt"
+              class:on={playground.format === f}
+              aria-pressed={playground.format === f}
+              onclick={() => (playground.format = f)}
+            >{f.toUpperCase()}</button>
+          {/each}
+        </div>
 
-    <div class="tools" class:hidden={active !== 'spec'}>
-      <div class="formats" role="group" aria-label="Document format">
-        {#each ['json', 'yaml'] as const as f (f)}
-          <button
-            class="pg-btn-quiet fmt"
-            class:on={playground.format === f}
-            aria-pressed={playground.format === f}
-            onclick={() => (playground.format = f)}
-          >{f.toUpperCase()}</button>
-        {/each}
+        <button
+          class="pg-btn-quiet"
+          onclick={() => (searching ? closeSearch() : openSearch())}
+          aria-pressed={searching}
+          disabled={!has}
+          title="Search the document (/)"
+        >Find</button>
+
+        <button class="pg-btn-quiet" onclick={copy} disabled={!has} title="Copy the document">Copy</button>
+        <button class="pg-btn-quiet" onclick={download} disabled={!has} title="Download the document">Download</button>
       </div>
-
-      <button
-        class="pg-btn-quiet"
-        onclick={() => (searching ? closeSearch() : openSearch())}
-        aria-pressed={searching}
-        disabled={!has}
-        title="Search the document (/)"
-      >Find</button>
-
-      <button class="pg-btn-quiet" onclick={copy} disabled={!has} title="Copy the document">Copy</button>
-      <button class="pg-btn-quiet" onclick={download} disabled={!has} title="Download the document">Download</button>
-    </div>
-  </div>
+    {/snippet}
+  </Tabs>
 
   {#if active === 'ui'}
     <div class="body" role="tabpanel" id="codescan-panel-ui" aria-labelledby="codescan-tab-ui">
@@ -176,7 +176,7 @@
   {/if}
 
   {#if active === 'spec' && has && playground.specOrigin}
-    <p class="trail pg-mono pg-faint" title="Where this line came from">
+    <p class="pg-pane-foot pg-mono trail" title="Where this line came from">
       <span class="ptr">{playground.specOrigin.pointer || '/'}</span>
       <span class="arrow" aria-hidden="true">←</span>
       <span>{playground.specOrigin.where}</span>
@@ -212,29 +212,6 @@
 </section>
 
 <style>
-  .pane {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    flex: 1;
-  }
-
-  .head {
-    display: flex;
-    align-items: stretch;
-    flex: none;
-    background: var(--pg-bg-sunken);
-    border-bottom: 1px solid var(--pg-line);
-  }
-
-  /* The tablist carries its own bottom border for the selected-tab indicator; the header already
-     draws one, so the inner one is cancelled rather than doubled. */
-  .head :global(.tabs) {
-    flex: 1;
-    border-bottom: 0;
-  }
-
   .tools.hidden {
     visibility: hidden;
   }
@@ -243,7 +220,6 @@
     display: flex;
     align-items: center;
     gap: var(--pg-s1);
-    padding-right: var(--pg-s2);
   }
 
   .formats {
@@ -271,18 +247,11 @@
     overflow: hidden;
   }
 
-  /* The mirror of the source pane's trail: each side says what the other would light up, so the join
-     stays legible when one pane is scrolled away. */
+  /* The mirror of the source pane's footer: each side says what the other would light up, so the
+     join stays legible when one pane is scrolled away. The pointer is cut from its start. */
   .trail {
     display: flex;
     gap: var(--pg-s2);
-    flex: none;
-    padding: var(--pg-s1) var(--pg-s3);
-    font-size: var(--pg-fs-xs);
-    border-top: 1px solid var(--pg-line);
-    background: var(--pg-bg-sunken);
-    white-space: nowrap;
-    overflow: hidden;
   }
 
   .ptr {
