@@ -4,7 +4,6 @@
 package main
 
 import (
-	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -12,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-openapi/playground/envelope"
 	"github.com/go-openapi/testify/v2/assert"
 	"github.com/go-openapi/testify/v2/require"
 )
@@ -32,11 +30,9 @@ const typesTS = "../../hack/doc-site/genspec-wasi/src/lib/types.ts"
 // options_test.go already guards that surface from the Go side.
 func tsTypes() map[string]any {
 	return map[string]any{
-		"Envelope":     jsonEnvelope{},
-		"Diagnostic":   jsonDiag{},
-		"Anchor":       jsonAnchor{},
-		"RuntimeStats": envelope.Runtime{},
-		"Timing":       envelope.Timing{},
+		"Envelope":   jsonEnvelope{},
+		"Diagnostic": jsonDiag{},
+		"Anchor":     jsonAnchor{},
 	}
 }
 
@@ -75,18 +71,14 @@ func TestTypeScriptDeclarationsSurviveCarriageReturns(t *testing.T) {
 
 // goFields reads the JSON contract off a struct: name, and whether it may be absent.
 //
-// An embedded struct without a tag contributes its own fields, as encoding/json flattens it.
+// An embedded struct is skipped: envelope.Base belongs to the playground library, which declares its
+// fields in TypeScript as BaseEnvelope and tests that pair itself.
 func goFields(v any) map[string]bool {
-	return goTypeFields(reflect.TypeOf(v))
-}
-
-func goTypeFields(typ reflect.Type) map[string]bool {
+	typ := reflect.TypeOf(v)
 	fields := make(map[string]bool, typ.NumField())
 
 	for f := range typ.Fields() {
-		if f.Anonymous && f.Tag.Get("json") == "" {
-			maps.Copy(fields, goTypeFields(f.Type))
-
+		if f.Anonymous {
 			continue
 		}
 
@@ -103,7 +95,8 @@ func goTypeFields(typ reflect.Type) map[string]bool {
 }
 
 var (
-	rxTSTypeHead = regexp.MustCompile(`^export type (\w+) = \{$`)
+	// "export type X = {", or "export type X = BaseEnvelope & {" for a type that adds to the library's.
+	rxTSTypeHead = regexp.MustCompile(`^export type (\w+) = (?:\w+ & )?\{$`)
 	// A property line, and only that: a comment, a blank line or the closing brace does not match.
 	rxTSProperty = regexp.MustCompile(`^\s+(\w+)(\??):`)
 )

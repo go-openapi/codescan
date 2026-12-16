@@ -1,23 +1,22 @@
 import { getContext, setContext } from 'svelte';
+import { TreeSync } from '@go-openapi/playground/core';
+import { WasiSession } from '@go-openapi/playground/svelte';
+import type { CursorRequest, GutterMark } from '@go-openapi/playground/components';
 import {
   defaultOptions,
   type Anchor,
   type Diagnostic,
+  type Envelope,
   type ScanOptions,
-  type RuntimeStats,
-  type Progress,
-  type ScanResult,
+  type ScanRequest,
   type Severity,
   type SourceFile,
-  type WorkerMessage,
-  type WorkerReply,
 } from './types';
 import { exampleById, firstExample, sampleFiles } from './examples';
 import { needsVendoring, reroot } from './tree';
 import { render, type Format, type Rendered } from './render';
 import { AnchorIndex, pointerAt, spanFor } from './track';
 import { findMatches, nearestMatch, stepIndex } from './search';
-import type { GutterMark } from './editor';
 
 // The playground's whole state.
 //
@@ -30,32 +29,9 @@ export class Playground {
   selected = $state<string>(sampleFiles()[1]?.path ?? '');
   options = $state<ScanOptions>({ ...defaultOptions });
 
-  spec = $state<unknown>(null);
-  diagnostics = $state<Diagnostic[]>([]);
-  provenance = $state<Anchor[]>([]);
-  error = $state('');
-
   // notice is something worth saying that is not a failure: a tree big enough to be slow, say.
   // Separate from error because the two want opposite treatments - one interrupts, one informs.
   notice = $state('');
-
-  running = $state(false);
-
-  /** What the worker is doing, while it is doing it. Null between runs. */
-  progress = $state<Progress | null>(null);
-  compileMs = $state(0);
-  prepareMs = $state(0);
-  instantiateMs = $state(0);
-  runMs = $state(0);
-
-  /** The guest's linear memory after the run: what the tab paid, and a true peak. */
-  memoryBytes = $state(0);
-  /** What the Go runtime inside the guest says it spent. The host cannot see this. */
-  runtime = $state<RuntimeStats | null>(null);
-
-  // scanned is false until a run has produced something. Distinguishes "nothing to show yet" from
-  // "the scan found nothing", which look identical and mean opposite things.
-  scanned = $state(false);
 
   /** Where the artifact is served from. Set by whoever mounts the app; see src/main.ts. */
   wasmUrl = $state(new URL(`${import.meta.env.BASE_URL}genspec-wasi.wasm`, location.href).href);
@@ -81,7 +57,7 @@ export class Playground {
   // A reveal is a request, not a position: the same line asked for twice has to scroll twice, so it
   // carries a nonce the pane can react to.
   specReveal = $state<{ line: number; nonce: number } | null>(null);
-  specCursor = $state<{ line: number; nonce: number } | null>(null);
+  specCursor = $state<CursorRequest | null>(null);
   sourceReveal = $state<{ line: number; nonce: number } | null>(null);
   #nonce = 0;
 
@@ -99,13 +75,52 @@ export class Playground {
 
   matches: number[] = $derived(findMatches(this.rendered.text, this.query));
 
-  #worker: Worker | null = null;
-  #timer: ReturnType<typeof setTimeout> | null = null;
-  #stale = false;
+  // What the worker currently holds, so a rescan can ship a patch instead of the whole tree.
+  // Forgotten whenever the worker's copy is not to be trusted: a new tree, or a scan that failed.
+  readonly #tree = new TreeSync();
 
-  // What the worker currently holds, so a rescan can ship a patch instead of the whole tree. Cleared
-  // whenever the worker's copy is not to be trusted - a new tree, or a scan that failed.
-  #sent = new Map<string, string>();
+  /**
+   * The scans: one at a time, 700 ms after the last edit, and once more when the tree changed during
+   * a scan. A failed scan keeps the last document on screen.
+   */
+  readonly session = new WasiSession<ScanRequest, Envelope>({
+    spawn: () => new Worker(new URL('../worker/scan-worker.ts', import.meta.url), { type: 'module' }),
+    request: () => ({ ...this.#tree.delta(this.files), options: this.options, wasm: this.wasmUrl }),
+    keepResultOnError: true,
+    // The worker may have died before applying the patch, so what it holds is no longer known.
+    onReply: (reply) => {
+      if (!reply.ok) {
+        this.#tree.forget();
+      }
+    },
+  });
+
+  /** The last document the scanner wrote, or null before the first scan. */
+  get spec(): unknown {
+    return this.session.result?.spec ?? null;
+  }
+
+  get diagnostics(): Diagnostic[] {
+    return this.session.result?.diagnostics ?? [];
+  }
+
+  get provenance(): Anchor[] {
+    return this.session.result?.provenance ?? [];
+  }
+
+  /** A failure of the scan itself: the artifact did not load, or the scanner refused the input. */
+  get error(): string {
+    return this.session.error;
+  }
+
+  get running(): boolean {
+    return this.session.running;
+  }
+
+  /** False until a scan has finished. Tells "nothing to show yet" from "the scan found nothing". */
+  get scanned(): boolean {
+    return this.session.settled;
+  }
 
   get current(): SourceFile | undefined {
     return this.files.find((f) => f.path === this.selected);
@@ -138,14 +153,8 @@ export class Playground {
     file.text = text;
 
     // Edit and see it: the loop the whole thing exists for. Debounced because a scan is real work,
-    // and re-armed on every keystroke so a burst of typing costs one scan rather than one each.
-    if (this.#timer !== null) {
-      clearTimeout(this.#timer);
-    }
-    this.#timer = setTimeout(() => {
-      this.#timer = null;
-      this.run();
-    }, 700);
+    // and re-armed on every keystroke so a burst of typing costs one scan.
+    this.session.schedule();
   }
 
   // ---- tracking ----------------------------------------------------------
@@ -313,7 +322,7 @@ export class Playground {
   open(incoming: SourceFile[]) {
     const files = reroot(incoming);
     if (!files.length) {
-      this.error = 'No Go files found in that selection.';
+      this.notice = 'No Go files found in that selection.';
 
       return;
     }
@@ -357,117 +366,20 @@ export class Playground {
 
   // clear drops a result that describes a tree which is gone.
   clear() {
-    this.#sent.clear();
+    this.#tree.forget();
+    this.session.clear();
     this.clearSearch();
-    this.spec = null;
-    this.diagnostics = [];
-    this.provenance = [];
-    this.error = '';
     this.notice = '';
-    this.compileMs = 0;
-    this.prepareMs = 0;
-    this.instantiateMs = 0;
-    this.runMs = 0;
-    this.memoryBytes = 0;
-    this.runtime = null;
-    this.scanned = false;
     this.clearTracking();
   }
 
   run() {
-    if (this.#timer !== null) {
-      clearTimeout(this.#timer);
-      this.#timer = null;
-    }
-    if (this.running) {
-      this.#stale = true;
-
-      return;
-    }
-    this.running = true;
-    this.error = '';
-    this.progress = { phase: 'scanning' };
-
-    // The worker keeps the compiled module between runs; only the instance is new each time.
-    this.#worker ??= new Worker(new URL('../worker/scan-worker.ts', import.meta.url), { type: 'module' });
-    this.#worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
-      const message = event.data;
-      if (message.kind === 'progress') {
-        this.progress = message;
-
-        return;
-      }
-      this.progress = null;
-      this.#accept(message);
-    };
-
-    const files = $state.snapshot(this.files) as SourceFile[];
-    this.#worker.postMessage({
-      ...this.#delta(files),
-      options: $state.snapshot(this.options),
-      wasmUrl: this.wasmUrl,
-    });
+    this.session.run();
   }
 
-  // delta works out what the worker still needs to be told.
-  //
-  // The first send is everything; after that, only what moved. A tree the size of a vendored module
-  // costs a structured clone and a UTF-8 encode of all of it otherwise, on every rescan, to report
-  // that one file changed.
-  #delta(files: SourceFile[]): { files?: SourceFile[]; patch?: SourceFile[]; drop?: string[] } {
-    if (this.#sent.size === 0) {
-      this.#remember(files);
-
-      return { files };
-    }
-
-    const patch = files.filter((f) => this.#sent.get(f.path) !== f.text);
-    const present = new Set(files.map((f) => f.path));
-    const drop = [...this.#sent.keys()].filter((p) => !present.has(p));
-
-    this.#remember(files);
-
-    return { patch, drop };
-  }
-
-  #remember(files: SourceFile[]) {
-    this.#sent = new Map(files.map((f) => [f.path, f.text]));
-  }
-
-  #accept(reply: WorkerReply) {
-    this.running = false;
-
-    // An edit that landed mid-scan describes a tree this result does not. Run again rather than
-    // showing output for source that has already moved.
-    if (this.#stale) {
-      this.#stale = false;
-      queueMicrotask(() => this.run());
-    }
-
-    if (!reply.ok) {
-      this.error = reply.error;
-      this.scanned = true;
-      // The worker may have died before applying the patch, so what it holds is no longer known.
-      // Start the next scan from a full send rather than from a guess.
-      this.#sent.clear();
-
-      return;
-    }
-
-    const {
-      spec, diagnostics, provenance, runtime,
-      compileMs, instantiateMs, prepareMs, runMs, memoryBytes,
-    }: ScanResult = reply;
-    this.spec = spec;
-    this.diagnostics = diagnostics;
-    this.provenance = provenance;
-    this.compileMs = compileMs;
-    this.prepareMs = prepareMs;
-    this.instantiateMs = instantiateMs;
-    this.runMs = runMs;
-    this.memoryBytes = memoryBytes;
-    this.runtime = runtime ?? null;
-    this.scanned = true;
+  /** Stops the worker. App.svelte calls it when the playground is unmounted. */
+  dispose() {
+    this.session.dispose();
   }
 }
 

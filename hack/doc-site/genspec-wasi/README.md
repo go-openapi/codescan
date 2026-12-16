@@ -84,15 +84,18 @@ reconcile.
 A document with no paths gets an explanation rather than an empty page: a package of annotated
 models produces exactly that, and Swagger UI cannot tell it apart from a failure.
 
-The status line reports what the last scan spent. Hovering it splits the number four ways — compile,
-prepare, instantiate, scan — which is how to tell a slow first load from a slow scan. Compile is zero
-on every run after the first; the scan is not, because nothing below it is incremental.
+The status line reports what the last scan spent. Hovering it splits the number: fetch and compile,
+prepare, instantiate, run, and inside the run the scanner's own `scan` timing. That is how to tell a
+slow first load from a slow scan. Compile is zero on every run after the first; the scan is not,
+because nothing below it is incremental.
 
 ## How this is tested
 
-**The user interface is verified by hand.** There are 104 unit tests, and they cover the pure
-modules: the renderer and its pointer spans, the tracking rules, search, the file tree, the option
-flags, the formatters. Not one of the seventeen components is rendered by any test.
+**The user interface is verified by hand.** There are 83 unit tests, and they cover the pure
+modules: the renderer and its pointer spans, the tracking rules, search, the tree budget, the option
+flags. The shared components, the worker and the run loop come from
+[`@go-openapi/playground`](https://github.com/go-openapi/playground), whose own suite runs them in a
+browser. This app's two panes and its store are rendered by no test.
 
 So a green build says the logic holds. It does not say the page works — and the difference is not
 theoretical. A shell that collapsed to nothing, arrow keys that did not move, an active line that was
@@ -114,36 +117,24 @@ npm run check      # svelte-check
 
 | | |
 |---|---|
-| `src/styles/tokens.css` | every value the app draws with, named by role |
-| `src/styles/base.css` | the shared look, drawn only from those tokens |
-| `src/worker/` | owns WebAssembly: compiles once, instantiates per scan, builds the guest filesystem |
+| `@go-openapi/playground` | the worker runtime, the run loop, the shared components, the tokens and the theme |
+| `src/worker/scan-worker.ts` | the scan: applies the tree patch, mounts it at `/src`, runs the artifact |
 | `src/lib/store.svelte.ts` | the state every panel reads, created per mount and passed down through context |
-| `src/lib/theme.svelte.ts` | light / dark / follow-the-system, resolved to one of two |
 | `src/lib/flags.ts` | renders scan options as the command line the guest sees |
 | `src/lib/render.ts` | writes the document as JSON or YAML, recording the lines each pointer occupies |
 | `src/lib/track.ts` | joins pointer to source position, in both directions |
 | `src/lib/search.ts` | line matching, and stepping through matches |
-| `src/lib/editor.ts` | the CodeMirror extensions: gutter, decorations, theme |
-| `src/components/Editor.svelte` | the editor both panes are built from |
 | `src/components/SwaggerPreview.svelte` | the Swagger UI tab, loaded on first use |
 | `src/lib/tree.ts` | re-roots a picked directory, and decides what is worth carrying into the guest |
-| `src/lib/sample.ts` | what the playground opens with; a shortcode will replace it |
-| `src/components/SplitPane.svelte` | the resizable split, draggable and arrow-key adjustable |
-| `src/components/Tabs.svelte` | the tablist, to the WAI-ARIA pattern |
-| `src/components/` | toolbar, options, file picker, the two panes, diagnostics, status |
+| `src/lib/examples.ts` | the bundled examples the playground opens with |
+| `src/components/` | the two panes, the Swagger UI tab, the file picker, the options and the help |
 
 ## Theming, and being somebody else's component
 
-Every token is declared inside a `@layer`, scoped to `.cs-root` rather than `:root`.
-That is the whole embedding contract: unlayered declarations beat layered ones
-regardless of specificity, so a host page that sets `--cs-accent` on any ancestor
-wins without `!important` — and without us having to guess what the doc site calls
-its own variables. Anything it does not override keeps our value.
-
-There is no `prefers-color-scheme` block. `theme.svelte.ts` resolves "follow the
-system" in JavaScript and always stamps `data-theme`, so each theme is stated once
-instead of the dark one twice — once for "the system says so" and once for "you
-asked for it" — which is how the two drift apart.
+The tokens and the theme come from `@go-openapi/playground`. Every token is declared inside a
+`@layer`, scoped to `.pg-root`: a host page that sets `--pg-accent` on any ancestor wins without
+`!important`. `createTheme` resolves light, dark or "follow the system" and stamps `data-theme`; on
+the doc site the app follows the Relearn theme's variant.
 
 The state is created per mount and passed down through context rather than being a
 module singleton. One playground per page is the shape the doc site wants, but a
