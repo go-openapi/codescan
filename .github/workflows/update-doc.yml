@@ -158,6 +158,11 @@ jobs:
           test -f ../hugo/themes/codescan-static/playground/assets/playground.js
           test -f ../hugo/themes/codescan-static/playground/genspec-wasi.wasm
       -
+        name: Fetch the playground shortcode
+        # The script pins the release of github.com/go-openapi/playground and checks the
+        # tarball's SHA-256 before it extracts it.
+        run: hack/doc-site/hugo/fetch-playground.sh
+      -
         name: Prepare config
         working-directory: ./hack/doc-site/hugo
         run: |

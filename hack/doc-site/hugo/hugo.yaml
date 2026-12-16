@@ -51,6 +51,10 @@ module:
     - source: layouts
       target: layouts
 
+    # The playground shortcode, fetched by fetch-playground.sh (not committed).
+    - source: themes/playground-hugo/layouts
+      target: layouts
+
     # Generated documentation content
     - source: '../../../docs/doc-site'
       target: content
@@ -76,6 +80,14 @@ module:
 
 # Relearn theme parameters
 params:
+  # The playground shortcode, from github.com/go-openapi/playground: see fetch-playground.sh.
+  playground:
+    mount: data-codescan-playground
+    wasm: genspec-wasi.wasm
+    staticRoot: themes/codescan-static
+    build: Run <code>npm run dist</code> in <code>hack/doc-site/genspec-wasi</code>, then rebuild the site.
+    noscript: The playground runs codescan in your browser, so it needs JavaScript.
+
   editURL: 'https://github.com/go-openapi/codescan/edit/master/'
   externalLinkTarget: _blank
 
