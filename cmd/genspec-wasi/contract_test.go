@@ -30,10 +30,9 @@ const typesTS = "../../hack/doc-site/genspec-wasi/src/lib/types.ts"
 // options_test.go already guards that surface from the Go side.
 func tsTypes() map[string]any {
 	return map[string]any{
-		"Envelope":     envelope{},
-		"Diagnostic":   jsonDiag{},
-		"Anchor":       jsonAnchor{},
-		"RuntimeStats": jsonRuntime{},
+		"Envelope":   jsonEnvelope{},
+		"Diagnostic": jsonDiag{},
+		"Anchor":     jsonAnchor{},
 	}
 }
 
@@ -71,11 +70,18 @@ func TestTypeScriptDeclarationsSurviveCarriageReturns(t *testing.T) {
 }
 
 // goFields reads the JSON contract off a struct: name, and whether it may be absent.
+//
+// An embedded struct is skipped: envelope.Base belongs to the playground library, which declares its
+// fields in TypeScript as BaseEnvelope and tests that pair itself.
 func goFields(v any) map[string]bool {
 	typ := reflect.TypeOf(v)
 	fields := make(map[string]bool, typ.NumField())
 
 	for f := range typ.Fields() {
+		if f.Anonymous {
+			continue
+		}
+
 		tag, ok := f.Tag.Lookup("json")
 		if !ok || tag == "-" {
 			continue
@@ -89,7 +95,8 @@ func goFields(v any) map[string]bool {
 }
 
 var (
-	rxTSTypeHead = regexp.MustCompile(`^export type (\w+) = \{$`)
+	// "export type X = {", or "export type X = BaseEnvelope & {" for a type that adds to the library's.
+	rxTSTypeHead = regexp.MustCompile(`^export type (\w+) = (?:\w+ & )?\{$`)
 	// A property line, and only that: a comment, a blank line or the closing brace does not match.
 	rxTSProperty = regexp.MustCompile(`^\s+(\w+)(\??):`)
 )

@@ -89,11 +89,11 @@
 
 <div class="preview">
   {#if playground.error}
-    <p class="note cs-muted">The scan did not finish, so there is nothing to render.</p>
+    <p class="note pg-muted">The scan did not finish, so there is nothing to render.</p>
   {:else if playground.spec === null}
-    <p class="note cs-muted">Nothing scanned yet.</p>
+    <p class="note pg-muted">Nothing scanned yet.</p>
   {:else if routes === 0}
-    <div class="note cs-muted">
+    <div class="note pg-muted">
       <p class="title">This document describes no paths</p>
       <p>
         Swagger UI renders operations, and the scan found none — which is what a package of annotated
@@ -102,18 +102,18 @@
     </div>
   {:else if phase === 'failed'}
     <div class="note">
-      <p class="title cs-error">Swagger UI did not load</p>
+      <p class="title pg-error">Swagger UI did not load</p>
       <pre class="detail">{failure}</pre>
     </div>
   {:else if phase === 'loading'}
-    <p class="note cs-muted">Loading Swagger UI…</p>
+    <p class="note pg-muted">Loading Swagger UI…</p>
   {/if}
 
   {#if phase === 'ready' && renderable}
     <div class="strip">
-      <span class="cs-faint">Rendered with Swagger UI</span>
+      <span class="pg-faint">Rendered with Swagger UI</span>
       <button
-        class="cs-btn-quiet"
+        class="pg-btn-quiet"
         aria-pressed={!adapt}
         onclick={() => (adapt = !adapt)}
         title="Swagger UI has one appearance and it is light; this pulls it towards the app's theme"
@@ -132,41 +132,41 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    background: var(--cs-bg);
+    background: var(--pg-bg);
   }
 
   .note {
-    padding: var(--cs-s4);
-    font-size: var(--cs-fs-sm);
+    padding: var(--pg-s4);
+    font-size: var(--pg-fs-sm);
   }
 
   .note .title {
     font-weight: 600;
-    margin-bottom: var(--cs-s1);
+    margin-bottom: var(--pg-s1);
   }
 
   .detail {
-    margin-top: var(--cs-s2);
-    padding: var(--cs-s2);
-    background: var(--cs-error-soft);
-    border-radius: var(--cs-r2);
+    margin-top: var(--pg-s2);
+    padding: var(--pg-s2);
+    background: var(--pg-error-soft);
+    border-radius: var(--pg-r2);
     white-space: pre-wrap;
   }
 
   .strip {
     display: flex;
     align-items: center;
-    gap: var(--cs-s2);
+    gap: var(--pg-s2);
     flex: none;
-    padding: var(--cs-s1) var(--cs-s3);
-    font-size: var(--cs-fs-xs);
-    background: var(--cs-bg-sunken);
-    border-bottom: 1px solid var(--cs-line);
+    padding: var(--pg-s1) var(--pg-s3);
+    font-size: var(--pg-fs-xs);
+    background: var(--pg-bg-sunken);
+    border-bottom: 1px solid var(--pg-line);
   }
 
   .strip button {
     margin-left: auto;
-    font-size: var(--cs-fs-xs);
+    font-size: var(--pg-fs-xs);
     height: 1.4rem;
   }
 
@@ -190,7 +190,7 @@
    * whites off pure black, which is where an inverted document looks harshest.
    *
    * Light theme is untouched: there Swagger UI already matches, and there is nothing to reconcile. */
-  :global(.cs-root[data-theme='dark']) .ui.on.adapt {
+  :global(.pg-root[data-theme='dark']) .ui.on.adapt {
     /* The background stays WHITE and is inverted along with everything else. Setting a dark one here
        was the obvious move and the wrong one: the filter applies to this element's own background
        too, so a near-black surface came back out near-white, and Swagger UI's inverted (now light)
@@ -199,8 +199,8 @@
   }
 
   /* Media carries no theme and must not be inverted with the page around it. */
-  :global(.cs-root[data-theme='dark']) .ui.on.adapt :global(img),
-  :global(.cs-root[data-theme='dark']) .ui.on.adapt :global(svg image) {
+  :global(.pg-root[data-theme='dark']) .ui.on.adapt :global(img),
+  :global(.pg-root[data-theme='dark']) .ui.on.adapt :global(svg image) {
     filter: invert(1) hue-rotate(180deg);
   }
 </style>

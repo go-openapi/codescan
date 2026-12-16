@@ -6,15 +6,15 @@ package main
 import (
 	"go/token"
 	"path/filepath"
-	"runtime"
 	"sort"
 	"strings"
 
 	"github.com/go-openapi/codescan"
 	"github.com/go-openapi/codescan/internal/scanner"
+	"github.com/go-openapi/playground/envelope"
 )
 
-// envelope is the machine-readable result: the document, everything the scanner observed about the
+// jsonEnvelope is the machine-readable result: the document, everything the scanner observed about the
 // source that produced it, and where each anchored spec node came from.
 //
 // The command's own shape - a document on stdout, diagnostics as prose on stderr - suits a person
@@ -27,45 +27,15 @@ import (
 //
 // Experimental, inheriting the status of [codescan.Options.OnProvenance]: the cross-ref surface may
 // change while LSP / TUI integration matures.
-type envelope struct {
+//
+// The embedded [envelope.Base] carries the scan's memory figures and timings, in the shape the
+// playground library reads.
+type jsonEnvelope struct {
+	envelope.Base
+
 	Spec        any          `json:"spec"`
 	Diagnostics []jsonDiag   `json:"diagnostics"`
 	Provenance  []jsonAnchor `json:"provenance"`
-	Runtime     *jsonRuntime `json:"runtime,omitempty"`
-}
-
-// jsonRuntime holds what the scan cost to run, read from the Go runtime just after it finished.
-//
-// Carried, where the definition and path counts deliberately are not, because it cannot be derived
-// from anything else here: it is a measurement of the process, and once the process has exited
-// nobody can recover it. A host watching a WebAssembly guest sees the linear memory grow and cannot
-// see what inside the guest asked for it.
-type jsonRuntime struct {
-	// Sys is memory obtained from the host. Under wasm the linear memory never shrinks, so this is
-	// effectively the high-water mark rather than a reading at one moment.
-	Sys uint64 `json:"sys"`
-	// HeapAlloc counts what is still live now the scan is done - the spec, the index, the type graph.
-	HeapAlloc uint64 `json:"heapAlloc"`
-	// TotalAlloc is everything ever allocated, garbage included. The ratio against Sys says whether a
-	// scan is holding memory or churning through it.
-	TotalAlloc  uint64 `json:"totalAlloc"`
-	Collections uint32 `json:"collections"`
-}
-
-// measure reads the runtime's own account of the scan.
-//
-// Deliberately without a runtime.GC() first: forcing a collection would report a tidier heap than the
-// one the scan actually ran with, which is the opposite of the question being asked.
-func measure() *jsonRuntime {
-	var m runtime.MemStats
-	runtime.ReadMemStats(&m)
-
-	return &jsonRuntime{
-		Sys:         m.Sys,
-		HeapAlloc:   m.HeapAlloc,
-		TotalAlloc:  m.TotalAlloc,
-		Collections: m.NumGC,
-	}
 }
 
 // jsonDiag is one scanner observation, with its position split out so a consumer does not have to
@@ -96,7 +66,11 @@ type jsonAnchor struct {
 // A caller holds the tree it handed over - "models/pet.go" - while the scan reports where it read it
 // from, which under a WASI guest is a mount point the caller chose and under a native run is an
 // absolute path. Relativising here rather than at each consumer keeps that mapping in one place.
+//
+// Its embedded [envelope.Base] collects the timings, through [envelope.Base.Since].
 type collector struct {
+	envelope.Base
+
 	root  string
 	diags []jsonDiag
 	nodes []jsonAnchor
@@ -124,7 +98,7 @@ func (c *collector) onProvenance(p scanner.Provenance) {
 // Diagnostics keep the order they were reported in, which is the order a reader would have seen them
 // on stderr. Anchors are sorted by pointer: they are a lookup table, so emission order says nothing,
 // and sorting makes the same scan produce the same bytes.
-func (c *collector) result(doc any) envelope {
+func (c *collector) result(doc any) jsonEnvelope {
 	nodes := c.nodes
 	sort.SliceStable(nodes, func(i, j int) bool { return nodes[i].Pointer < nodes[j].Pointer })
 
@@ -137,7 +111,12 @@ func (c *collector) result(doc any) envelope {
 		nodes = []jsonAnchor{}
 	}
 
-	return envelope{Spec: doc, Diagnostics: diags, Provenance: nodes, Runtime: measure()}
+	return jsonEnvelope{
+		Base:        envelope.Base{Runtime: envelope.Measure(), Timings: c.Timings},
+		Spec:        doc,
+		Diagnostics: diags,
+		Provenance:  nodes,
+	}
 }
 
 // at splits a position, expressing the file relative to the module root where it can.

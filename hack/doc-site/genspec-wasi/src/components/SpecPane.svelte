@@ -1,12 +1,10 @@
 <script lang="ts">
   import { json } from '@codemirror/lang-json';
   import { yaml } from '@codemirror/lang-yaml';
+  import { Booting, Editor, Tabs, type Tab } from '@go-openapi/playground/components';
   import { usePlayground } from '../lib/store.svelte';
   import { spanFor } from '../lib/track';
-  import Tabs, { type Tab } from './Tabs.svelte';
-  import Editor from './Editor.svelte';
   import SwaggerPreview from './SwaggerPreview.svelte';
-  import Booting from './Booting.svelte';
 
   const playground = usePlayground();
 
@@ -99,13 +97,13 @@
 
 <section class="pane">
   <div class="head">
-    <Tabs {tabs} bind:active label="Result view" />
+    <Tabs {tabs} bind:active label="Result view" idPrefix="codescan" />
 
     <div class="tools" class:hidden={active !== 'spec'}>
       <div class="formats" role="group" aria-label="Document format">
         {#each ['json', 'yaml'] as const as f (f)}
           <button
-            class="cs-btn-quiet fmt"
+            class="pg-btn-quiet fmt"
             class:on={playground.format === f}
             aria-pressed={playground.format === f}
             onclick={() => (playground.format = f)}
@@ -114,20 +112,20 @@
       </div>
 
       <button
-        class="cs-btn-quiet"
+        class="pg-btn-quiet"
         onclick={() => (searching ? closeSearch() : openSearch())}
         aria-pressed={searching}
         disabled={!has}
         title="Search the document (/)"
       >Find</button>
 
-      <button class="cs-btn-quiet" onclick={copy} disabled={!has} title="Copy the document">Copy</button>
-      <button class="cs-btn-quiet" onclick={download} disabled={!has} title="Download the document">Download</button>
+      <button class="pg-btn-quiet" onclick={copy} disabled={!has} title="Copy the document">Copy</button>
+      <button class="pg-btn-quiet" onclick={download} disabled={!has} title="Download the document">Download</button>
     </div>
   </div>
 
   {#if active === 'ui'}
-    <div class="body" role="tabpanel" id="panel-ui" aria-labelledby="tab-ui">
+    <div class="body" role="tabpanel" id="codescan-panel-ui" aria-labelledby="codescan-tab-ui">
       <SwaggerPreview />
     </div>
   {:else}
@@ -140,13 +138,13 @@
     class="body"
     role="tabpanel"
     tabindex="-1"
-    id="panel-spec"
-    aria-labelledby="tab-spec"
+    id="codescan-panel-spec"
+    aria-labelledby="codescan-tab-spec"
     onkeydown={onPaneKey}
   >
     {#if playground.error}
       <div class="notice">
-        <p class="title cs-error">The scan did not finish</p>
+        <p class="title pg-error">The scan did not finish</p>
         <pre class="detail">{playground.error}</pre>
       </div>
     {:else if has}
@@ -163,9 +161,12 @@
         onCursorLine={(line) => playground.fromSpec(line)}
       />
     {:else if playground.running}
-      <Booting />
+      <Booting progress={playground.session.progress} program="the scanner" labels={{ running: 'Scanning' }}>
+        codescan itself, compiled to WebAssembly. It is fetched once and then cached by your browser —
+        later scans start straight away.
+      </Booting>
     {:else}
-      <div class="notice cs-muted">
+      <div class="notice pg-muted">
         <p class="title">Nothing scanned yet</p>
         <p>Edit the source on the left — it rescans as you type — or press <strong>Scan</strong>.</p>
       </div>
@@ -175,7 +176,7 @@
   {/if}
 
   {#if active === 'spec' && has && playground.specOrigin}
-    <p class="trail cs-mono cs-faint" title="Where this line came from">
+    <p class="trail pg-mono pg-faint" title="Where this line came from">
       <span class="ptr">{playground.specOrigin.pointer || '/'}</span>
       <span class="arrow" aria-hidden="true">←</span>
       <span>{playground.specOrigin.where}</span>
@@ -184,7 +185,7 @@
 
   {#if active === 'spec' && searching}
     <div class="find">
-      <span class="slash cs-faint" aria-hidden="true">/</span>
+      <span class="slash pg-faint" aria-hidden="true">/</span>
       <input
         bind:this={box}
         type="text"
@@ -203,9 +204,9 @@
         </span>
       {/if}
 
-      <button class="cs-btn-quiet" onclick={() => playground.stepMatch(-1)} title="Previous match (Shift+Enter, N)">↑</button>
-      <button class="cs-btn-quiet" onclick={() => playground.stepMatch(1)} title="Next match (Enter, n)">↓</button>
-      <button class="cs-btn-quiet" onclick={closeSearch} title="Close (Esc)">×</button>
+      <button class="pg-btn-quiet" onclick={() => playground.stepMatch(-1)} title="Previous match (Shift+Enter, N)">↑</button>
+      <button class="pg-btn-quiet" onclick={() => playground.stepMatch(1)} title="Next match (Enter, n)">↓</button>
+      <button class="pg-btn-quiet" onclick={closeSearch} title="Close (Esc)">×</button>
     </div>
   {/if}
 </section>
@@ -223,8 +224,8 @@
     display: flex;
     align-items: stretch;
     flex: none;
-    background: var(--cs-bg-sunken);
-    border-bottom: 1px solid var(--cs-line);
+    background: var(--pg-bg-sunken);
+    border-bottom: 1px solid var(--pg-line);
   }
 
   /* The tablist carries its own bottom border for the selected-tab indicator; the header already
@@ -241,24 +242,24 @@
   .tools {
     display: flex;
     align-items: center;
-    gap: var(--cs-s1);
-    padding-right: var(--cs-s2);
+    gap: var(--pg-s1);
+    padding-right: var(--pg-s2);
   }
 
   .formats {
     display: flex;
-    margin-right: var(--cs-s1);
+    margin-right: var(--pg-s1);
   }
 
   .fmt {
-    font-size: var(--cs-fs-xs);
-    padding: 0 var(--cs-s2);
+    font-size: var(--pg-fs-xs);
+    padding: 0 var(--pg-s2);
     height: 1.4rem;
   }
 
   .fmt.on {
-    color: var(--cs-fg);
-    background: var(--cs-bg-inset);
+    color: var(--pg-fg);
+    background: var(--pg-bg-inset);
   }
 
   .body {
@@ -266,7 +267,7 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    background: var(--cs-bg);
+    background: var(--pg-bg);
     overflow: hidden;
   }
 
@@ -274,12 +275,12 @@
      stays legible when one pane is scrolled away. */
   .trail {
     display: flex;
-    gap: var(--cs-s2);
+    gap: var(--pg-s2);
     flex: none;
-    padding: var(--cs-s1) var(--cs-s3);
-    font-size: var(--cs-fs-xs);
-    border-top: 1px solid var(--cs-line);
-    background: var(--cs-bg-sunken);
+    padding: var(--pg-s1) var(--pg-s3);
+    font-size: var(--pg-fs-xs);
+    border-top: 1px solid var(--pg-line);
+    background: var(--pg-bg-sunken);
     white-space: nowrap;
     overflow: hidden;
   }
@@ -300,34 +301,34 @@
   .find {
     display: flex;
     align-items: center;
-    gap: var(--cs-s2);
+    gap: var(--pg-s2);
     flex: none;
-    padding: var(--cs-s1) var(--cs-s2);
-    background: var(--cs-bg-sunken);
-    border-top: 1px solid var(--cs-line);
+    padding: var(--pg-s1) var(--pg-s2);
+    background: var(--pg-bg-sunken);
+    border-top: 1px solid var(--pg-line);
   }
 
   .find input {
     flex: 1;
     min-width: 0;
     height: 1.6rem;
-    font-family: var(--cs-font-mono);
-    font-size: var(--cs-fs-sm);
+    font-family: var(--pg-font-mono);
+    font-size: var(--pg-fs-sm);
   }
 
   .slash {
-    font-family: var(--cs-font-mono);
+    font-family: var(--pg-font-mono);
   }
 
   .count {
-    font-size: var(--cs-fs-xs);
+    font-size: var(--pg-fs-xs);
     font-variant-numeric: tabular-nums;
-    color: var(--cs-fg-muted);
+    color: var(--pg-fg-muted);
     white-space: nowrap;
   }
 
   .count.none {
-    color: var(--cs-error);
+    color: var(--pg-error);
   }
 
   .find button {
@@ -337,21 +338,21 @@
   }
 
   .notice {
-    padding: var(--cs-s4);
-    font-size: var(--cs-fs-sm);
+    padding: var(--pg-s4);
+    font-size: var(--pg-fs-sm);
   }
 
   .notice .title {
     font-weight: 600;
-    margin-bottom: var(--cs-s1);
+    margin-bottom: var(--pg-s1);
   }
 
   .detail {
-    margin-top: var(--cs-s2);
-    padding: var(--cs-s2);
-    background: var(--cs-error-soft);
-    border-radius: var(--cs-r2);
+    margin-top: var(--pg-s2);
+    padding: var(--pg-s2);
+    background: var(--pg-error-soft);
+    border-radius: var(--pg-r2);
     white-space: pre-wrap;
-    color: var(--cs-fg);
+    color: var(--pg-fg);
   }
 </style>

@@ -37,6 +37,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/go-openapi/codescan"
 	"github.com/go-openapi/codescan/cmd/internal/cliopts"
@@ -113,9 +114,13 @@ func run(argv []string, stdout, stderr io.Writer) error {
 		return err
 	}
 
+	start := time.Now()
 	doc, err := codescan.Run(opts)
 	if err != nil {
 		return err
+	}
+	if sink != nil {
+		sink.Since("scan", start)
 	}
 
 	return cfg.emit(doc, sink, stdout)

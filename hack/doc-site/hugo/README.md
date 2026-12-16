@@ -11,8 +11,10 @@ hugo/
 ├── codescan.yaml.template     # Build-time config template (version info)
 ├── codescan.yaml              # Generated from the template (git-ignored output)
 ├── gendoc.go                  # Local development helper (`go run gendoc.go`)
+├── fetch-playground.sh        # Fetches the playground shortcode (pinned release)
 ├── themes/
 │   ├── hugo-relearn/          # Relearn theme (downloaded by CI / dev script)
+│   ├── playground-hugo/       # The playground shortcode (fetch-playground.sh)
 │   ├── codescan-assets/       # Custom logo / SCSS
 │   └── codescan-static/       # Static branding (favicon, …)
 └── layouts/
@@ -63,11 +65,14 @@ The script:
 2. Renders `codescan.yaml` from `codescan.yaml.template`
 3. Starts `hugo server` on <http://localhost:1313/codescan/> with live reload
 
-Requires `hugo` (extended, ≥ v0.150) and `git` on `PATH`. Two third-party assets
+Requires `hugo` (extended, ≥ v0.150) and `git` on `PATH`. Three third-party assets
 are **not committed** — download them once (see the CI `update-doc.yml` workflow
 for the exact pinned versions):
 
 - the Relearn theme into `themes/hugo-relearn`;
+- the `playground` shortcode of
+  [go-openapi/playground](https://github.com/go-openapi/playground): run
+  `./fetch-playground.sh`;
 - Mermaid ≥ 11.16 into `themes/codescan-static/js/mermaid11/mermaid.min.js` (the
   `railroad` shortcode needs it; served locally so the rendered site makes no
   runtime CDN calls).

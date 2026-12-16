@@ -1,7 +1,7 @@
 <script lang="ts">
   import { usePlayground } from '../lib/store.svelte';
   import { limits, wanted, weigh, type Budget } from '../lib/tree';
-  import { humanBytes } from '../lib/format';
+  import { humanBytes } from '@go-openapi/playground/core';
   import type { SourceFile } from '../lib/types';
 
   const playground = usePlayground();
@@ -33,7 +33,7 @@
     // having already spent the time to read everything up to that point.
     const budget = weigh(keep.map((e) => ({ path: e.path, size: e.file.size })));
     if (budget.refused) {
-      playground.error = refusal(budget);
+      playground.notice = refusal(budget);
 
       return;
     }
