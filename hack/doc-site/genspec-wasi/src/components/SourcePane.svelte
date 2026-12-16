@@ -40,8 +40,8 @@
   });
 </script>
 
-<section class="pane">
-  <header class="head">
+<section class="pg-pane">
+  <header class="pg-pane-head">
     <span class="pg-label">Source</span>
 
     <button
@@ -84,30 +84,11 @@
   {/if}
 
   {#if pointing}
-    <p class="trail pg-mono pg-faint" title="The spec node this line produced">→ {pointing}</p>
+    <p class="pg-pane-foot pg-mono" title="The spec node this line produced">→ {pointing}</p>
   {/if}
 </section>
 
 <style>
-  .pane {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    flex: 1;
-  }
-
-  .head {
-    display: flex;
-    align-items: center;
-    gap: var(--pg-s2);
-    flex: none;
-    height: var(--pg-tab-h);
-    padding: 0 var(--pg-s2) 0 var(--pg-s3);
-    background: var(--pg-bg-sunken);
-    border-bottom: 1px solid var(--pg-line);
-  }
-
   .crumb {
     min-width: 0;
     flex: 1;
@@ -125,18 +106,5 @@
   .empty {
     padding: var(--pg-s4);
     font-size: var(--pg-fs-sm);
-  }
-
-  /* Says where the cursor points without moving anything, so the join is legible even when the
-     other pane is scrolled away or collapsed. */
-  .trail {
-    flex: none;
-    padding: var(--pg-s1) var(--pg-s3);
-    font-size: var(--pg-fs-xs);
-    border-top: 1px solid var(--pg-line);
-    background: var(--pg-bg-sunken);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 </style>
