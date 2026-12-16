@@ -15,6 +15,7 @@ go 1.26.0
 use (
 	.
 	./cmd/genspec
+	./cmd/genspec-wasi
 	./cmd/genspec-tui
 	./docs/examples
 	./hack/genexportdata/bundle

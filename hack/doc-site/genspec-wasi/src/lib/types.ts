@@ -72,12 +72,19 @@ export type RuntimeStats = {
   collections: number;
 };
 
+/** One step the scanner timed itself. */
+export type Timing = {
+  name: string;
+  ms: number;
+};
+
 // What genspec-wasi -format=json writes.
 export type Envelope = {
   spec: unknown;
   diagnostics: Diagnostic[];
   provenance: Anchor[];
   runtime?: RuntimeStats;
+  timings?: Timing[];
 };
 
 export type ScanResult = Envelope & {

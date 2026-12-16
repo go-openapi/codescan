@@ -62,7 +62,7 @@ func moduleDir(t *testing.T) string {
 }
 
 // scanJSON runs the command as a caller would and returns the parsed envelope.
-func scanJSON(t *testing.T, dir string) envelope {
+func scanJSON(t *testing.T, dir string) jsonEnvelope {
 	t.Helper()
 
 	var stdout, stderr bytes.Buffer
@@ -72,7 +72,7 @@ func scanJSON(t *testing.T, dir string) envelope {
 
 	assert.Empty(t, stderr.String(), "json mode carries diagnostics in the document, so stderr stays clean")
 
-	var got envelope
+	var got jsonEnvelope
 	require.NoError(t, json.Unmarshal(stdout.Bytes(), &got))
 
 	return got
@@ -99,6 +99,22 @@ func TestJSONFormatAnchorsNodesToTheirSource(t *testing.T) {
 	require.True(t, ok, "no anchor for the field; got %v", anchors)
 	assert.Equal(t, "models/m.go", field.File)
 	assert.Equal(t, lineOf(t, "At time.Time"), field.Line)
+}
+
+// TestJSONFormatCarriesRuntimeAndTimings checks the fields the playground's status bar reads: the
+// Go runtime's memory figures and the time the scan took.
+func TestJSONFormatCarriesRuntimeAndTimings(t *testing.T) {
+	t.Parallel()
+
+	got := scanJSON(t, moduleDir(t))
+
+	require.NotNil(t, got.Runtime)
+	assert.Positive(t, got.Runtime.Sys)
+	assert.Positive(t, got.Runtime.TotalAlloc)
+
+	require.Len(t, got.Timings, 1)
+	assert.Equal(t, "scan", got.Timings[0].Name)
+	assert.Positive(t, got.Timings[0].Ms)
 }
 
 // TestJSONFormatPositionsDiagnostics checks the other half: a diagnostic that a consumer can put a
