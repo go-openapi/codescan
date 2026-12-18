@@ -6,9 +6,9 @@ toolchain go1.27.1
 
 require (
 	github.com/go-openapi/codegen/mangling v0.0.11
-	github.com/go-openapi/go-yaml v0.0.5
+	github.com/go-openapi/go-yaml v0.0.6
 	github.com/go-openapi/spec v1.0.3
-	github.com/go-openapi/testify/v2 v2.8.2
+	github.com/go-openapi/testify/v2 v2.9.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/tools v0.54.0
 )

@@ -10,14 +10,14 @@ require (
 	github.com/go-openapi/codescan v0.36.10
 	github.com/go-openapi/spec v1.0.3
 	github.com/go-openapi/strfmt v0.28.0
-	github.com/go-openapi/testify/v2 v2.8.2
+	github.com/go-openapi/testify/v2 v2.9.0
 )
 
 require (
 	github.com/go-openapi/codegen/mangling v0.0.11 // indirect
 	github.com/go-openapi/core/json v0.0.5 // indirect
 	github.com/go-openapi/errors v0.22.9 // indirect
-	github.com/go-openapi/go-yaml v0.0.5 // indirect
+	github.com/go-openapi/go-yaml v0.0.6 // indirect
 	github.com/go-openapi/jsonpointer v1.0.4 // indirect
 	github.com/go-openapi/jsonreference v1.0.4 // indirect
 	github.com/go-openapi/swag/conv v0.30.0 // indirect
