@@ -10,11 +10,11 @@ require (
 	github.com/go-openapi/codescan v0.36.10
 	github.com/go-openapi/core/json v0.0.5
 	github.com/go-openapi/core/json/lexers/yaml-lexer v0.0.5
-	github.com/go-openapi/go-yaml v0.0.5
+	github.com/go-openapi/go-yaml v0.0.6
 	github.com/go-openapi/loads v0.26.0
 	github.com/go-openapi/strfmt v0.28.0
 	github.com/go-openapi/swag/conv v0.30.0
-	github.com/go-openapi/testify/v2 v2.8.2
+	github.com/go-openapi/testify/v2 v2.9.0
 	github.com/go-openapi/validate v1.0.5
 	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b
 	github.com/muesli/termenv v0.16.0
