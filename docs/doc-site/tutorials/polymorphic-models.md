@@ -103,13 +103,13 @@ level's discriminator lands**, because the two differ:
 A leaf never inherits its base's `discriminator` as its own: it points at a
 discriminated base, which is what makes it a *subtype*, not a base.
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 The discriminator **value** for each subtype is its definition name (`Cat`,
 `Dog`) — so `petType` must carry exactly `"Cat"` or `"Dog"`. codescan does not
 implement a custom-value annotation (`swagger:discriminatorValue`), so the
 subtype name is the value. Keep the discriminator a plain `string` and `required`
 on the base; it is inherited by every subtype through the `$ref`.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

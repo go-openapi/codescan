@@ -99,12 +99,12 @@ letting the annotation rot silently, so wire
 [`OnDiagnostic`](https://pkg.go.dev/github.com/go-openapi/codescan#Options) if
 you rely on the annotation.
 
-{{% notice style="warning" title="`json:\"-\"` does not hide a promoted field" %}}
+{{% callout style="warning" title="`json:\"-\"` does not hide a promoted field" %}}
 Re-declaring a promoted field with `json:"-"` looks like it should hide it. It
 does not: `encoding/json` ignores a `-` field **entirely**, so it never enters
 the name set, never shadows the promoted one, and Go keeps marshalling the
 embedded field. `swagger:omit` is the annotation that removes it for real.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Deprecated
 

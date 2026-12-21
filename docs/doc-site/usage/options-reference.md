@@ -22,24 +22,24 @@ normative source; each field here links to the
 [how-to guide]({{% relref "/shaping-the-output" %}}) that shows it on real
 input where one exists.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 **Default** is the library's. The commands agree with it everywhere but one:
 `-scan-models` defaults to `true`, because a command asked for a specification
 and handed a package of annotated models should produce their definitions.
-{{% /notice %}}
+{{% /callout %}}
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 **Config Section** names the `.codescan.yaml` section addressing the option. A dash
 means it has none: either the option is not a value a file can carry (a callback, a
 positional argument), or it names a **path**, which is settable on the command
 line only. See [what a file may not set]({{% relref "setting-options" %}}#what-a-file-may-not-set).
-{{% /notice %}}
+{{% /callout %}}
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 codescan never writes to stdout or stderr. Every scan-time observation — a
 dropped construct, a rename, a prune — flows through the `OnDiagnostic`
 callback. See [Diagnostics & observability](#diagnostics--observability) below.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Inputs & scope
 
@@ -109,13 +109,13 @@ prepare in advance, and pays in preparation instead — the types are the compil
 own, but the blob is only valid for the toolchain that produced it, and a package
 it does not cover falls back to source and then to synthesis.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 The percentages are indicative, not a promise: the balance moves with the size of
 the tree being scanned, and on a small one the pure-Go loader is *slower* warm than
 the standard loader. The figures, the corpora they were taken on and the method are in
 [`internal/benchmarks`](https://github.com/go-openapi/codescan/tree/master/internal/benchmarks),
 whose harness also takes an extra corpus of your own to measure alongside them.
-{{% /notice %}}
+{{% /callout %}}
 
 | Option | Type | Default | Flag | Section | Effect |
 |--------|------|---------|------|---------|--------|
@@ -129,11 +129,11 @@ whose harness also takes an extra corpus of your own to measure alongside them.
 | `ExportData` | `fs.FS` | `nil` | `-export-data` *(genspec-wasi)* | — | Serve dependencies from pre-computed export data (one `<import path>.export` file per package) under the toolchain-free loader. Unlike `StubStdlib` this costs no fidelity, the types being the ones the compiler computed — but it is valid only for the toolchain that produced it, and an uncovered package falls back to source, then to synthesis. The module under scan is never read this way, and neither is a dependency whose source carries annotations or one the spec later needs a declaration from. **Experimental.** |
 | `CompiledDependencies` | `bool` | `false` | `-compiled-dependencies` | `load` | Take dependency types from the compiler's export data instead of reading every dependency from source, under the go/packages loader. It costs no meaning: a dependency whose source carries annotations is read back after the load, and one that merely *declares* a type the spec carries is read at the lookup that wants it — so a `swagger:strfmt` written in a library still counts, and a model declared in an unannotated dependency keeps its doc comment and its fields. Set it for cost alone, and only where the build cache is warm: it is markedly faster warm and markedly slower cold, since `go list -export` compiles the closure before it can read it. A closure that does not compile is handled either way — the load falls back to source and raises `scan.compiled-dependencies`. |
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 The virtual-filesystem and export-data options exist to make a scan possible
 where no Go toolchain is present: they let codescan run compiled to
 WebAssembly. See the [Playground]({{% relref "playground" %}}).
-{{% /notice %}}
+{{% /callout %}}
 
 ## Names & references
 

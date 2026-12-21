@@ -61,12 +61,12 @@ before the check, so a line-leading `swagger:` inside an indented markdown code
 block still ends the block. Keep annotation-looking lines out of the verbatim
 body, or place them before the `|` annotation.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 This reframes [go-swagger#3211](https://github.com/go-swagger/go-swagger/issues/3211):
 markdown is authored **explicitly** via `swagger:description |`, never recovered
 from ambient godoc prose. A plain doc comment stays plain — godoc and the spec
 keep their separate conventions.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

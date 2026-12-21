@@ -35,7 +35,7 @@ A `swagger:model` field accepts the full JSON-schema validation vocabulary:
 
 ## On parameters — the simple-schema surface
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 **Simple schemas have a reduced surface.** Parameters other than `in: body`, and
 response headers, are *simple schemas* in OpenAPI 2.0 — not full JSON schemas.
 They accept the validation subset (`maximum`/`minimum`/`multipleOf`,
@@ -54,7 +54,7 @@ named-primitive element (`[]Label`, underlying `string`) expands inline to its
 type; an object element (`[]SomeStruct`) has no simple-schema form and dissolves
 to an empty `items: {}` with the same warning. Use a body schema for an array of
 objects.
-{{% /notice %}}
+{{% /callout %}}
 
 The same numeric and length keywords work on a query parameter; arrays add
 `collectionFormat`:

@@ -5,13 +5,13 @@ description: "Deprecated no-op — defaults are carried by the default: keyword,
 ---
 
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 **Deprecated.** `swagger:default` never emitted a `default` into the spec, in any
 placement or form. It is now an empty sink that only raises a
 `validate.deprecated` diagnostic. Use the
 [`default:` keyword]({{% relref "/maintainers/keywords/schema-validations-and-decorators#default" %}}),
 or a `default` response code in a route's `Responses:` body.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Usage
 

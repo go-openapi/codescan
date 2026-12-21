@@ -11,4 +11,4 @@ These knobs decide the *inputs and the surface* of the scan: which packages
 codescan reads, which types become definitions, and how that set is trimmed or
 merged before anything is rendered.
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

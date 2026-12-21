@@ -11,4 +11,4 @@ The same Go doc comments feed both `pkg.go.dev` and your API documentation, and
 the two audiences rarely want the exact same words. These knobs let you keep a
 concise godoc while curating the `title` / `description` text the spec carries.
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

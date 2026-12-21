@@ -27,7 +27,7 @@ out** on the right:
 
 ## The concepts
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 When you want the exhaustive rule rather than an example, every page links into
 the [Maintainers reference]({{% relref "/maintainers" %}}); the

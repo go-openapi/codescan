@@ -5,10 +5,10 @@ description: "Deprecated no-op — alias rendering is controlled by Go aliases +
 ---
 
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 **Deprecated.** `swagger:alias` no longer affects the emitted spec. It is an
 empty sink that only raises a `validate.deprecated` diagnostic.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Usage
 

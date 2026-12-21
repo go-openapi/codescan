@@ -126,14 +126,14 @@ methods, which publish one property per nullary method and cannot carry a
 `json` tag: below, `StructType()` would default to `structType`, and the
 annotation publishes it as `jsonClass` instead.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 `swagger:name` is the legacy annotation form. The
 [`name:` keyword]({{% relref "/maintainers/keywords/parameters-and-responses#name" %}}) is the
 canonical, universal equivalent — it renames a property here exactly the
 same way, and is the *only* form that also works on parameters and
 response headers. Precedence: `name:` > `swagger:name` > `json:` tag > Go
 field name.
-{{% /notice %}}
+{{% /callout %}}
 
 {{< example go="concepts/models/models.go" goregion="name"
             json="concepts/models/testdata/name.json" jsonlabel="#/definitions/Car" >}}
@@ -182,7 +182,7 @@ by the `DescWithRef` option (see
 and a `default`/`example` on a `$ref`'d field is shown in
 [Examples & defaults]({{% relref "/tutorials/examples-and-defaults" %}}).
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 **Same-name collisions.** Two structs that share the same short name in
 different packages stay distinct: codescan keys each by a compiler-unique
 identity and qualifies the colliding ones with a package segment
@@ -190,7 +190,7 @@ identity and qualifies the colliding ones with a package segment
 deterministically. Pin the names in your public contract with an explicit
 `swagger:model <Name>`, and let auto-resolution handle the rest — see
 [Resolving $ref name conflicts]({{% relref "resolving-name-conflicts" %}}).
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

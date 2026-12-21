@@ -23,7 +23,7 @@ The guides are grouped by *what* they shape:
 - **Response bodies** — describing a payload without a dedicated
   `swagger:response` struct.
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 Each guide is task-oriented — *"I want the output to look like this"* — and shows the **same input rendered both ways**,
 as before/after golden output the example tests verify. For the field-by-field meaning of every option,

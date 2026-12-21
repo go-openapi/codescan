@@ -53,12 +53,12 @@ codescan.Run(&codescan.Options{
 {{< compare left="shaping/refsiblings/testdata/default.json" leftlabel="Default — allOf wrapper"
             right="shaping/refsiblings/testdata/siblings.json" rightlabel="EmitRefSiblings: true" >}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 `EmitRefSiblings` only changes the cases where nothing else forces a compound.
 When the field also carries a **validation** or **`externalDocs`** (which cannot
 live beside a bare `$ref`), the `allOf` wrapper is still emitted and the
 description / extensions ride its outer schema.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Drop the compound entirely — `SkipAllOfCompounding`
 
@@ -94,11 +94,11 @@ codescan.Run(&codescan.Options{
 })
 ```
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 `required:` is never affected by any of these options. It is a property of the
 *parent* object (it lands in the parent's `required` list), not a sibling of the
 `$ref`, so it is always preserved.
-{{% /notice %}}
+{{% /callout %}}
 
 ## `DescWithRef` (deprecated)
 
@@ -110,9 +110,9 @@ by wrapping the `$ref` in a single-arm `allOf`.
 {{< compare left="shaping/descref/testdata/off.json" leftlabel="Default — description dropped"
             right="shaping/descref/testdata/on.json" rightlabel="DescWithRef: true" >}}
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 `DescWithRef` is **deprecated** — prefer `EmitRefSiblings`, which preserves both
 descriptions **and** extensions (as direct siblings). `DescWithRef` keeps its
 original behaviour for compatibility and is a no-op when `EmitRefSiblings` is
 set.
-{{% /notice %}}
+{{% /callout %}}

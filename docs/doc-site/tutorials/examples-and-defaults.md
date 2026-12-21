@@ -49,11 +49,11 @@ is a number, `false` a boolean, `auto` a string.
 
 ## swagger:default (deprecated)
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 `swagger:default` never emitted a `default` into the spec. It is now an inert
 sink that raises a `validate.deprecated` diagnostic. Use the `default:` keyword
 above.
-{{% /notice %}}
+{{% /callout %}}
 
 The keyword covers every place OpenAPI 2.0 admits a default value: a model field,
 a non-body parameter, a header, and array items. The one remaining sense of

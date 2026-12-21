@@ -28,11 +28,11 @@ and a configuration key **is** the flag, spelled exactly as on the command line,
 That is why `genspec -h` doubles as the reference for the file — and why the one
 reference below serves all three.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 The commands do not each declare that surface: it is written once, and a guard
 fails the build when an option lands with no flag — so a knob added to the
 library is reachable from all of them at the same moment. How that is arranged is
 in [The commands]({{% relref "commands" %}}).
-{{% /notice %}}
+{{% /callout %}}
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

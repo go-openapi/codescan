@@ -34,7 +34,7 @@ example. Browse them below (sorted alphabetically), or start from the
 [Annotation index]({{% relref "/annotation-index" %}}) for the one-row-each
 overview.
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 For the per-keyword reference, see [keywords.md]({{% relref "keywords" %}}).
 For the embedded sub-languages (`Parameters:` and `Responses:` body
@@ -88,14 +88,14 @@ short-circuit). Subsequent annotations are still parsed and visible
 via `Block.AnnotationKind()`-iteration, but the primary classifier
 determines which builder owns the decl.
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 Recognition is purely positional: **any** comment line that begins with a
 `swagger:<name>` token is treated as that annotation — even when you meant it as
 prose. A description line like `swagger:type controls the emitted type` on a
 type's doc comment is parsed as a `swagger:type` annotation. Keep annotation
 names mid-sentence in descriptions (`The swagger:type directive …`) or wrap them
 in backticks so the line does not *start* with the token.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Annotation argument shapes
 

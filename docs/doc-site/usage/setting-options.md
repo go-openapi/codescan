@@ -143,11 +143,11 @@ generated file is as likely to be JSON.
 Asking for both at once is an error rather than a coin toss. So is `-config` and
 `-c` naming different files.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 The search starts from the current directory, **not** from `-workdir`. A file
 found through the very directory it was meant to describe would be reasoning in a
 circle — which is one of the reasons `-workdir` is not something a file sets.
-{{% /notice %}}
+{{% /callout %}}
 
 {{% /tab %}}
 {{< /tabs >}}

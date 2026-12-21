@@ -34,10 +34,10 @@ carries only options (e.g. `,omitempty`) is skipped and the next is tried. An
 explicit empty list (`NameFromTags: []string{}`) consults no tag and falls back
 to the Go field name.
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 **Name only.** `NameFromTags` changes only the *name*. The encoding/json
 directives — `json:"-"` (exclude), `,omitempty`, `,string` — are always read
 from the `json` tag, whatever names the field. Targeted renames (the `name:`
 keyword, `swagger:name`, and `swagger:model {name}`) still take precedence over
 any tag-derived name.
-{{% /notice %}}
+{{% /callout %}}
