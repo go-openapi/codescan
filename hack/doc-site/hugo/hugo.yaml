@@ -94,6 +94,12 @@ params:
   link:
     externalTarget: _blank
 
+  # Mermaid: the theme's bundled version draws the railroad diagrams too.
+  # 'strict' makes Mermaid sanitize the SVG and reject HTML labels and click
+  # bindings; no diagram on the site uses either.
+  mermaid:
+    initialize: '{ "securityLevel": "strict" }'
+
   # Repository info
   sourceRepository: 'https://github.com/go-openapi/codescan'
 
