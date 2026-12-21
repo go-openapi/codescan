@@ -37,7 +37,7 @@ distinct request and response models.)
 {{< example go="concepts/decorators/decorators.go" goregion="deprecated"
             json="concepts/decorators/testdata/deprecated.json" jsonlabel="paths[/legacy/ping]" >}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 On an **operation**, `deprecated: true` sets the native OpenAPI 2.0
 `deprecated` field. OpenAPI 2.0 has no native `deprecated` on the Schema object,
 so on a **model or model field** codescan emits the `x-deprecated: true` vendor
@@ -52,7 +52,7 @@ route / operation bodies, and the `Deprecated:` paragraph on model and field doc
 comments; either yields the same result. `x-deprecated` carries semantic intent
 rather than reflection metadata, so it is emitted even when `SkipExtensions` is
 set.
-{{% /notice %}}
+{{% /callout %}}
 
 A godoc `Deprecated:` paragraph marks a model and its fields — codescan emits
 `x-deprecated: true` on each (the explicit `deprecated: true` annotation has the

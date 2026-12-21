@@ -49,13 +49,13 @@ after the first word: `GetACME()` → `getACME`. Set `TitleCaseCapsRuns` to get
 `acmeChallenge`. A known initialism is cased like any other word:
 `GetHTTPStatus()` → `getHttpStatus`.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 This flag only affects **interface methods**, which have no JSON serialization to
 mirror. Struct-field property names are untouched — they always reflect what
 `encoding/json` actually produces (see
 [Naming from struct tags]({{% relref "naming-from-tags" %}}) to source those from
 a different tag).
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

@@ -19,11 +19,11 @@ It is the typed counterpart of the regex-only
 [`patternProperties:` keyword]({{% relref "/maintainers/keywords/schema-validations-and-decorators#patternproperties" %}})
 (which uses an empty, any-value schema).
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 `patternProperties` is a JSON-Schema (draft-4) keyword, **beyond the
 Swagger 2.0 subset**. codescan emits it ungated — your downstream tooling
 must understand it.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Where it goes
 

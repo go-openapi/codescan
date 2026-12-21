@@ -74,6 +74,6 @@ experiment with the latest features.
 
 ### Where to go next
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 [swagger2]: https://swagger.io/specification/v2/

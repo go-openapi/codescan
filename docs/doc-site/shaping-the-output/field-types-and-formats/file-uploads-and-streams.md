@@ -77,12 +77,12 @@ produces the same schema — each one also carries an
 came from, so a consumer can tell an `io.Reader` field from a `multipart.File`
 one. `SkipExtensions` suppresses it along with the rest of the `x-go-*` family.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 **`io.Writer` is not recognized**, nor are the write-only closers. A sink the
 caller writes into is not something that travels on the wire, so codescan does
 not assume what you meant by putting one in an API type — it documents the type
 structurally, and you override it if you had something in mind.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

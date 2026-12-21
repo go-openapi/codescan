@@ -12,7 +12,7 @@ that pair into an `enum` array on every schema, parameter and header the type
 reaches. This page covers what the scanner accepts on the value side, what
 decides the emitted `type` / `format`, and the two shapes that do not work.
 
-{{% notice style="note" title="`swagger:enum` and `enum:` are two different things" %}}
+{{% callout style="note" title="`swagger:enum` and `enum:` are two different things" %}}
 They produce the same spec keyword from opposite directions, and the names are
 close enough to trip over:
 
@@ -41,7 +41,7 @@ The annotation is the better tool whenever the constants exist: it stays in
 sync with the code, carries each member's doc comment into `x-go-enum-desc`,
 and cannot drift from the Go values. The keyword is the escape hatch for
 everything else.
-{{% /notice %}}
+{{% /callout %}}
 
 Every Go snippet below comes from the test-covered
 [`docs/examples/concepts/enums`](https://github.com/go-openapi/codescan/tree/master/docs/examples/concepts/enums)

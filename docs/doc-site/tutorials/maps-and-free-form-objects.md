@@ -34,13 +34,13 @@ kind (so `map[int]V`, `map[uint8]V`, …), and any type implementing
 {{< example go="concepts/maps/maps.go" goregion="keytypes"
             json="concepts/maps/testdata/keytypes.json" jsonlabel="#/definitions/Lookups" >}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 A key JSON cannot stringify — a `float`, `bool`, a struct without
 `TextMarshaler`, or an interface — is **not** silently dropped: the map's
 `additionalProperties` is omitted and a `CodeUnsupportedType` diagnostic
 ("additionalProperties dropped") is raised. A `json:"-"` map field is muted
 before this check, so it never warns.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Open & closed objects
 
@@ -68,14 +68,14 @@ On a **map** type the marker *overrides* the element-derived value schema; on a
 struct it *complements* the named properties (as above). It composes with the
 object validations `maxProperties` / `minProperties` / `patternProperties`.
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 The model name is a **bare leaf**: codescan resolves it in the annotating type's
 own package first, then uniquely across the scanned model set, so a value type
 declared in another package resolves to a `$ref` by name. A leaf that matches a
 model in several packages is ambiguous — it is dropped with a
 `validate.ambiguous-type-name` diagnostic. See
 [Resolving $ref name conflicts]({{% relref "resolving-name-conflicts#referencing-a-model-by-leaf-across-packages" %}}).
-{{% /notice %}}
+{{% /callout %}}
 
 ## Per-field control
 
@@ -100,15 +100,15 @@ becomes a `$ref`):
 {{< example go="concepts/maps/maps.go" goregion="patterntyped"
             json="concepts/maps/testdata/patterntyped.json" jsonlabel="#/definitions/TypedPatterns" >}}
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 **Beyond Swagger 2.0.** `patternProperties` is a JSON-Schema (draft-4) keyword,
 not part of the Swagger 2.0 Schema Object subset. codescan emits it **ungated**,
 consistent with go-openapi's JSON-Schema-first stance — your downstream tooling
 must understand it. Each regex is RE2-hygiene-checked: one that does not compile
 raises a `CodeInvalidAnnotation` warning but is **preserved** on the schema.
-{{% /notice %}}
+{{% /callout %}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 `additionalProperties` and `patternProperties` are **object-schema** keywords —
 they only ride on an object. They are the *lowest-priority* annotations: if a
 prior rule already fixed a non-object type (a `swagger:type` scalar, a
@@ -116,7 +116,7 @@ prior rule already fixed a non-object type (a `swagger:type` scalar, a
 `CodeShapeMismatch` diagnostic. Object schemas also have no OAS-2 SimpleSchema
 form, so neither keyword applies on a non-body parameter or a response header
 (it is dropped there with a diagnostic).
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

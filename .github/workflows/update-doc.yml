@@ -81,7 +81,7 @@ jobs:
           git fetch origin --prune --update-shallow --tags 'refs/tags/*:refs/tags/*'
       -
         name: Initialize theme and assets
-        # Both downloads end up as javascript served to every visitor, so neither is
+        # The theme ends up as javascript served to every visitor, so it is not
         # taken on trust: -f so an error page is not silently written as the asset,
         # --proto '=https' --tlsv1.2 so a redirect cannot downgrade the transport, and
         # a recorded digest so we publish the bytes we reviewed and no others.
@@ -90,10 +90,8 @@ jobs:
         # together, and recompute with
         #   curl -fsSL <url> | sha256sum
         env:
-          RELEARN_VERSION: 9.0.3
-          RELEARN_SHA256: 4e7f8931e63eb2a3a05938e5dfd47a5678447329b98b8486a2d1169cb3d1aba9
-          MERMAID_VERSION: 11.16.1
-          MERMAID_SHA256: 18327bef70d96fb505fe7287d9f6a7362ebf07ff6576ddfaffb1a06f3e1a2954
+          RELEARN_VERSION: 9.6.0
+          RELEARN_SHA256: 90698d30dc3f52fc874c44b82064b9603be03fcebf3a32d0bdb557173f5d47a9
         run: |
           cd hack/doc-site/hugo
 
@@ -111,13 +109,6 @@ jobs:
           rm -rf themes/hugo-relearn
           mv "hugo-theme-relearn-${RELEARN_VERSION}" hugo-relearn
           mv hugo-relearn themes/
-
-          # Fetch vendored Mermaid (not committed) — the railroad shortcode needs
-          # >= 11.16, newer than the theme's bundled Mermaid; served as a local
-          # static asset so the rendered site makes no runtime CDN calls.
-          mkdir -p themes/codescan-static/js/mermaid11
-          fetch "https://cdn.jsdelivr.net/npm/mermaid@${MERMAID_VERSION}/dist/mermaid.min.js" \
-            themes/codescan-static/js/mermaid11/mermaid.min.js "${MERMAID_SHA256}"
       -
         name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -193,8 +184,7 @@ jobs:
         name: Install Hugo
         uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
-          hugo-version: '0.153.3'  # <- pin the HUGO version, as they often break things
-          extended: true
+          hugo-version: '0.172.3'  # <- pin the HUGO version, as they often break things
       -
         name: Build doc site with Hugo
         working-directory: ./hack/doc-site/hugo

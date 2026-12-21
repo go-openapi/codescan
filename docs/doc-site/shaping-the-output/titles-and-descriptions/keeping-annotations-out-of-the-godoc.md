@@ -65,14 +65,14 @@ applied (and the clean godoc still supplies the human-facing `title`):
 {{< compare left="shaping/afterdecl/testdata/off.json" leftlabel="Default — annotations inert"
             right="shaping/afterdecl/testdata/on.json" rightlabel="AfterDeclComments — discovered" >}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 **Scope (v0.36).** The opt-in covers **type declarations** — a struct's
 inside-body leading comment, a struct field's trailing comment, and the trailing
 comment of a defined type or alias. **Routes and operations are already
 position-agnostic**: a `swagger:route` / `swagger:operation` block inside a
 function body is discovered with or without this option. Const-based enums are a
 planned follow-up.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

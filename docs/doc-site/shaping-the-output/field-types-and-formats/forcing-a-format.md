@@ -24,7 +24,7 @@ to `int64` publishes the value as a string-encoded `{type: string, format: int64
 `swagger:strfmt int64`, so it renders as a string-encoded `int64`. The override
 is per-field — the underlying Go type is untouched everywhere else.
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 `swagger:strfmt` also names a custom *string* format on a type declaration (e.g.
 a `UUID` type → `{string, format: uuid}`); see
 [Model definitions → swagger:strfmt]({{% relref "/tutorials/model-definitions" %}}).
@@ -32,4 +32,4 @@ The `swagger:type` annotation is the related tool when you want to override the
 whole **type**, not just its format — see
 [Type discovery]({{% relref "type-discovery" %}}) and the
 [`swagger:type` reference]({{% relref "/maintainers/annotations/swagger-type" %}}).
-{{% /notice %}}
+{{% /callout %}}

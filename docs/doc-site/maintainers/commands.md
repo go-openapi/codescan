@@ -32,11 +32,11 @@ program importing the library gets neither. A command that needed a dependency
 the library does not want is a reason to give it a module, not a reason to argue
 about the dependency.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 The submodules are tagged and have no `replace` directive, so
 `go install github.com/go-openapi/codescan/cmd/genspec-tui@latest` really works
 from a clean environment.
-{{% /notice %}}
+{{% /callout %}}
 
 ## One flag surface, declared once
 

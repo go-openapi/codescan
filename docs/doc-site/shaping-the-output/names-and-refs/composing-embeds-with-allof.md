@@ -64,12 +64,12 @@ unaffected:
   for it; it only makes `allOf` the *default* for untagged embeds.
 - **Interface embeds** compose via `allOf` regardless of this flag.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 `DefaultAllOfForEmbeds` is the global default-on switch for the same shape
 `swagger:allOf` produces per-embed. Reach for the annotation when only some
 embeds should compose; reach for the option when composition is your house style
 for every plain embed.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Composition needs a marshaller you write
 
@@ -121,12 +121,12 @@ func (m *WithAllOf) UnmarshalJSON(raw []byte) error {
 }
 ```
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 If you hand-write the Go types that codescan scans, `swagger:allOf` describes your **intent**; it
 does not make `encoding/json` produce that document. Write the marshaller, or generate the model
 from the spec and let go-swagger write it for you. codescan reads declarations — it cannot tell
 whether the marshalling you need exists, so it will not warn you.
-{{% /notice %}}
+{{% /callout %}}
 
 Because of this, codescan reads an embed as *composition* and never as an instruction about the
 default marshaller. In particular, a promoted `MarshalText`/`MarshalJSON` on an embedded type is

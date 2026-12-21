@@ -2,8 +2,8 @@ github.com/go-openapi/codegen/mangling v0.0.11 h1:NBTWzVu7gYkAXqq8sZIjGUOeXznt9F
 github.com/go-openapi/codegen/mangling v0.0.11/go.mod h1:bI5e9Nzhdg88KjEZA68QTHTNMLm5dyArdrFcMHfc4h8=
 github.com/go-openapi/core/json v0.0.5 h1:vIrL93GKQgbyMBjgJw9skWs2uK0OTi3rFslPE49YNNQ=
 github.com/go-openapi/core/json v0.0.5/go.mod h1:iUgI9IOoocio57+WkMR3YKPVGcMYpjl9UsMRy33dUgU=
-github.com/go-openapi/go-yaml v0.0.5 h1:UuY1euuFzYII0LFgVXeTFyYj9RU2laTQwcUTFsveQFc=
-github.com/go-openapi/go-yaml v0.0.5/go.mod h1:pMsk2S5aHNgshYGvdTf81EYxO8xarehl354saIqGtRc=
+github.com/go-openapi/go-yaml v0.0.6 h1:iwKZdgCoDaT6jxxI9qZDdgTRGA+I90Ot1GfN6qoXfI0=
+github.com/go-openapi/go-yaml v0.0.6/go.mod h1:pMsk2S5aHNgshYGvdTf81EYxO8xarehl354saIqGtRc=
 github.com/go-openapi/jsonpointer v1.0.4 h1:XfTtX9CznCftQuToyOA2eYhwNeeknA6ncWZt27U/rWg=
 github.com/go-openapi/jsonpointer v1.0.4/go.mod h1:rf2X/7HDNST8NkSpeV5gTOJeCZXwcIHyVbr5CPiWSDU=
 github.com/go-openapi/jsonreference v1.0.4 h1:JQX4DkuQE12tqha53+oNxQczmHtVWHhd73MnCP4HhF8=
@@ -30,8 +30,8 @@ github.com/go-openapi/swag/yamlutils v0.30.0 h1:/5/f6wJHTccmhbr+HZ3orj5A3HhbhGqB
 github.com/go-openapi/swag/yamlutils v0.30.0/go.mod h1:AJhJB2KKVQHCbRgHMApozoO5lTtJ0xVfV8RaQrtvW94=
 github.com/go-openapi/testify/enable/yaml/v2 v2.8.2 h1:FMH8JFZX9orIBHw/IygxCkZDWzCbNckacKqUvWd6POw=
 github.com/go-openapi/testify/enable/yaml/v2 v2.8.2/go.mod h1:QAmMfEr2R2+Bild5BVd7ulFRS5PipMus5Gvjvjgld4g=
-github.com/go-openapi/testify/v2 v2.8.2 h1:CD2nIL/Nl3FK4XAxfC2qdZR3mSF+8XalXE4P7KAsLt0=
-github.com/go-openapi/testify/v2 v2.8.2/go.mod h1:4gUN8jC+RqOE2qjW/vDmfyTvl5BCht4qL7oca0odrak=
+github.com/go-openapi/testify/v2 v2.9.0 h1:X2gpUXz8bLQdeaXm+SHwbdl5T/YoecPEM3YQYmSXL0A=
+github.com/go-openapi/testify/v2 v2.9.0/go.mod h1:4gUN8jC+RqOE2qjW/vDmfyTvl5BCht4qL7oca0odrak=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
 go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=

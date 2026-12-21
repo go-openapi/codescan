@@ -45,12 +45,12 @@ If you arrived here from go-swagger: the annotations are exactly the same, and y
 `swagger` CLI or call `codescan.Run` directly from your own program
 (see [Getting started]({{% relref "/getting-started" %}})).
 
-{{% notice info %}}
+{{% callout info %}}
 codescan now releases standalone CLI tools that ship independently from go-swagger:
 `genspec`, `genspec-wasi` and `genspec-tui`.
 
 These are supplementary tools, not a replacement, and go-swagger will continue shipping updates from this library.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Why scan from source
 

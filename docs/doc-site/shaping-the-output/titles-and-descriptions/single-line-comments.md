@@ -36,14 +36,14 @@ to `description` uniformly:
 {{< compare left="shaping/singleline/testdata/off.json" leftlabel="Default — title / summary"
             right="shaping/singleline/testdata/on.json" rightlabel="SingleLineCommentAsDescription: true" >}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 **Only the single-line case changes.** A multi-line doc comment keeps the
 existing split — the first line (or the paragraph before the first blank line)
 stays the `title`, and the rest becomes the `description`. Reach for this option
 when your house style writes one-line prose descriptions and you don't want them
 landing in `title` / `summary`; otherwise leave it off (the default) and write a
 two-line comment, or drop the trailing period, when you want a description.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

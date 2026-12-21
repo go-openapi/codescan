@@ -47,13 +47,13 @@ time:
 {{< example go="shaping/genericenvelopes/genericenvelopes.go" goregion="routes" golabel="swagger:route"
             json="shaping/genericenvelopes/testdata/paths.json" jsonlabel="paths" >}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 **The handler never changes.** Your code keeps returning the generic
 `APIResponse`; the doc-only structs exist only to give the scanner a concrete
 shape. They are valid Go, though — because the shadowing `Data` wins,
 `StatusEnvelope{}` marshals to exactly the same JSON the generic envelope would,
 so you may return one directly if you prefer a typed handler.
-{{% /notice %}}
+{{% /callout %}}
 
 ## When embedding doesn't fit
 

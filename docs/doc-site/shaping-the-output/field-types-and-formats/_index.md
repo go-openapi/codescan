@@ -11,4 +11,4 @@ These knobs act at the level of a single property: the `format` it carries,
 whether a pointer is advertised as nullable, and the vendor extensions that
 record its Go provenance.
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

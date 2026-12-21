@@ -12,4 +12,4 @@ want documented, these knobs let you pin the response body the spec describes â€
 inline on the route, or via a doc-only struct that stands in for a generic
 envelope.
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

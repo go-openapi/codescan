@@ -99,13 +99,13 @@ A rule with a bad parameter (`min=abc`, `lt=0` on a length) is skipped with a
 tag the validator itself would refuse, such as `required,,min=1`, is skipped
 whole, with the same warning.
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 **The validator's `required` checks more than Swagger's.** On a non-pointer field,
 go-playground's `required` also rejects the zero value: `0`, `""`, `false`.
 Swagger `required` checks only that the key is present, so a client that sends
 `"age": 0` passes the spec and fails your handler. codescan does not add a
 `minimum` or `minLength` to bridge the gap.
-{{% /notice %}}
+{{% /callout %}}
 
 Validation tags do not change how a field is named: use
 [`NameFromTags`]({{% relref "naming-from-tags" %}}) to take names from gin's

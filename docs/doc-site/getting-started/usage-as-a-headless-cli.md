@@ -28,12 +28,12 @@ genspec -workdir ../my-api -output swagger.yaml -validate ./internal/api/...
 The packages are Go patterns, resolved against `-workdir`. Naming none scans
 `./...`.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 `genspec` does the job of go-swagger's `swagger generate spec`, but is released
 independently of it — so fixes and new options reach it at codescan's pace
 rather than go-swagger's. go-swagger has a much larger scope, and the
 dependencies that go with it.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Two streams, never mixed
 

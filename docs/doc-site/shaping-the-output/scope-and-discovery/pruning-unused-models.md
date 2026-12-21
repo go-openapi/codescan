@@ -64,12 +64,12 @@ kept alive only by a now-pruned shared object becomes prunable in turn.
 Shared objects supplied through `InputSpec` are pinned, exactly like
 definitions.
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 Definitions you supply through `InputSpec` are **pinned**: they are never pruned,
 and they seed the reachability roots, so anything they `$ref` survives too. The
 prune only ever removes definitions codescan *discovered*, never ones you handed
 it.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Pruning happens before name resolution
 

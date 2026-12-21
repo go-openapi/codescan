@@ -46,11 +46,11 @@ structs, and the schema of a body parameter. It leaves alone the other
 `swagger:parameters` fields (`in: query`, `in: header`, …), response headers, and
 properties built from interface methods.
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 **A nil slice or map is written as `null`.** encoding/json writes a nil
 `[]string` without `omitempty` as `"lines": null`. The key is present, so the
 property is required, but `null` fails the `type: array` check of a validator.
 This was true before `InferRequired`; the option does not cause it. Add
 `omitempty` if an empty list may be left out, or `x-nullable: true` if it may be
 `null`.
-{{% /notice %}}
+{{% /callout %}}

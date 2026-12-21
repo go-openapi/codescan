@@ -90,12 +90,12 @@ of its response headers. OpenAPI 2.0 Response and Header objects have **no
 
 {{< code file="shaping/overrides/testdata/errorresponse.json" lang="json" >}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 **Precedence.** An override always wins over the godoc-derived value. Absent →
 the godoc is used unchanged. Empty (bare marker) → the empty value is applied
 *and* `scan.empty-override` is raised. `swagger:title` is schema-only; on a
 response/header it is dropped with `parse.context-invalid`.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

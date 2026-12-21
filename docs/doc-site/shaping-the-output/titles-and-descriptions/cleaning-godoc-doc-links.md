@@ -53,12 +53,12 @@ Reading the cleaned pane:
   the `spec` field is link plumbing carrying no prose, so the whole line is
   removed.
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 **It recomposes to the *final* exposed name.** The substitution runs after
 codescan resolves definition names, so a link to a model that gets
 [renamed to deconflict a collision]({{% relref "resolving-name-conflicts" %}})
 points at the renamed definition, not the original Go identifier.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Conservative by design
 

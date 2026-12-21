@@ -24,7 +24,7 @@ the *no-annotation* behaviour).
 On a type declaration, a struct field doc, OR a `swagger:parameters` field
 doc.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 **On a parameter field** the override collapses the field to a simple
 parameter — useful when a struct- or defined-typed field would otherwise
 come out typeless (invalid Swagger 2.0). The argument is restricted to a
@@ -32,7 +32,7 @@ come out typeless (invalid Swagger 2.0). The argument is restricted to a
 forms are rejected with a diagnostic, since a non-body parameter has no
 schema to inline a type into. A compatible `swagger:strfmt` on the same
 field still rides as a supplementary format.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Grammar (EBNF)
 

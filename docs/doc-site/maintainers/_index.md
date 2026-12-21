@@ -26,7 +26,7 @@ annotation to both its tutorial and its entry here.
 
 ## The reference documents
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 - **[Annotations]({{% relref "annotations" %}})** — the `swagger:*` vocabulary:
   what each annotation does, where it attaches, its argument shape, and the

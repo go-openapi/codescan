@@ -45,7 +45,7 @@ the easiest way is to try our [Playground]({{% relref "/playground" %}}) in your
 
 ## Ways to use codescan
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 > All three drive the same scanner over the same annotations, and every knob is
 > spelled the same way in each, so the terminal UI shows exactly the document

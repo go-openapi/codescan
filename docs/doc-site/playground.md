@@ -11,11 +11,11 @@ Everything below runs in this tab. There is no server: the scanner is `codescan`
 
 The source you open never leaves your browser.
 
-{{% notice style="note" title="Experimental" %}}
+{{% callout style="note" title="Experimental" %}}
 Offered for demonstration.
 It follows [`genspec-tui`](https://github.com/go-openapi/codescan/tree/master/cmd/genspec-tui) closely,
 and its interface is checked by hand rather than by tests.
-{{% /notice %}}
+{{% /callout %}}
 
 {{< playground >}}
 

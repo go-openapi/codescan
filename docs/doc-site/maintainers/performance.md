@@ -30,11 +30,11 @@ cost.
 
 ## Three points in time
 
-{{% notice style="note" title="Versions" %}}
+{{% callout style="note" title="Versions" %}}
 **v0.33.3** is roughly the state the code was extracted from go-swagger in.
 **v0.35.1** is the first debugged release of the grammar-based annotation parser.
 **current** is master in its default configuration.
-{{% /notice %}}
+{{% /callout %}}
 
 ```mermaid
 xychart-beta

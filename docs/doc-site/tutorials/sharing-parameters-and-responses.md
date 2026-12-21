@@ -76,13 +76,13 @@ declaring a header of its own:
 
 {{< code file="concepts/sharedparams/testdata/pathitem.json" lang="json" >}}
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 **Exact path, no hierarchy.** OpenAPI 2.0 has no path nesting, so the target is
 matched literally: `swagger:parameters /pets/{id}` applies to `/pets/{id}` only —
 **not** to `/pets`. Path-item parameters also *co-exist* with operation-level
 ones rather than replacing them; if an operation declares a parameter with the
 same `(name, in)`, the operation's wins at resolution time per the OAS2 rule.
-{{% /notice %}}
+{{% /callout %}}
 
 To `$ref` an already-registered shared parameter into a path-item (instead of
 inlining a new one), use the reference form with a path target:
@@ -125,13 +125,13 @@ keeps a valid spec and warns):
 | A `* <opid>…` marker repeats an operation id | duplicate dropped | `scan.duplicate-target` |
 | A reference repeats a parameter name | collapses to a single `$ref` | `scan.duplicate-ref` |
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 The shared **parameters**, **responses** and **definitions** namespaces are
 independent: `#/parameters/Status`, `#/responses/Status` and
 `#/definitions/Status` can all coexist. The resolved (`name:`-overridden) name is
 the key, so references must use that name — not the Go field name. An `InputSpec`
 overlay entry seeds the namespace and wins any keep-first conflict.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What's next
 

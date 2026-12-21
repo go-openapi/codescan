@@ -12,4 +12,4 @@ Once codescan knows *which* definitions to emit, these knobs govern how they are
 contract, where member names come from, and the shape a reference takes in the
 output.
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

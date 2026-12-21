@@ -27,7 +27,7 @@ for the value-shape and context-token reference tables see the
 | [Security]({{% relref "/maintainers/keywords/security" %}}) | authentication requirements & scheme definitions | `security`, `securityDefinitions` |
 | [Spec metadata]({{% relref "spec-metadata" %}}) | `swagger:meta` top-of-document fields | `version`, `host`, `basePath`, `license`, `contact`, `tos`, `infoExtensions`, `externalDocs`, `extensions`, `tags` |
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 ## Context matrix
 

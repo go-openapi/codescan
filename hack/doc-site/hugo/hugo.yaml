@@ -1,7 +1,7 @@
 baseURL: https://go-openapi.github.io/codescan/
 title: go-openapi codescan
 theme: hugo-relearn
-languageCode: en-us
+locale: en-us
 
 # Enable features
 enableEmoji: true
@@ -61,7 +61,8 @@ module:
 
     # Runnable Go examples surfaced via the `code` shortcode.
     # Mount source files plus a few resource extensions used by `//go:embed`
-    # fixtures (e.g. swagger.json, openapi.yaml). go.mod / go.sum stay out.
+    # fixtures (e.g. swagger.json, openapi.yaml) and by the `code` shortcode
+    # (e.g. testdata/hints.txt). go.mod / go.sum stay out.
     - source: '../../../docs/examples'
       target: assets/examples
       files:
@@ -69,6 +70,7 @@ module:
         - '**/*.json'
         - '**/*.yaml'
         - '**/*.yml'
+        - '**/*.txt'
 
     # Custom SCSS (for theme customization) + logo
     - source: themes/codescan-assets
@@ -89,7 +91,14 @@ params:
     noscript: The playground runs codescan in your browser, so it needs JavaScript.
 
   editURL: 'https://github.com/go-openapi/codescan/edit/master/'
-  externalLinkTarget: _blank
+  link:
+    externalTarget: _blank
+
+  # Mermaid: the theme's bundled version draws the railroad diagrams too.
+  # 'strict' makes Mermaid sanitize the SVG and reject HTML labels and click
+  # bindings; no diagram on the site uses either.
+  mermaid:
+    initialize: '{ "securityLevel": "strict" }'
 
   # Repository info
   sourceRepository: 'https://github.com/go-openapi/codescan'

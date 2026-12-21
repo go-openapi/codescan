@@ -30,10 +30,10 @@ No `swagger:response` struct is defined — the three responses are produced
 entirely from the `body:` tokens, and the `Pet` model is pulled into
 `definitions` because the body `$ref`s reach it.
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 A bare untagged token is read as a **response name**, never a type: `200: string`
 is a (dangling) `$ref` to a response called `string`, not a primitive body. Use
 the explicit `body:string` form for a primitive. The full grammar — tags,
 untagged-token rules, and the reserved `array`/`object`/`file` keywords — is in
 [sub-languages → Responses]({{% relref "/maintainers/sub-languages#responses" %}}).
-{{% /notice %}}
+{{% /callout %}}

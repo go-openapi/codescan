@@ -56,12 +56,12 @@ source package, so even identically-shaped collisions stay traceable:
 
 {{< code file="shaping/nameconflicts/testdata/billingaccount.json" lang="json" >}}
 
-{{% notice style="info" %}}
+{{% callout style="info" %}}
 The whole pass is a pure function of the reachable identity set, so the names
 are **stable across runs** — but they are *derived from your package paths*.
 Renaming or moving a package changes the segment used in a qualified name. Pin
 the names that matter (see [below](#keeping-the-exposed-names-under-your-control)).
-{{% /notice %}}
+{{% /callout %}}
 
 ## Same-package duplicates
 
@@ -117,13 +117,13 @@ Two scanner options steer the rare, deep collisions:
 | `NameConcatBudget` | `0.65` | Readability cutoff in `[0,1]` (lower is more readable). A collision group whose best flat concat scores *above* the budget becomes a candidate for the hierarchical fallback. Raise toward `1.0` to accept longer concats; lower to fall back sooner. |
 | `EmitHierarchicalNames` | `false` | Opt into the fallback: over-budget groups are emitted as nested container definitions (`#/definitions/<pkg>/<Name>`, each tagged with `x-go-package`) instead of a long flat concat. |
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 `EmitHierarchicalNames` is off by default on purpose. A nested definition is a
 deep JSON pointer that only `ExpandSpec` resolves, and a definitions-enumerating
 consumer (e.g. go-swagger codegen, one model per entry) sees the container nodes
 rather than the models. The always-correct flat concat stays the default; enable
 the nested shape only when you prefer it for the over-budget tail.
-{{% /notice %}}
+{{% /callout %}}
 
 ### Words in upper case
 

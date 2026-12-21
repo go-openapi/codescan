@@ -22,12 +22,12 @@ Beyond the loop, it links the two sides together. You can ask "which Go declarat
 
 ![An open Go file on the left, the spec it produces on the right, and the scan's diagnostics underneath](images/tui/scan.png)
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 The TUI is a separate Go module inside the codescan repository, so bubbletea and
 its dependency tree never reach the library — installing it pulls none of that
 into your own project. Why the commands are split that way is in
 [The commands]({{% relref "commands" %}}).
-{{% /notice %}}
+{{% /callout %}}
 
 ## Install and run
 
@@ -192,7 +192,7 @@ findings judged a document that has just been replaced, and a list of complaints
 about a spec that no longer exists invites navigating to nodes that may have
 moved or gone. Press `v` again.
 
-{{% notice style="info" title="Where a finding lands" %}}
+{{% callout style="info" title="Where a finding lands" %}}
 A finding carries the JSON pointer the validator recorded as it walked, so
 navigation is exact. Indexed paths included —
 `/paths/~1pets/get/parameters/0/type` lands on that parameter, not on the list —
@@ -203,7 +203,7 @@ A finding about something the document *lacks* is reported on the value that
 should hold it: a response missing its `description` lands on the response, and a
 document missing its `info` block lands on the document, which `Enter` takes you
 to the top of.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What a scan cost: `m`
 
@@ -308,7 +308,7 @@ which documents the internals as well.
 
 These limits are deliberate; the TUI reports them rather than guessing.
 
-{{% notice style="warning" title="The editor rewrites whitespace on save" %}}
+{{% callout style="warning" title="The editor rewrites whitespace on save" %}}
 `bubbles/textarea` expands tabs to four spaces when a file is loaded and treats a
 lone CR as a line break, and neither has an exported knob. Everything the TUI
 shows you agrees with itself because it all reads the same normalised text — but
@@ -316,7 +316,7 @@ shows you agrees with itself because it all reads the same normalised text — b
 spaces and rewrites CRLF endings as LF**. Edit and save here only when you are
 content with that; otherwise edit in your own editor and let the watcher pick the
 change up.
-{{% /notice %}}
+{{% /callout %}}
 
 - **Not every node has source.** codescan anchors *code-detail* nodes — type
   declarations, fields, values, route and meta blocks — and finer nodes resolve to

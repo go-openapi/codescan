@@ -50,14 +50,14 @@ genuinely a synonym: a copy drifts the moment the target changes.
 `Receipt.charge` now points straight at `#/definitions/Amount`: the alias is
 gone from the reference graph.
 
-{{% notice style="warning" %}}
+{{% callout style="warning" %}}
 Note what did **not** happen: `Fee` is still emitted. `TransparentAliases`
 governs how an alias renders at its *use sites*, not whether an annotated
 declaration produces a definition — so with `ScanModels` you get a `Fee`
 definition that nothing references. Add
 [`PruneUnusedModels`]({{% relref "pruning-unused-models" %}}) to drop it, or
 simply do not annotate an alias you intend to dissolve.
-{{% /notice %}}
+{{% /callout %}}
 
 The three modes at a glance:
 
@@ -70,7 +70,7 @@ The three modes at a glance:
 Wider calibration lives in the `testdata/enhancements/alias-calibration-embed`
 golden trio.
 
-{{% notice style="note" %}}
+{{% callout style="note" %}}
 Most APIs never need first-class aliases — prefer naming a real `swagger:model`
 type over aliasing one. Reach for `RefAliases` / `TransparentAliases` only when
 you specifically need to control whether an alias name survives in the output.
@@ -79,4 +79,4 @@ The `swagger:alias` *annotation* is
 [deprecated]({{% relref "/maintainers/annotations/swagger-alias" %}})
 and has no effect — alias rendering is governed by the plain Go alias plus these
 options, or by `swagger:model` for a first-class definition.
-{{% /notice %}}
+{{% /callout %}}
