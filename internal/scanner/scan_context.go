@@ -895,15 +895,10 @@ func (s *ScanCtx) MoveExtraToModel(k *ast.Ident) {
 }
 
 func (s *ScanCtx) FindDecl(pkgPath, name string) (*EntityDecl, bool) {
-	pkg, ok := s.app.AllPackages[pkgPath]
-	if !ok {
-		s.reportSourcelessLookup(pkgPath, name)
+	return s.findDecl(pkgPath, name, nil)
+}
 
-		return nil, false
-	}
-
-	s.readBackOnDemand(pkgPath, pkg)
-
+func findTypeDecl(pkg *packages.Package, name string, want *types.TypeName) (*EntityDecl, bool) {
 	for _, file := range pkg.Syntax {
 		for _, d := range file.Decls {
 			gd, ok := d.(*ast.GenDecl)
@@ -918,7 +913,7 @@ func (s *ScanCtx) FindDecl(pkgPath, name string) (*EntityDecl, bool) {
 				}
 
 				def, ok := pkg.TypesInfo.Defs[ts.Name]
-				if !ok {
+				if !ok || (want != nil && def != want) {
 					continue
 				}
 
@@ -945,8 +940,6 @@ func (s *ScanCtx) FindDecl(pkgPath, name string) (*EntityDecl, bool) {
 			}
 		}
 	}
-
-	s.reportSourcelessLookup(pkgPath, name)
 
 	return nil, false
 }
@@ -1298,7 +1291,25 @@ func (s *ScanCtx) declForObj(obj *types.TypeName) (*EntityDecl, bool) {
 		return nil, false
 	}
 
+	// A package can declare multiple types named _. Only the defining object identifies which one.
+	if obj.Name() == "_" {
+		return s.findDecl(obj.Pkg().Path(), obj.Name(), obj)
+	}
+
 	return s.FindDecl(obj.Pkg().Path(), obj.Name())
+}
+
+func (s *ScanCtx) findDecl(pkgPath, name string, want *types.TypeName) (*EntityDecl, bool) {
+	if pkg, ok := s.app.AllPackages[pkgPath]; ok {
+		s.readBackOnDemand(pkgPath, pkg)
+		if decl, found := findTypeDecl(pkg, name, want); found {
+			return decl, true
+		}
+	}
+
+	s.reportSourcelessLookup(pkgPath, name)
+
+	return nil, false
 }
 
 // findEnumValue extracts one (value, description) row per name declared by a const spec whose type
