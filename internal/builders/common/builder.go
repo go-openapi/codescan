@@ -38,6 +38,7 @@ type Builder struct {
 	postDeclSet map[*types.TypeName]struct{} // dedup index keyed by the declared type's identity
 	diagnostics []grammar.Diagnostic
 	blockCache  map[*ast.CommentGroup][]grammar.Block
+	declCache   map[*ast.CommentGroup][]grammar.Block // see DeclBlocks
 }
 
 // New builds a [Builder] bound to ctx and decl.
@@ -48,6 +49,7 @@ func New(ctx *scanner.ScanCtx, decl *scanner.EntityDecl) *Builder {
 		Ctx:        ctx,
 		Decl:       decl,
 		blockCache: make(map[*ast.CommentGroup][]grammar.Block),
+		declCache:  make(map[*ast.CommentGroup][]grammar.Block),
 	}
 }
 
@@ -219,6 +221,37 @@ func (s *Builder) ParseBlocks(cg *ast.CommentGroup) []grammar.Block {
 		bs = parser.ParseAll(cg)
 		s.blockCache[cg] = bs
 	}
+
+	return bs
+}
+
+// DeclBlocks returns the blocks of a type declaration's comment that may hold schema keywords, in source order.
+//
+// The first block is always present, whatever its annotation. The blocks of a route, an operation or the meta section
+// that come after it are left out, because their keywords describe something else.
+//
+// Unlike [Builder.ParseBlocks], it keeps the keywords written under a classifier annotation such as swagger:strfmt.
+//
+// See [§decl-blocks](./README.md#decl-blocks).
+func (s *Builder) DeclBlocks(cg *ast.CommentGroup) []grammar.Block {
+	if bs, ok := s.declCache[cg]; ok {
+		return bs
+	}
+
+	parser := grammar.NewParser(s.Ctx.FileSet(),
+		grammar.WithSingleLineCommentAsDescription(s.Ctx.SingleLineCommentAsDescription()),
+		grammar.WithClassifierKeywords(true))
+
+	all := parser.ParseAll(cg)
+	bs := all[:1:1]
+	for _, b := range all[1:] {
+		switch b.AnnotationKind() {
+		case grammar.AnnRoute, grammar.AnnOperation, grammar.AnnMeta:
+		default:
+			bs = append(bs, b)
+		}
+	}
+	s.declCache[cg] = bs
 
 	return bs
 }

@@ -6,6 +6,7 @@ package schema
 import (
 	"go/ast"
 	"go/token"
+	"slices"
 	"strings"
 
 	"github.com/go-openapi/codescan/internal/builders/common"
@@ -70,13 +71,15 @@ func (s *Builder) overridesFor(cg *ast.CommentGroup) (title, desc common.Overrid
 
 // applyBlockToDecl is the grammar entry point for a top-level model declaration.
 //
-// Parses the doc, short-circuits on swagger:ignore, writes title/description, then dispatches
-// schema-level properties via the Walker.
+// Parses the doc, short-circuits on swagger:ignore, writes title/description, then dispatches the
+// schema-level properties of every block via the Walker. When a keyword is repeated, the last one
+// wins.
 //
 // Returns true when the block's primary annotation is swagger:ignore; the caller short-circuits
 // further building.
 func (s *Builder) applyDeclCommentBlock(schema *oaispec.Schema) (skip bool) {
-	block := s.ParseBlock(s.Decl.Comments())
+	blocks := s.DeclBlocks(s.Decl.Comments())
+	block := blocks[0]
 	// `swagger:ignore` only short-circuits when it is the FIRST annotation on the comment group.
 	// Fixture testdata/enhancements/top-level-kinds/IgnoredModel deliberately places `swagger:model`
 	// first and `swagger:ignore` second to pin this behaviour: the ignore is silently overridden
@@ -105,16 +108,31 @@ func (s *Builder) applyDeclCommentBlock(schema *oaispec.Schema) (skip bool) {
 	// (go-swagger#3138).
 	// The grammar block unifies both triggers; OAS2 has no native schema `deprecated`, so emit
 	// x-deprecated.
-	if block.IsDeprecated() {
+	if isDeprecatedDecl(blocks) {
 		resolvers.MarkDeprecated(schema)
 	}
 
-	handlers.DispatchSchemaLevel0(block, schema, schema, "", s.RecordDiagnostic, s.schemaOpts())
+	for _, b := range blocks {
+		handlers.DispatchSchemaLevel0(b, schema, schema, "", s.RecordDiagnostic, s.schemaOpts())
 
-	// Cross-ref linkage: anchor decl-level validation keywords to their lines.
-	s.recordValidationOrigins(block)
+		// Cross-ref linkage: anchor decl-level validation keywords to their lines.
+		s.recordValidationOrigins(b)
+	}
 
 	return false
+}
+
+// isDeprecatedDecl reports whether the comment of a declaration marks it deprecated.
+//
+// The last `deprecated:` keyword wins over any "Deprecated:" paragraph.
+func isDeprecatedDecl(blocks []grammar.Block) bool {
+	for _, b := range slices.Backward(blocks) {
+		if deprecated, ok := b.GetBool(grammar.KwDeprecated); ok {
+			return deprecated
+		}
+	}
+
+	return slices.ContainsFunc(blocks, grammar.Block.IsDeprecated)
 }
 
 // applyBlockToField is the grammar entry point for a struct field / interface method doc.

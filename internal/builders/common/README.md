@@ -15,6 +15,7 @@ and the post-decl queue.
 ## Table of contents
 
 - [§blockcache](#blockcache) — `ParseBlock` / `ParseBlocks` memoisation strategy and scope
+- [§decl-blocks](#decl-blocks) — the keywords of a type, whatever annotation they follow
 - [§makeref](#makeref) — why `MakeRef` lives on the common base
 - [§diagnostics](#diagnostics) — accumulator ordering, dedup posture, LSP-evolution caveat
 - [§postdecls](#postdecls) — per-Builder dedup index + cross-Builder re-dedup in the orchestrator
@@ -50,6 +51,29 @@ output.
 at least one Block even for a nil comment group, conventionally an
 `UnboundBlock`). Callers can read `AnnotationKind()`,
 `AnnotationArg()`, etc. on the result unconditionally.
+
+## <a id="decl-blocks"></a>§decl-blocks — the keywords of a type declaration
+
+`ParseAll` gives a keyword to the annotation above it. A type often has two
+annotations, so `ParseBlock` misses the keywords after the second one:
+
+```go
+// swagger:model
+// swagger:strfmt date
+// maxLength: 10
+type Day string
+```
+
+`DeclBlocks` returns every block that may hold keywords of the type. The schema
+and responses builders dispatch them in source order, so the last one wins when
+a keyword is repeated. `DeclBlocks` leaves out `swagger:route`,
+`swagger:operation` and `swagger:meta` blocks after the first block, because
+their keywords do not describe the type.
+
+`DeclBlocks` parses with `grammar.WithClassifierKeywords`, and has its own cache
+for that reason. Fields still use `ParseBlock`: there, a keyword under
+`swagger:strfmt` and the other classifiers is dropped with a
+`CodeContextInvalid` warning.
 
 ## <a id="makeref"></a>§makeref — why `MakeRef` lives on the common base
 

@@ -34,6 +34,7 @@ type DefaultParser struct {
 	fset             *token.FileSet
 	sink             func(Diagnostic)
 	singleLineAsDesc bool
+	classifierKws    bool
 }
 
 // NewParser constructs a DefaultParser bound to a FileSet (needed to map *ast.CommentGroup positions to absolute source
@@ -61,6 +62,17 @@ func WithDiagnosticSink(sink func(Diagnostic)) Option {
 // See go-swagger/go-swagger#2626.
 func WithSingleLineCommentAsDescription(on bool) Option {
 	return func(p *DefaultParser) { p.singleLineAsDesc = on }
+}
+
+// WithClassifierKeywords keeps the schema keywords written under a classifier annotation, such as swagger:strfmt,
+// as properties of its block.
+//
+// By default the parser drops them with a CodeContextInvalid warning.
+// An `enum:` body under swagger:enum stays in EnumDeclBlock.BodyValues.
+//
+// See README §classifier-keywords.
+func WithClassifierKeywords(on bool) Option {
+	return func(p *DefaultParser) { p.classifierKws = on }
 }
 
 //nolint:ireturn // stable seam.
@@ -171,6 +183,7 @@ type parseState struct {
 	diags            []Diagnostic
 	sink             func(Diagnostic)
 	singleLineAsDesc bool // see WithSingleLineCommentAsDescription
+	classifierKws    bool // see WithClassifierKeywords
 }
 
 func (s *parseState) emit(d Diagnostic) {
@@ -208,7 +221,7 @@ func (s *parseState) advance() Token {
 //
 //nolint:ireturn // stable seam.
 func (p *DefaultParser) parseTokens(tokens []Token) Block {
-	s := &parseState{tokens: tokens, sink: p.sink, singleLineAsDesc: p.singleLineAsDesc}
+	s := &parseState{tokens: tokens, sink: p.sink, singleLineAsDesc: p.singleLineAsDesc, classifierKws: p.classifierKws}
 	annIdx := findAnnotation(tokens)
 	if annIdx < 0 {
 		return s.parseUnboundBlock()
@@ -543,7 +556,7 @@ func isStructuralKeyword(name string) bool {
 func (s *parseState) parseClassifierBlock(annIdx int, annTok Token, kind AnnotationKind) Block {
 	base := newBaseBlock(kind, annTok.Pos)
 
-	// Classifier bodies are prose-only.
+	// Classifier bodies are prose-only, unless WithClassifierKeywords is set.
 	//
 	// EnumDeclBlock additionally allows a multi-line RAW_VALUE_ENUM body.
 	// Other body content surfaces as a context-invalid warning.
@@ -560,9 +573,17 @@ func (s *parseState) parseClassifierBlock(annIdx int, annTok Token, kind Annotat
 				enumBody = t.Body
 				continue
 			}
+			if s.classifierKws {
+				s.consumeBodyToken(base, t, AnnModel)
+				continue
+			}
 			s.emit(Warnf(t.Pos, CodeContextInvalid,
 				"keyword %q not valid under swagger:%s", t.Keyword, kind))
 		case TokenRawBlockBody:
+			if s.classifierKws {
+				s.consumeBodyToken(base, t, AnnModel)
+				continue
+			}
 			s.emit(Warnf(t.Pos, CodeContextInvalid,
 				"keyword %q not valid under swagger:%s", t.Keyword, kind))
 		case TokenKeyword:
@@ -573,6 +594,10 @@ func (s *parseState) parseClassifierBlock(annIdx int, annTok Token, kind Annotat
 				// A parameter field may legitimately carry both a classifier annotation and `in:` — indeed `in:` is mandatory
 				// there — so rejecting it made the canonical file-upload idiom warn about its own required directive.
 				// The same field without the annotation never warned, so this was inconsistent as well as wrong.
+				continue
+			}
+			if s.classifierKws {
+				s.consumeBodyToken(base, t, AnnModel)
 				continue
 			}
 			s.emit(Warnf(t.Pos, CodeContextInvalid,

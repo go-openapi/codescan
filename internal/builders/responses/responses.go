@@ -116,10 +116,9 @@ func (r *Builder) Build(responses map[string]oaispec.Response) error {
 	// Struct responses carry these on their fields, not the decl, and a $ref body must not gain sibling keywords — both
 	// skipped.
 	if response.Schema != nil && response.Schema.Ref.String() == "" && !underlyingIsStruct(r.Decl.ObjType()) {
-		handlers.DispatchSchemaLevel0(
-			r.ParseBlock(r.Decl.Comments()), nil, response.Schema, "",
-			r.RecordDiagnostic, handlers.SchemaOptions{},
-		)
+		for _, block := range r.DeclBlocks(r.Decl.Comments()) {
+			handlers.DispatchSchemaLevel0(block, nil, response.Schema, "", r.RecordDiagnostic, handlers.SchemaOptions{})
+		}
 	}
 
 	responses[name] = response

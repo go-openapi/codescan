@@ -150,3 +150,15 @@ contracts, and each annotation's own page for the detail.
 A blank cell means the keyword family is not legal in that context;
 attempting to use it emits `CodeContextInvalid` and the keyword is
 dropped.
+
+On a type declaration, schema keywords apply to the type whatever annotation they
+follow. Here `maxLength` applies to `Day`:
+
+```go
+// swagger:model
+// swagger:strfmt date
+// maxLength: 10
+type Day string
+```
+
+When a keyword is repeated, the last one wins.

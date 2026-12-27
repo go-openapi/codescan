@@ -243,12 +243,12 @@ func (s *Builder) applyEnum(cg *ast.CommentGroup, pkg *packages.Package, declare
 // enumKeywordValues returns the values of the `enum:` keyword in the comment of a swagger:enum type, read as schemaType.
 //
 // It looks in every block of cg, because the keyword belongs to the annotation that it follows:
-// swagger:enum, swagger:model, or none.
+// swagger:enum, swagger:model, another annotation, or none.
 //
 // It returns nil when there is no such keyword, or when no value can be read as schemaType.
 // Each of these values raises a warning.
 func (s *Builder) enumKeywordValues(cg *ast.CommentGroup, schemaType string) []any {
-	for _, block := range s.ParseBlocks(cg) {
+	for _, block := range s.DeclBlocks(cg) {
 		if decl, ok := block.(*grammar.EnumDeclBlock); ok && decl.BodyValues != "" {
 			return handlers.ParseEnum(decl.BodyValues, schemaType, decl.Pos(), s.RecordDiagnostic)
 		}
