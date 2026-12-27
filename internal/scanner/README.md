@@ -514,6 +514,9 @@ not the bare ident it required — so the package check is what
 keeps the type-checked reading from being *wider* than the one it
 replaced.
 
+A blank constant is not a member either. `_ Level = iota` skips the value 0:
+the type-checker gives it the enum's type, but no code can refer to it.
+
 An enum cannot be hosted on an **alias to a basic type**
 (`type Unsigned = uint64`): the checker erases the alias, so
 `const Zero Unsigned = 0` is indistinguishable from any other

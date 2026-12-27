@@ -1,0 +1,207 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/exams": {
+      "get": {
+        "summary": "Lists the exams.",
+        "operationId": "listExams",
+        "parameters": [
+          {
+            "enum": [
+              "z-top",
+              "mid",
+              "a-low",
+              "trailing",
+              "both",
+              "z-top",
+              "alone",
+              "absent"
+            ],
+            "type": "string",
+            "x-go-enum-desc": "z-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow  The lowest grade.   It has a second paragraph,  on two lines.\ntrailing GradeTrailing\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone\nabsent GradeAbsent comes after all the constants of api.go.",
+            "description": "The grade.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow  The lowest grade.   It has a second paragraph,  on two lines.\ntrailing GradeTrailing\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone\nabsent GradeAbsent comes after all the constants of api.go.",
+            "name": "grade",
+            "in": "query"
+          },
+          {
+            "enum": [
+              1,
+              2
+            ],
+            "type": "integer",
+            "format": "int64",
+            "x-go-enum-desc": "1 LevelLow\n2 LevelHigh",
+            "description": "1 LevelLow\n2 LevelHigh",
+            "name": "level",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "z-top",
+                "mid",
+                "a-low",
+                "trailing",
+                "both",
+                "z-top",
+                "alone",
+                "absent"
+              ],
+              "type": "string"
+            },
+            "description": "The grades to keep.",
+            "name": "grades",
+            "in": "query"
+          },
+          {
+            "enum": [
+              "mid",
+              "a-low"
+            ],
+            "type": "string",
+            "x-go-enum-desc": "z-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow  The lowest grade.   It has a second paragraph,  on two lines.\ntrailing GradeTrailing\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone\nabsent GradeAbsent comes after all the constants of api.go.",
+            "description": "The grade, from a shorter list.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow  The lowest grade.   It has a second paragraph,  on two lines.\ntrailing GradeTrailing\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone\nabsent GradeAbsent comes after all the constants of api.go.",
+            "name": "narrowed",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "z-top",
+                "mid",
+                "a-low",
+                "trailing",
+                "both",
+                "z-top",
+                "alone",
+                "absent"
+              ],
+              "type": "string"
+            },
+            "description": "The grades to keep, from a shorter list.",
+            "name": "narrowedItems",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/examResponse"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Exam": {
+      "type": "object",
+      "title": "Exam uses the enums in properties.",
+      "properties": {
+        "grade": {
+          "description": "The grade.",
+          "type": "string",
+          "enum": [
+            "z-top",
+            "mid",
+            "a-low",
+            "trailing",
+            "both",
+            "z-top",
+            "alone",
+            "absent"
+          ]
+        },
+        "grades": {
+          "description": "The grades of all sessions.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "z-top",
+              "mid",
+              "a-low",
+              "trailing",
+              "both",
+              "z-top",
+              "alone",
+              "absent"
+            ]
+          }
+        },
+        "level": {
+          "type": "integer",
+          "format": "int64",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "levels": {
+          "description": "Levels by topic.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int64",
+            "enum": [
+              1,
+              2
+            ]
+          }
+        },
+        "narrowed": {
+          "description": "The grade, from a shorter list.",
+          "type": "string",
+          "enum": [
+            "mid",
+            "a-low"
+          ]
+        }
+      }
+    }
+  },
+  "responses": {
+    "examResponse": {
+      "description": "ExamResponse uses the enums in headers.",
+      "schema": {
+        "$ref": "#/definitions/Exam"
+      },
+      "headers": {
+        "X-Grade": {
+          "enum": [
+            "z-top",
+            "mid",
+            "a-low",
+            "trailing",
+            "both",
+            "z-top",
+            "alone",
+            "absent"
+          ],
+          "type": "string",
+          "description": "The grade."
+        },
+        "X-Levels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              1,
+              2
+            ],
+            "type": "integer",
+            "format": "int64"
+          },
+          "description": "The levels."
+        },
+        "X-Narrowed": {
+          "enum": [
+            "mid",
+            "a-low"
+          ],
+          "type": "string",
+          "description": "The grade, from a shorter list."
+        }
+      }
+    }
+  }
+}

@@ -1373,6 +1373,8 @@ func (s *ScanCtx) findDecl(
 // from the spec's syntactic type: inside an `iota` block only the first spec carries a type at all,
 // and every following one inherits it implicitly.
 //
+// A blank constant (`_ Level = iota`) is not a member.
+//
 // # Details
 //
 // See [§enum-values](./README.md#enum-values) — why the values come from go/types and what the
@@ -1386,6 +1388,10 @@ func (s *ScanCtx) findEnumValue(pkg *packages.Package, spec ast.Spec, enumName s
 	docSuffix := buildEnumDocSuffix(vs.Doc, vs.Names)
 
 	for i, nameIdent := range vs.Names {
+		if nameIdent.Name == "_" {
+			continue // a blank constant skips a value: no code can refer to it
+		}
+
 		value, ok := s.enumMemberValue(pkg, vs, i, nameIdent, enumName)
 		if !ok {
 			continue
