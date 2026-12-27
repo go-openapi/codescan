@@ -587,6 +587,15 @@ the given annotation kind. A mismatch is non-fatal — the parser
 emits a `CodeContextInvalid` warning and still records the
 property. See [§context-legality](#context-legality).
 
+### <a id="classifier-keywords"></a>Keywords under a classifier
+
+`parseClassifierBlock` drops the keywords of its body with a
+`CodeContextInvalid` warning. `WithClassifierKeywords` keeps them as Properties,
+checked against the contexts of `swagger:model`. The builders set it to read the
+comment of a type declaration, where `maxLength:` after `swagger:strfmt` applies
+to the type. The `enum:` body of `swagger:enum` stays in
+`EnumDeclBlock.BodyValues` in both modes.
+
 ### parseState scaffolding
 
 `parseState.peek` / `parseState.advance` and the `pos` cursor are

@@ -1,0 +1,133 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/tags": {
+      "get": {
+        "operationId": "getTags",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/tags"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Broken": {
+      "type": "string",
+      "format": "date",
+      "title": "Broken has a keyword with a bad value.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords"
+    },
+    "Code": {
+      "type": "string",
+      "title": "Code has keywords after each annotation.",
+      "maxLength": 3,
+      "minLength": 2,
+      "pattern": "^[A-Z]+$",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords",
+      "x-origin": "iso"
+    },
+    "Day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day has its keywords after swagger:strfmt.",
+      "maxLength": 10,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords",
+      "example": "2020-01-01"
+    },
+    "Hour": {
+      "type": "string",
+      "format": "time",
+      "title": "Hour has its keywords after swagger:model.",
+      "maxLength": 8,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords",
+      "example": "12:00:00"
+    },
+    "Level": {
+      "type": "integer",
+      "format": "int64",
+      "title": "Level is an enum with a maximum, after swagger:enum.",
+      "default": 1,
+      "maximum": 2,
+      "enum": [
+        1,
+        2
+      ],
+      "x-go-enum-desc": [
+        "LevelLow is the first value.",
+        "LevelHigh is the second value."
+      ],
+      "x-go-enum-varnames": [
+        "LevelLow",
+        "LevelHigh"
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords"
+    },
+    "Misfit": {
+      "type": "string",
+      "format": "date",
+      "title": "Misfit has a keyword that does not fit its type.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords"
+    },
+    "Name": {
+      "type": "string",
+      "title": "The name",
+      "maxLength": 20,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords"
+    },
+    "Old": {
+      "type": "string",
+      "format": "date",
+      "title": "Old is deprecated by a keyword after swagger:strfmt.",
+      "x-deprecated": true,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords"
+    },
+    "Struct": {
+      "type": "object",
+      "title": "Struct has a keyword after swagger:additionalProperties.",
+      "maxProperties": 4,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ID"
+        }
+      },
+      "additionalProperties": false,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords"
+    },
+    "Twice": {
+      "type": "string",
+      "format": "hostname",
+      "title": "Twice repeats a keyword: the last one wins.",
+      "maxLength": 6,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords"
+    },
+    "Unit": {
+      "type": "string",
+      "title": "Unit has an enum: keyword after swagger:type.",
+      "enum": [
+        "cm",
+        "mm"
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/type-keywords"
+    }
+  },
+  "responses": {
+    "tags": {
+      "description": "Tags is a response with keywords after a second annotation.",
+      "schema": {
+        "type": "array",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  }
+}
