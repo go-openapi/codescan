@@ -80,7 +80,8 @@ are equivalent.
 [Schema-context keywords]({{% relref "/maintainers/keywords/schema-validations-and-decorators#schema-decorators" %}}). The
 `enum:` keyword can ALSO be used inline on the type doc to force a value
 set; when present, it overrides the const-derived values, and
-`x-go-enum-varnames` and `x-go-enum-desc` are dropped.
+`x-go-enum-varnames` and `x-go-enum-desc` are dropped. The keyword can come
+before or after `swagger:enum`. An `enum:` keyword on a field wins over both.
 
 ## Example
 

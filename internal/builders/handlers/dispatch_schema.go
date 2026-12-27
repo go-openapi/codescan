@@ -560,6 +560,18 @@ func warnUncoercible(pos token.Position, diag func(grammar.Diagnostic), keyword,
 		"%s: %q cannot be read as %s; value dropped", keyword, raw, typ))
 }
 
+// ParseEnum returns the values of an `enum:` keyword, read as schemaType.
+//
+// It drops a value that cannot be read as schemaType, with a warning at pos.
+func ParseEnum(val, schemaType string, pos token.Position, diag func(grammar.Diagnostic)) []any {
+	var sch oaispec.Schema
+	sch.Typed(schemaType, "")
+	sch.Enum = validations.ParseEnumValues(val, schemaType, "")
+	pruneUncoercibleEnum(&sch, pos, diag)
+
+	return sch.Enum
+}
+
 // pruneUncoercibleEnum drops enum members that could not be read as the schema's type, warning for
 // each one by name.
 //

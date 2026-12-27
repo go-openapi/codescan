@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/go-openapi/codescan/internal/builders/common"
+	"github.com/go-openapi/codescan/internal/builders/handlers"
 	"github.com/go-openapi/codescan/internal/builders/resolvers"
 	"github.com/go-openapi/codescan/internal/builders/validations"
 	"github.com/go-openapi/codescan/internal/ifaces"
@@ -172,13 +173,25 @@ func (s *Builder) recordEnumOrigins(enumPos []token.Pos) {
 //
 // See [§enum-typing](./README.md#enum-typing) — why the declared type wins over the parsed values,
 // and the two defects that rule settles.
-func (s *Builder) applyEnum(pkg *packages.Package, declared *types.Named, utitpe *types.Basic, tgt ifaces.SwaggerTypable, enumName string) (resolved bool) {
+//
+// An `enum:` keyword in cg, the comment of the enum type, replaces the constants:
+// see [§enum-keyword](./README.md#enum-keyword).
+func (s *Builder) applyEnum(cg *ast.CommentGroup, pkg *packages.Package, declared *types.Named, utitpe *types.Basic, tgt ifaces.SwaggerTypable, enumName string) (resolved bool) {
+	schemaType := basicSchemaType(utitpe)
+	if values := s.enumKeywordValues(cg, schemaType); len(values) > 0 {
+		if !s.applyEnumType(declared, utitpe, tgt, schemaType, enumName) {
+			return false
+		}
+		tgt.WithEnum(values...)
+
+		return true
+	}
+
 	members := s.Ctx.FindEnumValues(pkg, enumName)
 	if len(members) == 0 {
 		return false
 	}
 
-	schemaType := basicSchemaType(utitpe)
 	values := make([]any, 0, len(members))
 	names := make([]string, 0, len(members))
 	comments := make([]string, 0, len(members))
@@ -225,6 +238,28 @@ func (s *Builder) applyEnum(pkg *packages.Package, declared *types.Named, utitpe
 	s.recordEnumOrigins(positions)
 
 	return true
+}
+
+// enumKeywordValues returns the values of the `enum:` keyword in the comment of a swagger:enum type, read as schemaType.
+//
+// It looks in every block of cg, because the keyword belongs to the annotation that it follows:
+// swagger:enum, swagger:model, or none.
+//
+// It returns nil when there is no such keyword, or when no value can be read as schemaType.
+// Each of these values raises a warning.
+func (s *Builder) enumKeywordValues(cg *ast.CommentGroup, schemaType string) []any {
+	for _, block := range s.ParseBlocks(cg) {
+		if decl, ok := block.(*grammar.EnumDeclBlock); ok && decl.BodyValues != "" {
+			return handlers.ParseEnum(decl.BodyValues, schemaType, decl.Pos(), s.RecordDiagnostic)
+		}
+		for prop := range block.Properties() {
+			if prop.Keyword.Name == grammar.KwEnum && prop.ItemsDepth == 0 {
+				return handlers.ParseEnum(prop.Value, schemaType, prop.Pos, s.RecordDiagnostic)
+			}
+		}
+	}
+
+	return nil
 }
 
 // applyEnumType writes the enum's `type` / `format` onto tgt, resolved from the enum's declared Go
@@ -342,7 +377,7 @@ func (s *Builder) classifierNamedBasic(cg *ast.CommentGroup, pkg *packages.Packa
 	}
 
 	if enumName, ok := s.enumName(cg, declared.Obj().Name()); ok {
-		if s.applyEnum(pkg, declared, utitpe, tgt, enumName) {
+		if s.applyEnum(cg, pkg, declared, utitpe, tgt, enumName) {
 			return true
 		}
 		// swagger:enum with no matching const values.
