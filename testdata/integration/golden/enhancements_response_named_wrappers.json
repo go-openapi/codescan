@@ -1,0 +1,177 @@
+{
+  "swagger": "2.0",
+  "paths": {},
+  "definitions": {
+    "HiddenBody": {
+      "type": "object",
+      "title": "HiddenBody has an annotated field that is ignored.",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Value"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/response-named-wrappers"
+    },
+    "Order": {
+      "type": "object",
+      "title": "Order is the payload.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/response-named-wrappers"
+    }
+  },
+  "responses": {
+    "aliased": {
+      "description": "The body is an order, through an alias of an instantiation.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "chained": {
+      "description": "The body is an order, two declarations away.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      },
+      "headers": {
+        "X-Request-Id": {
+          "type": "string",
+          "description": "The request identifier."
+        }
+      }
+    },
+    "embedded": {
+      "description": "The body is an order, from an embedded instantiation.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "embedsError": {
+      "description": "The interface embed adds nothing, and leaves the body alone.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "embedsNamedHeaders": {
+      "description": "The embedded struct adds a header, and leaves the body alone.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      },
+      "headers": {
+        "X-Quota": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The remaining quota."
+        }
+      }
+    },
+    "embedsPlain": {
+      "description": "The body is an order, from a field promoted by the wrapper.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      },
+      "headers": {
+        "X-Request-Id": {
+          "type": "string",
+          "description": "The request identifier."
+        }
+      }
+    },
+    "genericAlias": {
+      "description": "The body is an order, through a generic alias.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "genericDeclaration": {
+      "description": "A generic declaration has no type for its body.",
+      "headers": {
+        "X-Request-Id": {
+          "type": "string",
+          "description": "The request identifier."
+        }
+      }
+    },
+    "headerOnly": {
+      "description": "There is a header and no body.",
+      "headers": {
+        "X-Marker": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The marker value."
+        }
+      }
+    },
+    "hiddenBody": {
+      "description": "The wrapper is the body, since its annotated field is ignored.",
+      "schema": {
+        "$ref": "#/definitions/HiddenBody"
+      }
+    },
+    "model": {
+      "description": "The model is the body.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "ofResponse": {
+      "description": "A response declared over another response keeps its header.",
+      "headers": {
+        "X-Quota": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The remaining quota."
+        }
+      }
+    },
+    "outer": {
+      "description": "The body is an order, through a generic declared over a generic.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "pair": {
+      "description": "The body is an instantiated generic.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "left": {
+            "$ref": "#/definitions/Order"
+          },
+          "right": {
+            "type": "integer",
+            "format": "int32",
+            "x-go-name": "Right"
+          }
+        }
+      }
+    },
+    "plain": {
+      "description": "The body is an order, through a non-generic wrapper.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      },
+      "headers": {
+        "X-Request-Id": {
+          "type": "string",
+          "description": "The request identifier."
+        }
+      }
+    },
+    "quota": {
+      "description": "A response with an unannotated header.",
+      "headers": {
+        "X-Quota": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The remaining quota."
+        }
+      }
+    }
+  }
+}

@@ -17,3 +17,9 @@ var ErrResponses = errors.New("codescan:builders:responses")
 // Mirrors parameters.errUnrepresentableParam.
 // See go-swagger/go-swagger#2804.
 var errUnrepresentableHeader = errors.New("codescan:builders:responses:unrepresentable")
+
+// errUnsupportedFieldType signals that a response field has a Go type with no Swagger representation at all:
+// a channel, a function, or the type parameter of a generic type annotated with `swagger:response`.
+//
+// processResponseField skips the field with a diagnostic, as the schema builder does.
+var errUnsupportedFieldType = errors.New("codescan:builders:responses:unsupported-field-type")
