@@ -58,8 +58,8 @@ type Mask int64
 
 const (
 	MaskHex        Mask = 0x2a
-	MaskBinary     Mask = 0b101010
-	MaskOctal      Mask = 0o52
+	MaskBinary     Mask = 0b101011
+	MaskOctal      Mask = 0o54
 	MaskUnderscore Mask = 1_000
 )
 

@@ -4,9 +4,11 @@
 package integration_test
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/go-openapi/codescan"
+	"github.com/go-openapi/codescan/internal/parsers/grammar"
 	"github.com/go-openapi/codescan/internal/scantest"
 	"github.com/go-openapi/testify/v2/assert"
 	"github.com/go-openapi/testify/v2/require"
@@ -36,6 +38,30 @@ func TestEnumVarnames_SkipExtensions(t *testing.T) {
 	require.NoError(t, err)
 
 	scantest.CompareOrDumpJSON(t, doc, "enhancements_enum_varnames_skip_extensions.json")
+}
+
+// TestEnumVarnames_DuplicateValue verifies that the enum keeps the first of two constants with the same value, with one
+// warning for the enum type, at the position of the second constant.
+func TestEnumVarnames_DuplicateValue(t *testing.T) {
+	opts := enumVarnamesOptions()
+	var warnings []codescan.Diagnostic
+	opts.OnDiagnostic = func(d codescan.Diagnostic) {
+		if d.Code == grammar.CodeDuplicateEnumValue {
+			warnings = append(warnings, d)
+		}
+	}
+	doc, err := runScan(opts)
+	require.NoError(t, err)
+
+	grade := doc.Definitions["Exam"].Properties["grade"]
+	assert.Equal(t, []any{"z-top", "mid", "a-low", "trailing", "both", "alone", "absent"}, grade.Enum)
+
+	require.Len(t, warnings, 1)
+	assert.EqualT(t, codescan.SeverityWarning, warnings[0].Severity)
+	assert.EqualT(t, "api.go", filepath.Base(warnings[0].Pos.Filename))
+	assert.EqualT(t,
+		"swagger:enum Grade: GradeBest has the same value as GradeTop (z-top); member dropped",
+		warnings[0].Message)
 }
 
 // TestEnumVarnames_OnlyOnDefinitions verifies that only the definition of an enum lists the names of its constants.

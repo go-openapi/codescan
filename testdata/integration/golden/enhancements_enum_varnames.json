@@ -13,7 +13,6 @@
               "a-low",
               "trailing",
               "both",
-              "z-top",
               "alone",
               "absent"
             ],
@@ -24,12 +23,11 @@
               "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
               "GradeTrailing has a trailing comment.",
               "GradeBoth has a doc comment.",
-              "GradeBest is another name for GradeTop.",
               "GradeAlone is declared outside of a group.",
               "GradeAbsent comes after all the constants of api.go."
             ],
             "x-go-name": "Grade",
-            "description": "The grade.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow The lowest grade. It has a second paragraph, on two lines.\ntrailing GradeTrailing has a trailing comment.\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone is declared outside of a group.\nabsent GradeAbsent comes after all the constants of api.go.",
+            "description": "The grade.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow The lowest grade. It has a second paragraph, on two lines.\ntrailing GradeTrailing has a trailing comment.\nboth GradeBoth has a doc comment.\nalone GradeAlone is declared outside of a group.\nabsent GradeAbsent comes after all the constants of api.go.",
             "name": "grade",
             "in": "query"
           },
@@ -54,7 +52,6 @@
                 "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
                 "GradeTrailing has a trailing comment.",
                 "GradeBoth has a doc comment.",
-                "GradeBest is another name for GradeTop.",
                 "GradeAlone is declared outside of a group.",
                 "GradeAbsent comes after all the constants of api.go."
               ],
@@ -64,7 +61,6 @@
                 "a-low",
                 "trailing",
                 "both",
-                "z-top",
                 "alone",
                 "absent"
               ],
@@ -89,25 +85,9 @@
           {
             "type": "array",
             "items": {
-              "x-go-enum-desc": [
-                "GradeTop is declared before GradeLow, in reverse alphabetical order.",
-                "",
-                "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
-                "GradeTrailing has a trailing comment.",
-                "GradeBoth has a doc comment.",
-                "GradeBest is another name for GradeTop.",
-                "GradeAlone is declared outside of a group.",
-                "GradeAbsent comes after all the constants of api.go."
-              ],
               "enum": [
-                "z-top",
                 "mid",
-                "a-low",
-                "trailing",
-                "both",
-                "z-top",
-                "alone",
-                "absent"
+                "a-low"
               ],
               "type": "string"
             },
@@ -146,7 +126,7 @@
       "title": "Exam uses the enums in properties.",
       "properties": {
         "grade": {
-          "description": "The grade.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow The lowest grade. It has a second paragraph, on two lines.\ntrailing GradeTrailing has a trailing comment.\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone is declared outside of a group.\nabsent GradeAbsent comes after all the constants of api.go.",
+          "description": "The grade.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow The lowest grade. It has a second paragraph, on two lines.\ntrailing GradeTrailing has a trailing comment.\nboth GradeBoth has a doc comment.\nalone GradeAlone is declared outside of a group.\nabsent GradeAbsent comes after all the constants of api.go.",
           "type": "string",
           "enum": [
             "z-top",
@@ -154,7 +134,6 @@
             "a-low",
             "trailing",
             "both",
-            "z-top",
             "alone",
             "absent"
           ],
@@ -164,7 +143,6 @@
             "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
             "GradeTrailing has a trailing comment.",
             "GradeBoth has a doc comment.",
-            "GradeBest is another name for GradeTop.",
             "GradeAlone is declared outside of a group.",
             "GradeAbsent comes after all the constants of api.go."
           ],
@@ -181,7 +159,6 @@
               "a-low",
               "trailing",
               "both",
-              "z-top",
               "alone",
               "absent"
             ],
@@ -191,7 +168,6 @@
               "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
               "GradeTrailing has a trailing comment.",
               "GradeBoth has a doc comment.",
-              "GradeBest is another name for GradeTop.",
               "GradeAlone is declared outside of a group.",
               "GradeAbsent comes after all the constants of api.go."
             ]
@@ -278,7 +254,6 @@
             "a-low",
             "trailing",
             "both",
-            "z-top",
             "alone",
             "absent"
           ],
@@ -290,7 +265,6 @@
             "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
             "GradeTrailing has a trailing comment.",
             "GradeBoth has a doc comment.",
-            "GradeBest is another name for GradeTop.",
             "GradeAlone is declared outside of a group.",
             "GradeAbsent comes after all the constants of api.go."
           ]

@@ -8,6 +8,17 @@ const (
 	GradeAbsent Grade = "absent"
 )
 
+// MoreExamParams narrows the enum of array items.
+//
+// swagger:parameters listExams
+type MoreExamParams struct {
+	// The grades to keep, from a shorter list.
+	//
+	// in: query
+	// items.enum: mid,a-low
+	NarrowedItems []Grade `json:"narrowedItems"`
+}
+
 // Session is an enum with its own definition: only this definition lists the names of the constants.
 //
 // swagger:model

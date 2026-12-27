@@ -66,8 +66,8 @@ func TestCoverage_Bug3412(t *testing.T) {
 	t.Run("non-decimal integer literals resolve to their value", func(t *testing.T) {
 		mask := doc.Definitions["ControlState"].Properties["mask"]
 
-		assert.Equal(t, []any{int64(42), int64(42), int64(42), int64(1000)}, mask.Enum,
-			"hex, binary and octal forms resolve like the decimal one; digit separators are ignored")
+		assert.Equal(t, []any{int64(42), int64(43), int64(44), int64(1000)}, mask.Enum,
+			"hex, binary and octal forms resolve to their value; digit separators are ignored")
 	})
 
 	t.Run("an unsigned member above MaxInt64 survives the signed parse", func(t *testing.T) {

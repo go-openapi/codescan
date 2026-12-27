@@ -70,7 +70,10 @@ the order of `enum`, which is the order of the constants in the source:
   left out.
 
 The comment is the doc comment of the constant, or else the trailing comment on
-its line. A blank constant (`_ Level = iota`) is not a member.
+its line. A blank constant (`_ Level = iota`) is not a member. When two
+constants have the same value, only the first one is a member, and a
+`scan.duplicate-enum-value` warning names the other: the values of an `enum` must
+be unique.
 
 The values, names and comments are also appended to the property description. Set
 [`SkipEnumDescriptions`]({{% relref "options-reference" %}}) to keep them in the

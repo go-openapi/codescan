@@ -183,6 +183,7 @@ func (s *Builder) applyEnum(pkg *packages.Package, declared *types.Named, utitpe
 	names := make([]string, 0, len(members))
 	comments := make([]string, 0, len(members))
 	positions := make([]token.Pos, 0, len(members))
+	nameOf := make(map[any]string, len(members)) // the constant that each value comes from
 
 	for _, member := range members {
 		value, ok := validations.CoerceConstant(member.Value, schemaType)
@@ -195,6 +196,15 @@ func (s *Builder) applyEnum(pkg *packages.Package, declared *types.Named, utitpe
 				enumName, member.Value, utitpe.Name()))
 			continue
 		}
+
+		if name, isDuplicate := nameOf[value]; isDuplicate {
+			// JSON schema requires the values of an enum to be unique.
+			s.RecordDiagnostic(grammar.Warnf(s.Ctx.PosOf(member.Pos), grammar.CodeDuplicateEnumValue,
+				"swagger:enum %s: %s has the same value as %s (%v); member dropped",
+				enumName, member.Name, name, value))
+			continue
+		}
+		nameOf[value] = member.Name
 
 		values = append(values, value)
 		names = append(names, member.Name)

@@ -52,13 +52,13 @@
           "x-go-name": "Aperture"
         },
         "mask": {
-          "description": "The active mask.\n42 MaskHex\n42 MaskBinary\n42 MaskOctal\n1000 MaskUnderscore",
+          "description": "The active mask.\n42 MaskHex\n43 MaskBinary\n44 MaskOctal\n1000 MaskUnderscore",
           "type": "integer",
           "format": "int64",
           "enum": [
             42,
-            42,
-            42,
+            43,
+            44,
             1000
           ],
           "x-go-name": "Mask"

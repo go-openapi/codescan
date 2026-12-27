@@ -88,12 +88,6 @@ type ExamParams struct {
 	// in: query
 	// enum: mid,a-low
 	Narrowed Grade `json:"narrowed"`
-
-	// The grades to keep, from a shorter list.
-	//
-	// in: query
-	// items.enum: mid,a-low
-	NarrowedItems []Grade `json:"narrowedItems"`
 }
 
 // ExamResponse uses the enums in headers.
