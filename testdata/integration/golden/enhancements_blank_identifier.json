@@ -1,0 +1,147 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/items/{code}": {
+      "get": {
+        "tags": [
+          "items"
+        ],
+        "summary": "Get an item.",
+        "operationId": "getItem",
+        "parameters": [
+          {
+            "type": "integer",
+            "format": "int64",
+            "x-go-name": "Code",
+            "description": "The item code.",
+            "name": "code",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/item"
+          },
+          "404": {
+            "$ref": "#/responses/missing"
+          }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Create an order.",
+        "operationId": "createOrder",
+        "parameters": [
+          {
+            "description": "The order to create.",
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Order"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "$ref": "#/responses/orderWithHeader"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Item": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Code"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/blank-identifier"
+    },
+    "Missing": {
+      "type": "object",
+      "title": "Missing is the body of a not-found response.",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "x-go-name": "Reason"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/blank-identifier"
+    },
+    "Order": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/blank-identifier"
+    }
+  },
+  "responses": {
+    "aliasedOrder": {
+      "description": "An aliased order.",
+      "headers": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "item": {
+      "description": "An item.",
+      "schema": {
+        "$ref": "#/definitions/Item"
+      }
+    },
+    "items": {
+      "description": "A list of items.",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/Item"
+        }
+      }
+    },
+    "missing": {
+      "description": "Declared in another file than the other blank types.",
+      "schema": {
+        "$ref": "#/definitions/Missing"
+      }
+    },
+    "order": {
+      "description": "An order.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "orderWithHeader": {
+      "description": "An order with a header.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      },
+      "headers": {
+        "X-Request-Id": {
+          "type": "string",
+          "description": "The request identifier."
+        }
+      }
+    },
+    "wrappedItem": {
+      "description": "A wrapped item.",
+      "schema": {
+        "$ref": "#/definitions/Item"
+      }
+    }
+  }
+}

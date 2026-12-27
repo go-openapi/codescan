@@ -1,0 +1,135 @@
+{
+  "swagger": "2.0",
+  "paths": {},
+  "definitions": {
+    "Order": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/response-generic-body"
+    }
+  },
+  "responses": {
+    "OrderEnvelope": {
+      "description": "",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "Body": {
+            "$ref": "#/definitions/Order"
+          }
+        }
+      }
+    },
+    "OrderResponse": {
+      "description": "",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "$ref": "#/definitions/Order"
+          }
+        }
+      },
+      "headers": {
+        "RequestID": {
+          "type": "string"
+        }
+      }
+    },
+    "directMap": {
+      "description": "DirectMap is a set of orders by key.",
+      "schema": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/definitions/Order"
+        }
+      }
+    },
+    "directModel": {
+      "description": "DirectModel is an order.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "directPointer": {
+      "description": "DirectPointer is an order, by reference.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      }
+    },
+    "directSlice": {
+      "description": "DirectSlice is a list of orders.",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/Order"
+        }
+      }
+    },
+    "directString": {
+      "description": "DirectString is a plain string.",
+      "schema": {
+        "type": "string"
+      }
+    },
+    "orderPage": {
+      "description": "OrderPage instantiates a wrapper declared in another package.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Order"
+            },
+            "x-go-name": "Items"
+          },
+          "next": {
+            "$ref": "#/definitions/Order"
+          }
+        }
+      },
+      "headers": {
+        "X-Total": {
+          "minimum": 0,
+          "type": "integer",
+          "format": "int64",
+          "description": "Total number of results."
+        }
+      }
+    },
+    "taggedInt": {
+      "description": "TaggedInt sends an integer header.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      },
+      "headers": {
+        "X-Tag": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The tag value."
+        }
+      }
+    },
+    "taggedStrings": {
+      "description": "TaggedStrings sends an array header.",
+      "schema": {
+        "$ref": "#/definitions/Order"
+      },
+      "headers": {
+        "X-Tag": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The tag value."
+        }
+      }
+    }
+  }
+}
