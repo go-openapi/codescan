@@ -372,6 +372,9 @@ func (a *TypeIndex) processDecl(pkg *packages.Package, file *ast.File, n node, g
 				pkg:      pkg,
 			}
 			key := ts.Name
+			if a.warnUnnamedBlank(pkg, decl) {
+				continue
+			}
 			switch {
 			case n&modelNode != 0 && decl.HasModelAnnotation():
 				a.Models[key] = decl
@@ -382,6 +385,32 @@ func (a *TypeIndex) processDecl(pkg *packages.Package, file *ast.File, n node, g
 			}
 		}
 	}
+}
+
+// warnUnnamedBlank returns true, with a warning, for a type named _ that carries a `swagger:model` or
+// `swagger:response` without a name.
+//
+// The Go name is the default for both annotations. All such types would share the name "_", and their schemas would
+// be merged into one definition.
+func (a *TypeIndex) warnUnnamedBlank(pkg *packages.Package, decl *EntityDecl) bool {
+	if decl.ident.Name != "_" {
+		return false
+	}
+
+	annotation := "swagger:model"
+	name, annotated := parsers.ModelOverride(decl.comments)
+	if !annotated {
+		annotation = "swagger:response"
+		name, annotated = parsers.ResponseOverride(decl.comments)
+	}
+	if !annotated || (name != "" && name != "*") {
+		return false
+	}
+
+	a.emit(grammar.Warnf(posOf(pkg, decl.ident.Pos()), grammar.CodeIneffectiveAnnotation,
+		"%[1]s on a type named _ needs an explicit name, as in `%[1]s MyName`; the declaration is ignored", annotation))
+
+	return true
 }
 
 // afterDeclSource returns the comment group carrying swagger annotations that

@@ -363,6 +363,8 @@ const (
 	// On a regular field both are honoured, which makes the silence misleading; an embed contributes its type's
 	// shape, and the embedded type's own declaration fixes that shape, never the embedding site.
 	//
+	// It also fires for a `swagger:model` or `swagger:response` without a name on a type named _, which is ignored.
+	//
 	// Warning.
 	CodeIneffectiveAnnotation Code = "scan.ineffective-annotation"
 
