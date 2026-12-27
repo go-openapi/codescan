@@ -2224,5 +2224,5 @@ type's values) or dropped with a Hint (when it narrows to *different* ones) is a
 design call that belongs with the enum feature, not with this package: see
 `.claude/plans/features/enum-richer-values.md` §1.2b.
 
-The stripping itself lives in `handlers/dispatch_schema.go:clearStaleEnumDesc`,
+The stripping itself lives in `resolvers.DropEnumDesc`,
 which is where either resolution would land.

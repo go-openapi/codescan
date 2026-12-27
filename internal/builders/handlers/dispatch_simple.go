@@ -42,6 +42,7 @@ func (sv paramValidations) SetPattern(val string)          { sv.current.Pattern 
 func (sv paramValidations) SetUnique(val bool)             { sv.current.UniqueItems = val }
 func (sv paramValidations) SetCollectionFormat(val string) { sv.current.CollectionFormat = val }
 func (sv paramValidations) SetEnum(val string) {
+	sv.current.Description = resolvers.DropEnumDesc(sv.current.Description, sv.current.Extensions)
 	sv.current.Enum = validations.ParseEnumValues(val, sv.current.Type, sv.current.Format)
 }
 func (sv paramValidations) SetDefault(val any) { sv.current.Default = val }
@@ -71,6 +72,7 @@ func (sv headerValidations) SetPattern(val string)          { sv.current.Pattern
 func (sv headerValidations) SetUnique(val bool)             { sv.current.UniqueItems = val }
 func (sv headerValidations) SetCollectionFormat(val string) { sv.current.CollectionFormat = val }
 func (sv headerValidations) SetEnum(val string) {
+	sv.current.Description = resolvers.DropEnumDesc(sv.current.Description, sv.current.Extensions)
 	sv.current.Enum = validations.ParseEnumValues(val, sv.current.Type, sv.current.Format)
 }
 func (sv headerValidations) SetDefault(val any) { sv.current.Default = val }

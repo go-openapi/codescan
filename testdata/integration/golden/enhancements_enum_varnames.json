@@ -63,9 +63,8 @@
               "a-low"
             ],
             "type": "string",
-            "x-go-enum-desc": "z-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow  The lowest grade.   It has a second paragraph,  on two lines.\ntrailing GradeTrailing\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone\nabsent GradeAbsent comes after all the constants of api.go.",
             "x-go-name": "Narrowed",
-            "description": "The grade, from a shorter list.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow  The lowest grade.   It has a second paragraph,  on two lines.\ntrailing GradeTrailing\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone\nabsent GradeAbsent comes after all the constants of api.go.",
+            "description": "The grade, from a shorter list.",
             "name": "narrowed",
             "in": "query"
           },
@@ -216,8 +215,7 @@
             "a-low"
           ],
           "type": "string",
-          "description": "The grade, from a shorter list.",
-          "x-go-enum-desc": "z-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow  The lowest grade.   It has a second paragraph,  on two lines.\ntrailing GradeTrailing\nboth GradeBoth has a doc comment.\nz-top GradeBest is another name for GradeTop.\nalone GradeAlone\nabsent GradeAbsent comes after all the constants of api.go."
+          "description": "The grade, from a shorter list."
         }
       }
     }

@@ -3,7 +3,11 @@
 
 package resolvers
 
-import oaispec "github.com/go-openapi/spec"
+import (
+	"strings"
+
+	oaispec "github.com/go-openapi/spec"
+)
 
 // ExtEnumDesc is the vendor-extension key the scanner uses to expose
 // the per-enum-value documentation lines built from `swagger:enum`
@@ -18,9 +22,7 @@ const ExtEnumDesc = "x-go-enum-desc"
 // Empty when absent.
 //
 // Consumers typically check this after a build pass to know whether they should append the
-// per-value docs to a Description (parameters do this for the parameter description; the schema
-// builder folds it in differently — see `handlers/dispatch_schema.go:clearStaleEnumDesc` for the
-// override-cleanup dance).
+// per-value docs to a Description. [DropEnumDesc] removes them again.
 //
 // Response headers carry the mapping on x-go-enum-desc but never fold it into the header
 // description.
@@ -57,4 +59,19 @@ func AppendEnumDesc(description string, extensions oaispec.Extensions, skip bool
 		description += "\n"
 	}
 	return description + enumDesc
+}
+
+// DropEnumDesc removes the x-go-enum-desc extension, and returns description without the mapping that [AppendEnumDesc]
+// added to it.
+//
+// Call it before an `enum:` keyword or a validation tag replaces the values of a swagger:enum type:
+// the mapping describes the replaced values.
+func DropEnumDesc(description string, extensions oaispec.Extensions) string {
+	enumDesc := GetEnumDesc(extensions)
+	if enumDesc == "" {
+		return description
+	}
+	delete(extensions, ExtEnumDesc)
+
+	return strings.TrimSuffix(strings.TrimSuffix(description, enumDesc), "\n")
 }

@@ -67,7 +67,7 @@ func (pt paramTypable) WithEnumDescription(desc string) {
 	if desc == "" {
 		return
 	}
-	pt.param.AddExtension(resolvers.ExtEnumDesc, desc)
+	resolvers.AddExtension(&pt.param.VendorExtensible, resolvers.ExtEnumDesc, desc, pt.skipExt)
 }
 
 // SimpleSchemaShape satisfies schema.SimpleSchemaProbe.

@@ -152,10 +152,10 @@ their own callback rather than reusing this helper.
 
 ## <a id="stale-enum-desc"></a>§stale-enum-desc — field-level `enum:` strips inherited `x-go-enum-desc`
 
-`SchemaValidations.SetEnum` writes the parsed enum onto the
-schema, then calls `clearStaleEnumDesc` to strip the
-`x-go-enum-desc` extension (and the matching suffix from
-`Description`) when present.
+`SchemaValidations.SetEnum`, `paramValidations.SetEnum` and
+`headerValidations.SetEnum` call `resolvers.DropEnumDesc` before they
+write the parsed enum. It strips the `x-go-enum-desc` extension, and the
+matching suffix from `Description`, when present.
 
 The extension is set by the type-level `swagger:enum TypeName`
 pass and carries per-value documentation text. When a field-level

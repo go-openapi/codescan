@@ -84,8 +84,8 @@ func (sv SchemaValidations) SetEnum(val string) {
 	if len(sv.current.Type) > 0 {
 		typ = sv.current.Type[0]
 	}
+	sv.current.Description = resolvers.DropEnumDesc(sv.current.Description, sv.current.Extensions)
 	sv.current.Enum = validations.ParseEnumValues(val, typ, sv.current.Format)
-	clearStaleEnumDesc(sv.current)
 }
 
 // DispatchSchemaLevel0 routes every level-0 Property in block into ps.
@@ -651,21 +651,4 @@ func RecheckSchemaShape(sch *oaispec.Schema, pos token.Position, diag func(gramm
 	drop(grammar.KwMinProperties, sch.MinProperties != nil, func() { sch.MinProperties = nil })
 	drop(grammar.KwMaxProperties, sch.MaxProperties != nil, func() { sch.MaxProperties = nil })
 	drop(grammar.KwPatternProperties, len(sch.PatternProperties) > 0, func() { sch.PatternProperties = nil })
-}
-
-// clearStaleEnumDesc removes the x-go-enum-desc extension and strips the matching suffix from ps.Description.
-//
-// Called from SetEnum when a field-level `enum:` overrides a type-level `swagger:enum`.
-//
-// See [§stale-enum-desc](./README.md#stale-enum-desc).
-func clearStaleEnumDesc(ps *oaispec.Schema) {
-	enumDesc := resolvers.GetEnumDesc(ps.Extensions)
-	if enumDesc == "" {
-		return
-	}
-	delete(ps.Extensions, resolvers.ExtEnumDesc)
-	ps.Description = strings.TrimSuffix(
-		strings.TrimSuffix(ps.Description, enumDesc),
-		"\n",
-	)
 }
