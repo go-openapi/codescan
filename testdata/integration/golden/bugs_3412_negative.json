@@ -17,7 +17,11 @@
             ],
             "type": "integer",
             "format": "int8",
-            "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+            "x-go-enum-desc": [
+              "PanLeft pans to the left.",
+              "NoPan holds the current position.",
+              "PanRight pans to the right."
+            ],
             "x-go-name": "Pan",
             "description": "The requested pan direction.\n-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
             "name": "pan",
@@ -45,20 +49,18 @@
             0,
             18446744073709551615
           ],
-          "x-go-enum-desc": "0 ApertureClosed\n18446744073709551615 ApertureOpen",
           "x-go-name": "Aperture"
         },
         "mask": {
-          "description": "The active mask.\n42 MaskHex\n42 MaskBinary\n42 MaskOctal\n1000 MaskUnderscore",
+          "description": "The active mask.\n42 MaskHex\n43 MaskBinary\n44 MaskOctal\n1000 MaskUnderscore",
           "type": "integer",
           "format": "int64",
           "enum": [
             42,
-            42,
-            42,
+            43,
+            44,
             1000
           ],
-          "x-go-enum-desc": "42 MaskHex\n42 MaskBinary\n42 MaskOctal\n1000 MaskUnderscore",
           "x-go-name": "Mask"
         },
         "pan": {
@@ -70,7 +72,11 @@
             0,
             1
           ],
-          "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+          "x-go-enum-desc": [
+            "PanLeft pans to the left.",
+            "NoPan holds the current position.",
+            "PanRight pans to the right."
+          ],
           "x-go-name": "Pan"
         },
         "tilt": {
@@ -82,7 +88,6 @@
             0,
             0.5
           ],
-          "x-go-enum-desc": "-0.5 TiltDown\n0 TiltFlat\n0.5 TiltUp",
           "x-go-name": "Tilt"
         },
         "zoom": {
@@ -94,7 +99,6 @@
             -1.5,
             1.5
           ],
-          "x-go-enum-desc": "0 ZoomNone\n-1.5 ZoomOut\n1.5 ZoomIn",
           "x-go-name": "Zoom"
         }
       },
@@ -114,7 +118,11 @@
           "type": "integer",
           "format": "int8",
           "description": "specifies the direction of the pan. -1 is pan left, 0 is no pan, 1 is pan right.",
-          "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right."
+          "x-go-enum-desc": [
+            "PanLeft pans to the left.",
+            "NoPan holds the current position.",
+            "PanRight pans to the right."
+          ]
         },
         "tilt": {
           "enum": [
@@ -124,8 +132,7 @@
           ],
           "type": "number",
           "format": "double",
-          "description": "specifies the tilt angle.",
-          "x-go-enum-desc": "-0.5 TiltDown\n0 TiltFlat\n0.5 TiltUp"
+          "description": "specifies the tilt angle."
         }
       }
     }

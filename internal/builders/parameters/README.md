@@ -177,8 +177,8 @@ convention).
 `applyBlockToField` is the per-field entry point. It runs three
 phases on the parsed grammar block:
 
-1. **Prose** → `param.Description` (with `x-go-enum-desc` lift via
-   `resolvers.GetEnumDesc`).
+1. **Prose** → `param.Description` (plus the enum values, names and
+   comments, added by `resolvers.AppendEnumDocs`).
 2. **Level-0 dispatch** → `walkParamLevel` → `dispatchParamLevel0`,
    which wires Walker callbacks via the `handlers` package:
    - `Number` → `handlers.Number(valid)` (maximum / minimum / multipleOf)

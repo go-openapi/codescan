@@ -381,6 +381,12 @@ const (
 	//
 	// Hint.
 	CodeUnappliedValidationTag Code = "scan.unapplied-validation-tag"
+
+	// CodeDuplicateEnumValue fires when a constant of a swagger:enum type has the same value as an earlier one. The spec
+	// keeps the first constant only, because JSON schema requires the values of an enum to be unique.
+	//
+	// Warning.
+	CodeDuplicateEnumValue Code = "scan.duplicate-enum-value"
 )
 
 // Diagnostic is one observation about a comment block.

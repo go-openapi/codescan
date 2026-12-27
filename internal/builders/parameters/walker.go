@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-openapi/codescan/internal/builders/handlers"
 	"github.com/go-openapi/codescan/internal/builders/resolvers"
+	"github.com/go-openapi/codescan/internal/ifaces"
 	oaispec "github.com/go-openapi/spec"
 )
 
@@ -68,14 +69,17 @@ func collectParamItemsLevels(expr ast.Expr, it *oaispec.Items, level int) []para
 //
 // See [§dispatch](./README.md#dispatch) — the three-phase Walker dispatch, why `in:` is resolved upstream,
 // and the items-level chain.
-func (p *Builder) applyBlockToField(afld *ast.Field, param *oaispec.Parameter) error {
+func (p *Builder) applyBlockToField(afld *ast.Field, param *oaispec.Parameter, enumDocs ifaces.EnumDocs) error {
 	block := p.ParseBlock(afld.Doc)
 
 	param.Description = p.CleanGoDoc(block.Prose())
-	param.Description = resolvers.AppendEnumDesc(param.Description, param.Extensions, p.Ctx.SkipEnumDescriptions())
-
 	if err := handlers.DispatchParamLevel0(block, param, p.RecordDiagnostic); err != nil {
 		return err
+	}
+
+	// After the dispatch, because an `enum:` keyword replaces the values that enumDocs describes.
+	if !p.Ctx.SkipEnumDescriptions() {
+		param.Description = resolvers.AppendEnumDocs(param.Description, param.Enum, enumDocs)
 	}
 
 	if arrayType, ok := afld.Type.(*ast.ArrayType); ok {

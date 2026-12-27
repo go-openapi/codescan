@@ -84,7 +84,8 @@ func (s *Builder) applyFieldCarrier(c fieldCarrier, target *oaispec.Schema, name
 	defer func() { s.path = parentPath }()
 
 	ps := target.Properties[c.name]
-	if err := s.buildFromType(c.propType, NewTypable(&ps, 0, s.skipExtensions)); err != nil {
+	tgt := NewTypable(&ps, 0, s.skipExtensions)
+	if err := s.buildFromType(c.propType, tgt); err != nil {
 		return err
 	}
 	if c.isString {
@@ -100,15 +101,16 @@ func (s *Builder) applyFieldCarrier(c fieldCarrier, target *oaispec.Schema, name
 	switch {
 	case c.fd.TypeOverride != "":
 		ps = oaispec.Schema{}
-		override := NewTypable(&ps, 0, s.skipExtensions)
-		if s.resolveTypeOverride(c.fd.TypeOverride, override, c.propType, pos) {
+		tgt = NewTypable(&ps, 0, s.skipExtensions)
+		if s.resolveTypeOverride(c.fd.TypeOverride, tgt, c.propType, pos) {
 			if c.fd.StrfmtName != "" {
 				s.applyStrfmtFormat(&ps, c.fd.StrfmtName, pos)
 			}
 		} else {
 			// Unresolved (file / unknown): fall through to the field's Go type, inlined as before.
 			ps = oaispec.Schema{}
-			if err := s.buildFromType(c.propType.Underlying(), NewTypable(&ps, 0, s.skipExtensions)); err != nil {
+			tgt = NewTypable(&ps, 0, s.skipExtensions)
+			if err := s.buildFromType(c.propType.Underlying(), tgt); err != nil {
 				return err
 			}
 		}
@@ -129,7 +131,7 @@ func (s *Builder) applyFieldCarrier(c fieldCarrier, target *oaispec.Schema, name
 			tagrules.SchemaTarget(&ps, c.propType, locked, s.FormatAnnotated))
 	}
 
-	s.applyBlockToField(c.afld, target, &ps, c.name)
+	s.applyBlockToField(c.afld, target, &ps, c.name, tgt.enumDocs)
 
 	// required: inherited from an embedding field (go-swagger#2701), unless the promoted property set
 	// its own required: explicitly.

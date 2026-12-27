@@ -1,0 +1,295 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/exams": {
+      "get": {
+        "summary": "Lists the exams.",
+        "operationId": "listExams",
+        "parameters": [
+          {
+            "enum": [
+              "z-top",
+              "mid",
+              "a-low",
+              "trailing",
+              "both",
+              "alone",
+              "absent"
+            ],
+            "type": "string",
+            "x-go-enum-desc": [
+              "GradeTop is declared before GradeLow, in reverse alphabetical order.",
+              "",
+              "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
+              "GradeTrailing has a trailing comment.",
+              "GradeBoth has a doc comment.",
+              "GradeAlone is declared outside of a group.",
+              "GradeAbsent comes after all the constants of api.go."
+            ],
+            "x-go-name": "Grade",
+            "description": "The grade.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow The lowest grade. It has a second paragraph, on two lines.\ntrailing GradeTrailing has a trailing comment.\nboth GradeBoth has a doc comment.\nalone GradeAlone is declared outside of a group.\nabsent GradeAbsent comes after all the constants of api.go.",
+            "name": "grade",
+            "in": "query"
+          },
+          {
+            "enum": [
+              1,
+              2
+            ],
+            "type": "integer",
+            "format": "int64",
+            "x-go-name": "Level",
+            "description": "1 LevelLow\n2 LevelHigh",
+            "name": "level",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "x-go-enum-desc": [
+                "GradeTop is declared before GradeLow, in reverse alphabetical order.",
+                "",
+                "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
+                "GradeTrailing has a trailing comment.",
+                "GradeBoth has a doc comment.",
+                "GradeAlone is declared outside of a group.",
+                "GradeAbsent comes after all the constants of api.go."
+              ],
+              "enum": [
+                "z-top",
+                "mid",
+                "a-low",
+                "trailing",
+                "both",
+                "alone",
+                "absent"
+              ],
+              "type": "string"
+            },
+            "x-go-name": "Grades",
+            "description": "The grades to keep.",
+            "name": "grades",
+            "in": "query"
+          },
+          {
+            "enum": [
+              "mid",
+              "a-low"
+            ],
+            "type": "string",
+            "x-go-name": "Narrowed",
+            "description": "The grade, from a shorter list.",
+            "name": "narrowed",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "mid",
+                "a-low"
+              ],
+              "type": "string"
+            },
+            "x-go-name": "NarrowedItems",
+            "description": "The grades to keep, from a shorter list.",
+            "name": "narrowedItems",
+            "in": "query"
+          },
+          {
+            "enum": [
+              "spring",
+              "autumn"
+            ],
+            "type": "string",
+            "x-go-enum-desc": [
+              "SessionSpring starts in May.",
+              ""
+            ],
+            "x-go-name": "Session",
+            "description": "The session.\nspring SessionSpring starts in May.\nautumn SessionAutumn",
+            "name": "session",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/examResponse"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Exam": {
+      "type": "object",
+      "title": "Exam uses the enums in properties.",
+      "properties": {
+        "grade": {
+          "description": "The grade.\nz-top GradeTop is declared before GradeLow, in reverse alphabetical order.\nmid GradeMid\na-low GradeLow The lowest grade. It has a second paragraph, on two lines.\ntrailing GradeTrailing has a trailing comment.\nboth GradeBoth has a doc comment.\nalone GradeAlone is declared outside of a group.\nabsent GradeAbsent comes after all the constants of api.go.",
+          "type": "string",
+          "enum": [
+            "z-top",
+            "mid",
+            "a-low",
+            "trailing",
+            "both",
+            "alone",
+            "absent"
+          ],
+          "x-go-enum-desc": [
+            "GradeTop is declared before GradeLow, in reverse alphabetical order.",
+            "",
+            "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
+            "GradeTrailing has a trailing comment.",
+            "GradeBoth has a doc comment.",
+            "GradeAlone is declared outside of a group.",
+            "GradeAbsent comes after all the constants of api.go."
+          ],
+          "x-go-name": "Grade"
+        },
+        "grades": {
+          "description": "The grades of all sessions.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "z-top",
+              "mid",
+              "a-low",
+              "trailing",
+              "both",
+              "alone",
+              "absent"
+            ],
+            "x-go-enum-desc": [
+              "GradeTop is declared before GradeLow, in reverse alphabetical order.",
+              "",
+              "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
+              "GradeTrailing has a trailing comment.",
+              "GradeBoth has a doc comment.",
+              "GradeAlone is declared outside of a group.",
+              "GradeAbsent comes after all the constants of api.go."
+            ]
+          },
+          "x-go-name": "Grades"
+        },
+        "level": {
+          "description": "1 LevelLow\n2 LevelHigh",
+          "type": "integer",
+          "format": "int64",
+          "enum": [
+            1,
+            2
+          ],
+          "x-go-name": "Level"
+        },
+        "levels": {
+          "description": "Levels by topic.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int64",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "x-go-name": "Levels"
+        },
+        "narrowed": {
+          "description": "The grade, from a shorter list.",
+          "type": "string",
+          "enum": [
+            "mid",
+            "a-low"
+          ],
+          "x-go-name": "Narrowed"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/enum-varnames"
+    },
+    "Session": {
+      "type": "string",
+      "title": "Session is an enum with its own definition: only this definition lists the names of the constants.",
+      "enum": [
+        "spring",
+        "autumn"
+      ],
+      "x-go-enum-desc": [
+        "SessionSpring starts in May.",
+        ""
+      ],
+      "x-go-enum-varnames": [
+        "SessionSpring",
+        "SessionAutumn"
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/enum-varnames"
+    },
+    "SessionPlan": {
+      "type": "object",
+      "title": "SessionPlan refers to the definition of Session.",
+      "properties": {
+        "first": {
+          "$ref": "#/definitions/Session"
+        },
+        "second": {
+          "$ref": "#/definitions/Session"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/enum-varnames"
+    }
+  },
+  "responses": {
+    "examResponse": {
+      "description": "ExamResponse uses the enums in headers.",
+      "schema": {
+        "$ref": "#/definitions/Exam"
+      },
+      "headers": {
+        "X-Grade": {
+          "enum": [
+            "z-top",
+            "mid",
+            "a-low",
+            "trailing",
+            "both",
+            "alone",
+            "absent"
+          ],
+          "type": "string",
+          "description": "The grade.",
+          "x-go-enum-desc": [
+            "GradeTop is declared before GradeLow, in reverse alphabetical order.",
+            "",
+            "The lowest grade.\n\nIt has a second paragraph,\non two lines.",
+            "GradeTrailing has a trailing comment.",
+            "GradeBoth has a doc comment.",
+            "GradeAlone is declared outside of a group.",
+            "GradeAbsent comes after all the constants of api.go."
+          ]
+        },
+        "X-Levels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              1,
+              2
+            ],
+            "type": "integer",
+            "format": "int64"
+          },
+          "description": "The levels."
+        },
+        "X-Narrowed": {
+          "enum": [
+            "mid",
+            "a-low"
+          ],
+          "type": "string",
+          "description": "The grade, from a shorter list."
+        }
+      }
+    }
+  }
+}

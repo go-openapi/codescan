@@ -30,7 +30,14 @@
         1,
         9
       ],
-      "x-go-enum-desc": "1 PriorityLow is low.\n9 PriorityHigh is high.",
+      "x-go-enum-desc": [
+        "PriorityLow is low.",
+        "PriorityHigh is high."
+      ],
+      "x-go-enum-varnames": [
+        "PriorityLow",
+        "PriorityHigh"
+      ],
       "x-go-package": "github.com/go-openapi/codescan/testdata/quirks/model-override-matrix"
     },
     "RawID": {
@@ -45,7 +52,14 @@
         "active",
         "closed"
       ],
-      "x-go-enum-desc": "active StatusActive is active.\nclosed StatusClosed is closed.",
+      "x-go-enum-desc": [
+        "StatusActive is active.",
+        "StatusClosed is closed."
+      ],
+      "x-go-enum-varnames": [
+        "StatusActive",
+        "StatusClosed"
+      ],
       "x-go-package": "github.com/go-openapi/codescan/testdata/quirks/model-override-matrix"
     },
     "UUID": {

@@ -14,7 +14,6 @@
               "SECOND"
             ],
             "type": "string",
-            "x-go-enum-desc": "FIRST TestEnumFirst\nSECOND TestEnumSecond",
             "x-go-name": "TestEnumInQueryParam",
             "description": "The description of the test enum param",
             "name": "testEnumInQueryParam",
@@ -43,7 +42,6 @@
             "FIRST",
             "SECOND"
           ],
-          "x-go-enum-desc": "FIRST TestEnumFirst\nSECOND TestEnumSecond",
           "x-go-name": "TestEnumInBody"
         }
       },
@@ -60,8 +58,7 @@
             "SECOND"
           ],
           "type": "string",
-          "description": "The description of the enum header",
-          "x-go-enum-desc": "FIRST TestEnumFirst\nSECOND TestEnumSecond"
+          "description": "The description of the enum header"
         }
       }
     }

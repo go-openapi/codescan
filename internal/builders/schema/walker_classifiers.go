@@ -173,35 +173,43 @@ func (s *Builder) recordEnumOrigins(enumPos []token.Pos) {
 // See [§enum-typing](./README.md#enum-typing) — why the declared type wins over the parsed values,
 // and the two defects that rule settles.
 func (s *Builder) applyEnum(pkg *packages.Package, declared *types.Named, utitpe *types.Basic, tgt ifaces.SwaggerTypable, enumName string) (resolved bool) {
-	enumValues, enumDesces, enumPos, _ := s.Ctx.FindEnumValues(pkg, enumName)
-	if len(enumValues) == 0 {
+	members := s.Ctx.FindEnumValues(pkg, enumName)
+	if len(members) == 0 {
 		return false
 	}
 
 	schemaType := basicSchemaType(utitpe)
-	values := make([]any, 0, len(enumValues))
-	descs := make([]string, 0, len(enumValues))
-	positions := make([]token.Pos, 0, len(enumValues))
+	values := make([]any, 0, len(members))
+	names := make([]string, 0, len(members))
+	comments := make([]string, 0, len(members))
+	positions := make([]token.Pos, 0, len(members))
+	nameOf := make(map[any]string, len(members)) // the constant that each value comes from
 
-	for i, raw := range enumValues {
-		value, ok := validations.CoerceConstant(raw, schemaType)
+	for _, member := range members {
+		value, ok := validations.CoerceConstant(member.Value, schemaType)
 		if !ok {
 			// Unreachable from code that compiles: Go rejects a const whose value does not fit its
 			// declared type. Reported rather than emitted, so a malformed member can never contradict
 			// the schema's own type.
 			s.RecordDiagnostic(grammar.Warnf(s.declPos(), grammar.CodeInvalidEnumOption,
 				"swagger:enum %s: const value %v is not representable as %s; member dropped",
-				enumName, raw, utitpe.Name()))
+				enumName, member.Value, utitpe.Name()))
 			continue
 		}
 
+		if name, isDuplicate := nameOf[value]; isDuplicate {
+			// JSON schema requires the values of an enum to be unique.
+			s.RecordDiagnostic(grammar.Warnf(s.Ctx.PosOf(member.Pos), grammar.CodeDuplicateEnumValue,
+				"swagger:enum %s: %s has the same value as %s (%v); member dropped",
+				enumName, member.Name, name, value))
+			continue
+		}
+		nameOf[value] = member.Name
+
 		values = append(values, value)
-		if i < len(enumDesces) {
-			descs = append(descs, enumDesces[i])
-		}
-		if i < len(enumPos) {
-			positions = append(positions, enumPos[i])
-		}
+		names = append(names, member.Name)
+		comments = append(comments, member.Comment)
+		positions = append(positions, member.Pos)
 	}
 
 	if len(values) == 0 {
@@ -213,9 +221,7 @@ func (s *Builder) applyEnum(pkg *packages.Package, declared *types.Named, utitpe
 	}
 
 	tgt.WithEnum(values...)
-	if len(descs) > 0 {
-		tgt.WithEnumDescription(strings.Join(descs, "\n"))
-	}
+	tgt.WithEnumDocs(ifaces.EnumDocs{Values: values, Names: names, Comments: comments})
 	s.recordEnumOrigins(positions)
 
 	return true

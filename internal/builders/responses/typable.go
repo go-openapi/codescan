@@ -52,7 +52,7 @@ func (ht responseTypable) Items() ifaces.SwaggerTypable { //nolint:ireturn // po
 
 	ht.header.Type = "array"
 
-	return resolvers.NewItemsTypable(ht.header.Items, 1, "header")
+	return resolvers.NewItemsTypable(ht.header.Items, 1, "header", ht.skipExt)
 }
 
 // SetRef writes the ref onto the body schema in body mode; under non-body it no-ops and flips refAttempted.
@@ -97,20 +97,9 @@ func (ht responseTypable) WithEnum(values ...any) {
 	ht.header.WithEnum(values...)
 }
 
-// WithEnumDescription rides the enum const-name mapping on the header's x-go-enum-desc vendor extension, mirroring
-// paramTypable.WithEnumDescription.
-//
-// This is wired against go-openapi/spec >= v0.22.6, where Header.MarshalJSON emits the embedded VendorExtensible
-// (go-openapi/spec#277).
-// Earlier versions dropped header extensions at marshal, so this was a documented no-op.
-// The enum *values* themselves ship via WithEnum and were never affected.
-func (ht responseTypable) WithEnumDescription(desc string) {
-	if desc == "" {
-		return
-	}
-	// Gated on SkipExtensions (mirrors schema.Typable): the contract is that x-go-* vendor extensions are suppressed
-	// everywhere when SkipExtensions is set.
-	resolvers.AddExtension(&ht.header.VendorExtensible, resolvers.ExtEnumDesc, desc, ht.skipExt)
+// WithEnumDocs adds the comments of the enum constants to the header.
+func (ht responseTypable) WithEnumDocs(docs ifaces.EnumDocs) {
+	resolvers.AddEnumComments(&ht.header.VendorExtensible, docs, ht.skipExt)
 }
 
 // SimpleSchemaShape satisfies schema.SimpleSchemaProbe (non-body path; body uses WithType).

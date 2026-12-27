@@ -22,7 +22,6 @@
             "medium",
             "high"
           ],
-          "x-go-enum-desc": "low PriorityALow\nmedium PriorityAMed\nhigh PriorityAHigh",
           "x-go-name": "Priority"
         }
       },

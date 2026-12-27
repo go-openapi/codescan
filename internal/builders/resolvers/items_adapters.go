@@ -16,13 +16,14 @@ import (
 // no builder-specific logic.
 // The schema builder uses its own *oaispec.Schema.Items chain and has no need for this adapter.
 type ItemsTypable struct {
-	items *oaispec.Items
-	level int
-	in    string
+	items   *oaispec.Items
+	level   int
+	in      string
+	skipExt bool
 }
 
-func NewItemsTypable(items *oaispec.Items, level int, in string) ItemsTypable {
-	return ItemsTypable{items: items, level: level, in: in}
+func NewItemsTypable(items *oaispec.Items, level int, in string, skipExt bool) ItemsTypable {
+	return ItemsTypable{items: items, level: level, in: in, skipExt: skipExt}
 }
 
 func (pt ItemsTypable) In() string { return pt.in }
@@ -40,7 +41,7 @@ func (pt ItemsTypable) Items() ifaces.SwaggerTypable { //nolint:ireturn // polym
 		pt.items.Items = new(oaispec.Items)
 	}
 	pt.items.Type = "array"
-	return ItemsTypable{pt.items.Items, pt.level + 1, pt.in}
+	return ItemsTypable{pt.items.Items, pt.level + 1, pt.in, pt.skipExt}
 }
 
 func (pt ItemsTypable) AddExtension(key string, value any) {
@@ -51,9 +52,9 @@ func (pt ItemsTypable) WithEnum(values ...any) {
 	pt.items.WithEnum(values...)
 }
 
-func (pt ItemsTypable) WithEnumDescription(_ string) {
-	// items levels carry no description channel; the enclosing parameter / header description already
-	// absorbs the enum doc.
+// WithEnumDocs adds the comments of the enum constants to the items.
+func (pt ItemsTypable) WithEnumDocs(docs ifaces.EnumDocs) {
+	AddEnumComments(&pt.items.VendorExtensible, docs, pt.skipExt)
 }
 
 // SimpleSchemaShape satisfies schema.SimpleSchemaProbe: an items level in a non-body parameter /
@@ -113,8 +114,12 @@ func (sv ItemsValidations) SetMaxLength(val int64)         { sv.current.MaxLengt
 func (sv ItemsValidations) SetPattern(val string)          { sv.current.Pattern = val }
 func (sv ItemsValidations) SetUnique(val bool)             { sv.current.UniqueItems = val }
 func (sv ItemsValidations) SetCollectionFormat(val string) { sv.current.CollectionFormat = val }
+
+// SetEnum writes the parsed enum, and drops the comments of the values it replaces.
 func (sv ItemsValidations) SetEnum(val string) {
+	delete(sv.current.Extensions, ExtEnumDesc)
 	sv.current.Enum = validations.CoerceEnum(val, &oaispec.SimpleSchema{Type: sv.current.Type, Format: sv.current.Format})
 }
+
 func (sv ItemsValidations) SetDefault(val any) { sv.current.Default = val }
 func (sv ItemsValidations) SetExample(val any) { sv.current.Example = val }

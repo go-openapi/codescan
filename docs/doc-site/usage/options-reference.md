@@ -177,7 +177,7 @@ How an individual property renders. See
 | `ValidationTags` | `[]string` | `nil` | `-validation-tags` | `emit` | Struct-tag keys read as go-playground/validator rules (`binding` for gin, `validate`): `required`, sizes, `oneof`, formats and `dive` become Swagger validations on properties, parameters and headers. See [Validations from struct tags]({{% relref "validations-from-struct-tags" %}}). |
 | `SkipExtensions` | `bool` | `false` | `-skip-extensions` | `emit` | Suppress all `x-go-*` vendor extensions in the output. See [Vendor extensions]({{% relref "vendor-extensions" %}}). |
 | `EmitXGoType` | `bool` | `false` | `-emit-x-go-type` | `emit` | Stamp an `x-go-type` extension (fully-qualified originating Go type) on every emitted definition, for round-tripping a spec back to its Go types. Suppressed under `SkipExtensions`. See [Vendor extensions]({{% relref "vendor-extensions" %}}). |
-| `SkipEnumDescriptions` | `bool` | `false` | `-skip-enum-descriptions` | `emit` | Keep the per-enum-value const-name mapping (from `swagger:enum`) out of the `description`, exposing it only via the `x-go-enum-desc` extension. Suppressed entirely under `SkipExtensions`. |
+| `SkipEnumDescriptions` | `bool` | `false` | `-skip-enum-descriptions` | `emit` | Keep the per-enum-value const-name mapping (from `swagger:enum`) out of the `description`, leaving the comments to `x-go-enum-desc`. Only an enum that is also a `swagger:model` lists the names, in `x-go-enum-varnames`. Suppressed entirely under `SkipExtensions`. |
 
 ## Diagnostics & observability
 

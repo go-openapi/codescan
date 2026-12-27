@@ -39,10 +39,10 @@ func TestCoverage_Bug3412(t *testing.T) {
 		props := doc.Definitions["ControlState"].Properties
 
 		assert.Equal(t, signedInts, props["pan"].Enum)
-		assert.Contains(t, props["pan"].Extensions["x-go-enum-desc"], "-1 PanLeft")
+		assert.Contains(t, props["pan"].Description, "-1 PanLeft")
 
 		assert.Equal(t, signedFloats, props["tilt"].Enum)
-		assert.Contains(t, props["tilt"].Extensions["x-go-enum-desc"], "-0.5 TiltDown")
+		assert.Contains(t, props["tilt"].Description, "-0.5 TiltDown")
 	})
 
 	t.Run("non-body parameter keeps the negative member", func(t *testing.T) {
@@ -66,8 +66,8 @@ func TestCoverage_Bug3412(t *testing.T) {
 	t.Run("non-decimal integer literals resolve to their value", func(t *testing.T) {
 		mask := doc.Definitions["ControlState"].Properties["mask"]
 
-		assert.Equal(t, []any{int64(42), int64(42), int64(42), int64(1000)}, mask.Enum,
-			"hex, binary and octal forms resolve like the decimal one; digit separators are ignored")
+		assert.Equal(t, []any{int64(42), int64(43), int64(44), int64(1000)}, mask.Enum,
+			"hex, binary and octal forms resolve to their value; digit separators are ignored")
 	})
 
 	t.Run("an unsigned member above MaxInt64 survives the signed parse", func(t *testing.T) {
@@ -198,13 +198,6 @@ func TestCoverage_Bug3412_ConstForms(t *testing.T) {
 		// `const ForeignDay foreign.Weekday = 13` sits in the annotated package but belongs to another
 		// package's Weekday. Membership is type identity, not name.
 		assert.NotContains(t, props["weekday"].Enum, int64(13))
-	})
-
-	t.Run("the per-value name mapping follows the evaluated value", func(t *testing.T) {
-		assert.Equal(t, "0 Sunday\n1 Monday\n2 Tuesday",
-			props["weekday"].Extensions["x-go-enum-desc"])
-		assert.Equal(t, "97 LetterA\n9 LetterTab",
-			props["letter"].Extensions["x-go-enum-desc"])
 	})
 
 	scantest.CompareOrDumpJSON(t, doc, "bugs_3412_constforms.json")

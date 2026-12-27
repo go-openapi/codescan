@@ -360,14 +360,17 @@ type Options struct {
 	SkipJSONifyInterfaceMethods bool
 
 	// SkipEnumDescriptions controls whether the per-enum-value const-name mapping built from
-	// `swagger:enum` (e.g. "FIRST TestEnumFirst") is folded into the property / parameter / header
-	// `description`.
+	// `swagger:enum` (e.g. "FIRST TestEnumFirst") is folded into the property / parameter
+	// `description`. Header descriptions never have it.
 	//
 	//   - false (default): the mapping is appended to the authored
-	//     description AND exposed via the `x-go-enum-desc` vendor extension
-	//     (backward-compatible behaviour).
-	//   - true: the description is left as the authored prose; the mapping
-	//     rides `x-go-enum-desc` only.
+	//     description (backward-compatible behaviour).
+	//   - true: the description is left as the authored prose.
+	//
+	// In both cases, the `x-go-enum-desc` vendor extension lists the comments of the constants, one entry per enum value.
+	// It is left out when no constant has a comment.
+	// The definition of an enum marked `swagger:model` also lists the names of the constants in `x-go-enum-varnames`.
+	// With true, the names of the other enums are not in the spec.
 	//
 	// Independent of SkipExtensions: with SkipExtensions also set, the mapping is suppressed
 	// everywhere.

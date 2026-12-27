@@ -18,7 +18,7 @@ used by the `schema` builder.
 - [§collection-format-fallback](#collection-format-fallback) — why the `collectionFormat:` handler accepts arbitrary strings
 - [§simple-schema-keywords](#simple-schema-keywords) — keyword allow-list under SimpleSchema mode and the `required:` carve-out
 - [§extensions](#extensions) — how vendor extensions land via `AddExtension`
-- [§stale-enum-desc](#stale-enum-desc) — why a field-level `enum:` strips an inherited `x-go-enum-desc`
+- [§stale-enum-desc](#stale-enum-desc) — why a field-level `enum:` strips the inherited `x-go-enum-desc`
 - [§quirks-open](#quirks-open) — deferred follow-ups
 
 ---
@@ -150,19 +150,21 @@ successful write (e.g. the schema builder's
 `refOverrideCollector` marking the collector) wrap this with
 their own callback rather than reusing this helper.
 
-## <a id="stale-enum-desc"></a>§stale-enum-desc — field-level `enum:` strips inherited `x-go-enum-desc`
+## <a id="stale-enum-desc"></a>§stale-enum-desc — field-level `enum:` strips the inherited `x-go-enum-desc`
 
-`SchemaValidations.SetEnum` writes the parsed enum onto the
-schema, then calls `clearStaleEnumDesc` to strip the
-`x-go-enum-desc` extension (and the matching suffix from
-`Description`) when present.
+Each `SetEnum` (schema, parameter, header, items) deletes
+`x-go-enum-desc` when it writes the parsed enum.
 
-The extension is set by the type-level `swagger:enum TypeName`
-pass and carries per-value documentation text. When a field-level
-`enum:` annotation overrides the inherited values, the per-value
-text describes values that are no longer in the field-level
-enum — it is stale and must be dropped to avoid misleading
-documentation.
+The type-level `swagger:enum TypeName` pass sets this extension. It is a
+list with one entry per value, which go-swagger reads by position. When a
+field-level `enum:` replaces the values, the entries no longer match them.
+`resolvers.AppendEnumDocs` runs after the keywords and compares the values,
+so the description does not list the replaced ones either.
+
+`x-go-enum-varnames` needs no such step: `buildFromDecl` writes it, and
+only on the definition of the enum. go-swagger declares one constant per
+name, so a copy on each field would declare the same constant twice. Extensions that the author writes on the field are applied
+after all keywords, so they are kept.
 
 ## <a id="quirks-open"></a>§quirks-open — deferred follow-ups
 

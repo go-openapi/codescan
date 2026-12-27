@@ -481,8 +481,15 @@ likewise not enriched (only named struct type decls are walked).
 ## <a id="enum-values"></a>§enum-values — reading `swagger:enum` members
 
 `FindEnumValues` walks the const declarations of a package and
-emits one row per constant whose type is the annotated enum type.
-Two decisions shape it.
+returns one `EnumMember` per constant whose type is the annotated enum type:
+its value, name, comment and position. Two decisions shape it.
+
+The members are in source order: file by file, sorted by name, then from top
+to bottom. The builder writes them as three lists (`enum`,
+`x-go-enum-varnames` and `x-go-enum-desc`) that go-swagger matches by
+position, so nothing may sort or filter one of them alone.
+
+The comment is the doc comment of the constant, or else its trailing comment.
 
 ### Membership is decided per name, from the type-checker
 
@@ -513,6 +520,9 @@ that out structurally — a qualified type is a selector expression,
 not the bare ident it required — so the package check is what
 keeps the type-checked reading from being *wider* than the one it
 replaced.
+
+A blank constant is not a member either. `_ Level = iota` skips the value 0:
+the type-checker gives it the enum's type, but no code can refer to it.
 
 An enum cannot be hosted on an **alias to a basic type**
 (`type Unsigned = uint64`): the checker erases the alias, so

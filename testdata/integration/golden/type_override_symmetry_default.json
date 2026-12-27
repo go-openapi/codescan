@@ -127,7 +127,10 @@
             1,
             2
           ],
-          "x-go-enum-desc": "1 NamedLow is the low value.\n2 NamedHigh is the high value.",
+          "x-go-enum-desc": [
+            "NamedLow is the low value.",
+            "NamedHigh is the high value."
+          ],
           "x-go-name": "Named"
         },
         "toNamed": {
@@ -138,7 +141,10 @@
             1,
             2
           ],
-          "x-go-enum-desc": "1 NamedLow is the low value.\n2 NamedHigh is the high value.",
+          "x-go-enum-desc": [
+            "NamedLow is the low value.",
+            "NamedHigh is the high value."
+          ],
           "x-go-name": "ToNamed"
         }
       },

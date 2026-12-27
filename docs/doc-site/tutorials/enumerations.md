@@ -38,7 +38,7 @@ type Filter struct {
 ```
 
 The annotation is the better tool whenever the constants exist: it stays in
-sync with the code, carries each member's doc comment into `x-go-enum-desc`,
+sync with the code, carries each member's name and comment into the spec,
 and cannot drift from the Go values. The keyword is the escape hatch for
 everything else.
 {{% /callout %}}
@@ -59,10 +59,25 @@ published. Add `swagger:model` to the enum type to make it a first-class
 definition (carrying the `enum` array) that fields `$ref` instead — the general
 `swagger:model ⇒ definition + $ref` rule.
 
-Each member's doc comment becomes a line of the `x-go-enum-desc` extension, and
-is appended to the property description. Set
-[`SkipEnumDescriptions`]({{% relref "options-reference" %}}) to keep the
-mapping on the extension only.
+Two extensions describe the members. Both are lists with one entry per value, in
+the order of `enum`, which is the order of the constants in the source:
+
+- `x-go-enum-varnames` lists the names of the constants. go-swagger uses them to
+  name the constants it generates. Only the definition of an enum has this list,
+  so mark the type `swagger:model` as well to get it.
+- `x-go-enum-desc` lists their comments. The entry of a constant without a
+  comment is an empty string. When no constant has a comment, the extension is
+  left out.
+
+The comment is the doc comment of the constant, or else the trailing comment on
+its line. A blank constant (`_ Level = iota`) is not a member. When two
+constants have the same value, only the first one is a member, and a
+`scan.duplicate-enum-value` warning names the other: the values of an `enum` must
+be unique.
+
+The values, names and comments are also appended to the property description. Set
+[`SkipEnumDescriptions`]({{% relref "options-reference" %}}) to keep them in the
+extensions only.
 
 ## Any constant expression, not just literals
 

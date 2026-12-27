@@ -13,7 +13,9 @@
           "enum": [
             "support@example.com"
           ],
-          "x-go-enum-desc": "support@example.com ContactSupport is the support address.",
+          "x-go-enum-desc": [
+            "ContactSupport is the support address."
+          ],
           "x-go-name": "Contact"
         },
         "kind": {
@@ -24,7 +26,10 @@
             "0a8bcf1e-0000-0000-0000-000000000000",
             "0a8bcf1e-1111-1111-1111-111111111111"
           ],
-          "x-go-enum-desc": "0a8bcf1e-0000-0000-0000-000000000000 KindPrimary is the primary kind.\n0a8bcf1e-1111-1111-1111-111111111111 KindSecondary is the secondary kind.",
+          "x-go-enum-desc": [
+            "KindPrimary is the primary kind.",
+            "KindSecondary is the secondary kind."
+          ],
           "x-go-name": "Kind"
         },
         "plain": {
@@ -33,7 +38,9 @@
           "enum": [
             "on"
           ],
-          "x-go-enum-desc": "on PlainOn is on.",
+          "x-go-enum-desc": [
+            "PlainOn is on."
+          ],
           "x-go-name": "Plain"
         }
       },
