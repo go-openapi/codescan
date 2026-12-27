@@ -8,9 +8,9 @@ module github.com/go-openapi/codescan/hack/genexportdata/bundle
 go 1.26.0
 
 require (
-	github.com/go-openapi/runtime v0.35.0
+	github.com/go-openapi/runtime v0.36.0
 	github.com/go-openapi/spec v1.0.4
-	github.com/go-openapi/strfmt v0.28.1
+	github.com/go-openapi/strfmt v0.28.2
 	github.com/go-openapi/swag v0.31.0
 )
 
