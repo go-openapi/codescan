@@ -39,7 +39,7 @@ func (s *Builder) scanEmbeddedFields(
 			continue
 		}
 
-		afld := resolvers.FindASTFieldFor(decl.File(), fld, s.Ctx.PosOf)
+		afld := s.FieldAST(decl, fld)
 		if afld == nil {
 			continue
 		}
@@ -309,7 +309,8 @@ func (s *Builder) buildNamedAllOf(ftpe *types.Named, schema *oaispec.Schema) err
 
 	// A `swagger:model` member is referenced, and its classifiers ride on its own definition — the
 	// same gate buildNamedType applies before inlining an override.
-	if decl.HasModelAnnotation() {
+	// An instantiated generic has no definition with its type arguments, so it is always inlined.
+	if decl.HasModelAnnotation() && ftpe.TypeArgs().Len() == 0 {
 		return s.MakeRef(decl, tgt)
 	}
 

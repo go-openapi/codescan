@@ -32,5 +32,9 @@ func TestCoverage_Bug2801(t *testing.T) {
 	require.NotNil(t, doc.Paths)
 	assert.Contains(t, doc.Paths.Paths, "/op")
 
+	params := doc.Paths.Paths["/op"].Post.Parameters
+	require.Len(t, params, 1, "the wrapper's in: body field must become the body parameter")
+	assert.Equal(t, "body", params[0].In)
+
 	scantest.CompareOrDumpJSON(t, doc, "bugs_2801_schema.json")
 }

@@ -256,7 +256,8 @@ func (p *Builder) buildNamedType(tpe *types.Named, op *oaispec.Operation, seen m
 	}
 	resolvers.MustNotBeABuiltinType(o)
 
-	switch stpe := o.Type().Underlying().(type) {
+	// tpe and not o.Type(): the latter is the generic declaration, whose fields still have type parameters.
+	switch stpe := tpe.Underlying().(type) {
 	case *types.Struct:
 		if decl, found := p.Ctx.DeclForType(o.Type()); found {
 			return p.buildFromStruct(decl, stpe, op, seen)
@@ -264,7 +265,7 @@ func (p *Builder) buildNamedType(tpe *types.Named, op *oaispec.Operation, seen m
 
 		return p.buildFromStruct(p.Decl, stpe, op, seen)
 	default:
-		return fmt.Errorf("unhandled type (%T): %s: %w", stpe, o.Type().Underlying().String(), ErrParameters)
+		return fmt.Errorf("unhandled type (%T): %s: %w", stpe, tpe.Underlying().String(), ErrParameters)
 	}
 }
 
@@ -309,7 +310,7 @@ func (p *Builder) buildFromField(fld *types.Var, tpe types.Type, typable ifaces.
 	case *types.Alias:
 		return p.buildFieldAlias(ftpe, typable)
 	default:
-		return fmt.Errorf("unknown type for %s: %T: %w", fld.String(), fld.Type(), ErrParameters)
+		return fmt.Errorf("unknown type for %s: %T: %w", fld.String(), fld.Type(), errUnsupportedFieldType)
 	}
 }
 
@@ -380,7 +381,7 @@ func (p *Builder) buildNamedField(ftpe *types.Named, typable ifaces.SwaggerTypab
 	// element-aware.
 	// The shortcuts that used to sit here wrote `Typed("string", format)` unconditionally, so a format on a `[]string`
 	// landed on the whole schema instead of on its items — describing a list of email addresses as one email address.
-	return schema.DelegateAs(p.Builder, decl, schema.OptionFor(decl.ObjType(), typable))
+	return schema.DelegateAs(p.Builder, decl, schema.OptionFor(ftpe, typable))
 }
 
 // ensureSimpleSchemaTyped repairs a non-body parameter that resolved to no type, and reports the
@@ -439,11 +440,14 @@ func (p *Builder) buildFromStruct(decl *scanner.EntityDecl, tpe *types.Struct, o
 	sequence := make([]string, 0, numFields)
 	for fld := range tpe.Fields() {
 		if fld.Embedded() {
-			var err error
-			sequence, err = p.buildEmbeddedField(fld, decl, op, sequence, seen)
+			embedded, err := p.buildEmbeddedField(fld, decl, op, sequence, seen)
 			if err != nil {
-				return nil
+				p.RecordDiagnostic(grammar.Warnf(p.Ctx.PosOf(fld.Pos()), grammar.CodeUnsupportedGoType,
+					"embedded field %s contributes no parameter: %v", fld.Name(), err))
+
+				continue
 			}
+			sequence = embedded
 
 			continue
 		}
@@ -476,7 +480,7 @@ func (p *Builder) buildEmbeddedField(fld *types.Var, decl *scanner.EntityDecl, o
 	// An in:/required: annotation on the embed itself applies to the parameters it promotes (go-swagger#2701).
 	// Thread it through the recursion as inherited context, restoring afterwards so sibling fields are unaffected.
 	saved := p.inherited
-	if afld := resolvers.FindASTFieldFor(decl.File(), fld, p.Ctx.PosOf); afld != nil {
+	if afld := p.FieldAST(decl, fld); afld != nil {
 		p.inherited = p.ReadEmbedInheritance(afld.Doc, saved)
 	}
 	// An embed marked `in: body` IS the body parameter — the embedded struct becomes one body param's schema, exactly
@@ -572,7 +576,7 @@ func (p *Builder) resolveParamType(signals fieldDocSignals, fld *types.Var, name
 		// A compatible swagger:strfmt then rides as a supplementary format back in processParamField.
 	default:
 		if err := p.buildFromField(fld, fld.Type(), pty); err != nil {
-			// Both sentinels mean "skip the field rather than panic or fail the whole scan"; they differ only in what the author
+			// These sentinels all mean "skip the field rather than panic or fail the whole scan"; they differ only in what the author
 			// is told.
 			switch {
 			case errors.Is(err, errUnrepresentableParam):
@@ -598,6 +602,15 @@ func (p *Builder) resolveParamType(signals fieldDocSignals, fld *types.Var, name
 				))
 
 				return true, nil
+			case errors.Is(err, errUnsupportedFieldType):
+				p.RecordDiagnostic(grammar.Warnf(
+					p.Ctx.PosOf(fld.Pos()),
+					grammar.CodeUnsupportedGoType,
+					"parameter %q has Go type %s, which has no Swagger representation; parameter skipped",
+					name, fld.Type().String(),
+				))
+
+				return true, nil
 			}
 
 			return false, err
@@ -615,7 +628,7 @@ func (p *Builder) processParamField(fld *types.Var, decl *scanner.EntityDecl, se
 		return "", nil
 	}
 
-	afld := resolvers.FindASTFieldFor(decl.File(), fld, p.Ctx.PosOf)
+	afld := p.FieldAST(decl, fld)
 	if afld == nil {
 		return "", nil
 	}
@@ -649,17 +662,7 @@ func (p *Builder) processParamField(fld *types.Var, decl *scanner.EntityDecl, se
 	// (doc-quirk G2).
 	// It is dropped rather than applied, so warn in case the author reached for the schema annotation when they meant the
 	// keyword.
-	for _, b := range p.ParseBlocks(afld.Doc) {
-		if b.AnnotationKind() == grammar.AnnName {
-			p.RecordDiagnostic(grammar.Warnf(
-				p.Ctx.PosOf(afld.Pos()),
-				grammar.CodeContextInvalid,
-				"swagger:name is ignored on a parameter field; use the `name:` keyword to rename parameter %q",
-				name,
-			))
-			break
-		}
-	}
+	p.WarnIgnoredName(afld, "parameter", "parameter", name)
 
 	// Cross-ref linkage: capture the field's position keyed by (opid, name) for the spec builder's deferred
 	// /paths/.../parameters/{i} anchor pass.

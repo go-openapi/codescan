@@ -1,0 +1,44 @@
+{
+  "swagger": "2.0",
+  "paths": {},
+  "definitions": {
+    "Order": {
+      "type": "object",
+      "title": "Order is a type argument.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-recursion"
+    },
+    "Recursive": {
+      "type": "object",
+      "title": "Recursive has a field of a recursive generic type.",
+      "properties": {
+        "node": {
+          "type": "object",
+          "properties": {
+            "children": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "x-go-name": "Children"
+            },
+            "next": {
+              "type": "object",
+              "x-go-name": "Next"
+            },
+            "value": {
+              "$ref": "#/definitions/Order"
+            }
+          },
+          "x-go-name": "Node"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-recursion"
+    }
+  }
+}

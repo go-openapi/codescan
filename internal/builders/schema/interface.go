@@ -19,10 +19,7 @@ func (s *Builder) buildFromInterface(decl *scanner.EntityDecl, it *types.Interfa
 		return nil
 	}
 
-	var (
-		target   *oaispec.Schema
-		hasAllOf bool
-	)
+	var hasAllOf bool
 
 	// An embed's annotation lives in its AST field's doc comment and its identity in the interface's
 	// own embedded-type list; the two are paired positionally rather than through the type-checker's
@@ -42,10 +39,6 @@ func (s *Builder) buildFromInterface(decl *scanner.EntityDecl, it *types.Interfa
 	//   1. the embedded interface is decorated with an allOf annotation
 	//   2. the embedded interface is an alias
 	for fld := range it.EmbeddedTypes() {
-		if target == nil {
-			target = &oaispec.Schema{}
-		}
-
 		fieldHasAllOf, err := s.processEmbeddedType(fld, embeds, decl, schema, nameByJSON)
 		if err != nil {
 			return err
@@ -53,8 +46,15 @@ func (s *Builder) buildFromInterface(decl *scanner.EntityDecl, it *types.Interfa
 		hasAllOf = hasAllOf || fieldHasAllOf
 	}
 
-	if target == nil {
-		target = schema
+	if !hasAllOf && it.NumExplicitMethods() == 0 {
+		// Only embeds, and none has a schema: a constraint such as `interface{ ~int | ~string }`, or `interface{ error }`.
+		return nil
+	}
+
+	// The interface's own methods go to a sibling allOf member only when an embed contributed one.
+	target := schema
+	if hasAllOf {
+		target = &oaispec.Schema{}
 	}
 
 	// We can finally build the actual schema for the struct
@@ -75,9 +75,6 @@ func (s *Builder) buildFromInterface(decl *scanner.EntityDecl, it *types.Interfa
 		}
 	}
 
-	if target == nil {
-		return nil
-	}
 	if hasAllOf && len(target.Properties) > 0 {
 		schema.AllOf = append(schema.AllOf, *target)
 	}
@@ -96,11 +93,10 @@ func (s *Builder) processInterfaceMethod(fld *types.Func, decl *scanner.EntityDe
 func (s *Builder) buildNamedInterface(
 	ftpe *types.Named, embeds []resolvers.Embed, schema *oaispec.Schema, nameByJSON map[string]propOwner,
 ) (hasAllOf bool, err error) {
-	o := ftpe.Obj()
 	var afld *ast.Field
 
 	for _, embed := range embeds {
-		if embed.Type.String() != o.Type().String() {
+		if !types.Identical(embed.Type, ftpe) {
 			continue
 		}
 
@@ -119,7 +115,7 @@ func (s *Builder) buildNamedInterface(
 
 	if !fd.IsAllOfMember {
 		var newSch oaispec.Schema
-		if err = s.buildEmbedded(o.Type(), &newSch, nameByJSON); err != nil {
+		if err = s.buildEmbedded(ftpe, &newSch, nameByJSON); err != nil {
 			return hasAllOf, err
 		}
 		schema.AllOf = append(schema.AllOf, newSch)
@@ -133,7 +129,7 @@ func (s *Builder) buildNamedInterface(
 	var newSch oaispec.Schema
 	// when the embedded struct is annotated with swagger:allOf it will be used as allOf property
 	// otherwise the fields will just be included as normal properties.
-	if err = s.buildAllOf(o.Type(), &newSch); err != nil {
+	if err = s.buildAllOf(ftpe, &newSch); err != nil {
 		return hasAllOf, err
 	}
 

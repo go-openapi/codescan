@@ -56,6 +56,22 @@ parse lives in the grammar, not the scanner — `rxResponseOverride` is only a
 classification gate (it accepts `*` but still rejects a malformed
 package-qualified name so `MalformedResponseName` can flag it).
 
+### Responses declared over another type
+
+`type OrderResponse X` normally makes `X` the body. `buildWrittenRHS` builds
+the fields of `X` as the response instead in two cases:
+
+- a field of `X`, or of a struct it embeds, is annotated `in: body` or
+  `in: header` (`declaresResponseFields`). It makes no difference whether `X`
+  is generic;
+- `X` itself carries `swagger:response`.
+
+An embedded type never becomes the body this way: `buildPromoted` always adds
+its fields. Only `in: body` on the embed makes it the body.
+
+An embed or a field whose type has no Swagger representation is skipped with
+a `CodeUnsupportedGoType` warning, and the other fields are kept.
+
 Every `swagger:response` registers a shared `#/responses/{name}`; the spec
 builder (`buildResponses`) merges them in deterministic order (package path,
 then position) with **keep-first** conflict handling — a duplicate short
@@ -76,7 +92,8 @@ counterpart.
 
 For each non-embedded exported field, `processResponseField` runs:
 
-1. Find the AST field via `resolvers.FindASTField` (no AST → skip).
+1. Find the AST field via `common.Builder.FieldAST`, which also searches the
+   file that declares the field (no AST → skip).
 2. Pre-scan the doc-comment signals via `scanFieldDocSignals` (uses
    the `common.Builder` parse cache).
 3. If `swagger:ignore` → skip.

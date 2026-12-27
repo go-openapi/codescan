@@ -1,0 +1,198 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/aliased": {
+      "post": {
+        "tags": [
+          "wrappers"
+        ],
+        "operationId": "aliased",
+        "parameters": [
+          {
+            "description": "The payload.",
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Order"
+            }
+          },
+          {
+            "type": "boolean",
+            "x-go-name": "DryRun",
+            "description": "Validate only.",
+            "name": "dryRun",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/embedded": {
+      "post": {
+        "tags": [
+          "wrappers"
+        ],
+        "operationId": "embedded",
+        "parameters": [
+          {
+            "description": "The payload.",
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Order"
+            }
+          },
+          {
+            "type": "boolean",
+            "x-go-name": "DryRun",
+            "description": "Validate only.",
+            "name": "dryRun",
+            "in": "query"
+          },
+          {
+            "minimum": 1,
+            "type": "integer",
+            "format": "int64",
+            "x-go-name": "Page",
+            "description": "The page number.",
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/embedsError": {
+      "post": {
+        "tags": [
+          "wrappers"
+        ],
+        "operationId": "embedsError",
+        "parameters": [
+          {
+            "type": "string",
+            "x-go-name": "Filter",
+            "description": "The filter.",
+            "name": "filter",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/generic": {
+      "post": {
+        "tags": [
+          "wrappers"
+        ],
+        "operationId": "generic",
+        "parameters": [
+          {
+            "description": "The payload.",
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Order"
+            }
+          },
+          {
+            "type": "boolean",
+            "x-go-name": "DryRun",
+            "description": "Validate only.",
+            "name": "dryRun",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/named": {
+      "post": {
+        "tags": [
+          "wrappers"
+        ],
+        "operationId": "named",
+        "parameters": [
+          {
+            "minimum": 1,
+            "type": "integer",
+            "format": "int64",
+            "x-go-name": "Page",
+            "description": "The page number.",
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/pair": {
+      "post": {
+        "tags": [
+          "wrappers"
+        ],
+        "operationId": "pair",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "left": {
+                  "$ref": "#/definitions/Order"
+                },
+                "right": {
+                  "type": "integer",
+                  "format": "int32",
+                  "x-go-name": "Right"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Order": {
+      "type": "object",
+      "title": "Order is the payload.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/parameters-named-wrappers"
+    }
+  }
+}

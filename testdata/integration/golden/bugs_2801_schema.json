@@ -7,6 +7,20 @@
           "things"
         ],
         "operationId": "MyOperation",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "Body": {
+                  "$ref": "#/definitions/Request"
+                }
+              }
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "ok"

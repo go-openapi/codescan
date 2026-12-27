@@ -1,0 +1,234 @@
+{
+  "swagger": "2.0",
+  "paths": {},
+  "definitions": {
+    "Annotated": {
+      "type": "object",
+      "title": "Annotated is a generic model.",
+      "properties": {
+        "item": {
+          "x-go-name": "Item"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "AnnotatedAllOf": {
+      "title": "AnnotatedAllOf composes an instantiated struct whose generic declaration is a model.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "item": {
+              "$ref": "#/definitions/Order"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "own": {
+              "type": "string",
+              "x-go-name": "Own"
+            }
+          }
+        }
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "Base": {
+      "type": "object",
+      "title": "Base is embedded through Derived.",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "The base value.",
+          "type": "string",
+          "x-go-name": "Value"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "Derived": {
+      "title": "Derived is declared over Base.",
+      "$ref": "#/definitions/Base"
+    },
+    "DerivedEmbed": {
+      "type": "object",
+      "title": "DerivedEmbed embeds Derived.",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "The base value.",
+          "type": "string",
+          "x-go-name": "Value"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "ErrorEmbed": {
+      "type": "object",
+      "title": "ErrorEmbed embeds an interface that has no schema.",
+      "properties": {
+        "own": {
+          "type": "string",
+          "x-go-name": "Own"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "GetterAllOf": {
+      "title": "GetterAllOf composes an instantiated interface.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "got": {
+              "$ref": "#/definitions/Order"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "own": {
+              "type": "string",
+              "x-go-name": "Own"
+            }
+          }
+        }
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "GetterEmbed": {
+      "title": "GetterEmbed embeds an instantiated interface.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "got": {
+              "$ref": "#/definitions/Order"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "own": {
+              "type": "string",
+              "x-go-name": "Own"
+            }
+          }
+        }
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "Inner": {
+      "type": "object",
+      "title": "Inner is embedded by Middle.",
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Depth"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "Middle": {
+      "type": "object",
+      "title": "Middle embeds Inner.",
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Depth"
+        },
+        "width": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Width"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "MiddleEmbed": {
+      "type": "object",
+      "title": "MiddleEmbed promotes the fields of Middle and of Inner.",
+      "properties": {
+        "depth": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Depth"
+        },
+        "width": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Width"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "NamedMiddle": {
+      "title": "NamedMiddle is declared over Middle, which has an embed of its own.",
+      "$ref": "#/definitions/Middle"
+    },
+    "Order": {
+      "type": "object",
+      "title": "Order is a type argument.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "PairAllOf": {
+      "title": "PairAllOf composes an instantiated struct.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "left": {
+              "$ref": "#/definitions/Order"
+            },
+            "right": {
+              "type": "integer",
+              "format": "int32",
+              "x-go-name": "Right"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "own": {
+              "type": "string",
+              "x-go-name": "Own"
+            }
+          }
+        }
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    },
+    "PairEmbed": {
+      "type": "object",
+      "title": "PairEmbed embeds an instantiated struct.",
+      "properties": {
+        "left": {
+          "$ref": "#/definitions/Order"
+        },
+        "right": {
+          "type": "integer",
+          "format": "int32",
+          "x-go-name": "Right"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/generic-schemas"
+    }
+  }
+}

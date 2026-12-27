@@ -895,10 +895,13 @@ func (s *ScanCtx) MoveExtraToModel(k *ast.Ident) {
 }
 
 func (s *ScanCtx) FindDecl(pkgPath, name string) (*EntityDecl, bool) {
-	return s.findDecl(pkgPath, name, nil)
+	return s.findDecl(pkgPath, name, func(pkg *packages.Package) (*EntityDecl, bool) {
+		return findTypeDecl(pkg, name)
+	})
 }
 
-func findTypeDecl(pkg *packages.Package, name string, want *types.TypeName) (*EntityDecl, bool) {
+// findTypeDecl returns the package-level declaration of name.
+func findTypeDecl(pkg *packages.Package, name string) (*EntityDecl, bool) {
 	for _, file := range pkg.Syntax {
 		for _, d := range file.Decls {
 			gd, ok := d.(*ast.GenDecl)
@@ -911,37 +914,69 @@ func findTypeDecl(pkg *packages.Package, name string, want *types.TypeName) (*En
 				if !ok || ts.Name.Name != name {
 					continue
 				}
-
-				def, ok := pkg.TypesInfo.Defs[ts.Name]
-				if !ok || (want != nil && def != want) {
-					continue
+				if decl, ok := newTypeDecl(pkg, file, gd, ts); ok {
+					return decl, true
 				}
-
-				nt, isNamed := def.Type().(*types.Named)
-				at, isAliased := def.Type().(*types.Alias)
-				if !isNamed && !isAliased {
-					continue
-				}
-
-				comments := ts.Doc // type ( /* doc */ Foo struct{} )
-				if comments == nil {
-					comments = gd.Doc // /* doc */  type ( Foo struct{} )
-				}
-
-				return &EntityDecl{
-					Type:     nt,
-					Alias:    at,
-					comments: comments,
-					ident:    ts.Name,
-					spec:     ts,
-					file:     file,
-					pkg:      pkg,
-				}, true
 			}
 		}
 	}
 
 	return nil, false
+}
+
+// findTypeDeclOf returns the declaration defining obj, at package level or inside a function.
+func findTypeDeclOf(pkg *packages.Package, obj *types.TypeName) (*EntityDecl, bool) {
+	var found *EntityDecl
+
+	for _, file := range pkg.Syntax {
+		if obj.Pos() < file.Pos() || obj.Pos() >= file.End() {
+			continue
+		}
+
+		ast.Inspect(file, func(n ast.Node) bool {
+			gd, ok := n.(*ast.GenDecl)
+			if !ok {
+				return found == nil
+			}
+			for _, sp := range gd.Specs {
+				if ts, ok := sp.(*ast.TypeSpec); ok && pkg.TypesInfo.Defs[ts.Name] == obj {
+					found, _ = newTypeDecl(pkg, file, gd, ts)
+				}
+			}
+
+			return found == nil
+		})
+	}
+
+	return found, found != nil
+}
+
+func newTypeDecl(pkg *packages.Package, file *ast.File, gd *ast.GenDecl, ts *ast.TypeSpec) (*EntityDecl, bool) {
+	def, ok := pkg.TypesInfo.Defs[ts.Name]
+	if !ok {
+		return nil, false
+	}
+
+	nt, isNamed := def.Type().(*types.Named)
+	at, isAliased := def.Type().(*types.Alias)
+	if !isNamed && !isAliased {
+		return nil, false
+	}
+
+	comments := ts.Doc // type ( /* doc */ Foo struct{} )
+	if comments == nil {
+		comments = gd.Doc // /* doc */  type ( Foo struct{} )
+	}
+
+	return &EntityDecl{
+		Type:     nt,
+		Alias:    at,
+		comments: comments,
+		ident:    ts.Name,
+		spec:     ts,
+		file:     file,
+		pkg:      pkg,
+	}, true
 }
 
 // GetModel is a pure read: it returns the model decl for (pkgPath, name) without any side effect.
@@ -1291,18 +1326,34 @@ func (s *ScanCtx) declForObj(obj *types.TypeName) (*EntityDecl, bool) {
 		return nil, false
 	}
 
-	// A package can declare multiple types named _. Only the defining object identifies which one.
-	if obj.Name() == "_" {
-		return s.findDecl(obj.Pkg().Path(), obj.Name(), obj)
+	if !identifiedByName(obj) {
+		return s.findDecl(obj.Pkg().Path(), obj.Name(), func(pkg *packages.Package) (*EntityDecl, bool) {
+			return findTypeDeclOf(pkg, obj)
+		})
 	}
 
 	return s.FindDecl(obj.Pkg().Path(), obj.Name())
 }
 
-func (s *ScanCtx) findDecl(pkgPath, name string, want *types.TypeName) (*EntityDecl, bool) {
+// identifiedByName returns true when the package path and the name of obj designate a single type.
+//
+// They do not for a type named _, which a package may declare several times, nor for a type declared inside a function,
+// which may share its name with a package-level type or with a type of another function.
+// Neither kind is ever read from compiled export data, so both can be matched by object identity.
+func identifiedByName(obj *types.TypeName) bool {
+	if obj.Name() == "_" {
+		return false
+	}
+
+	return obj.Parent() == nil || obj.Parent() == obj.Pkg().Scope()
+}
+
+func (s *ScanCtx) findDecl(
+	pkgPath, name string, find func(*packages.Package) (*EntityDecl, bool),
+) (*EntityDecl, bool) {
 	if pkg, ok := s.app.AllPackages[pkgPath]; ok {
 		s.readBackOnDemand(pkgPath, pkg)
-		if decl, found := findTypeDecl(pkg, name, want); found {
+		if decl, found := find(pkg); found {
 			return decl, true
 		}
 	}

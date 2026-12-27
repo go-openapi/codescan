@@ -195,7 +195,7 @@ func (r *Builder) buildFromField(fld *types.Var, tpe types.Type, typable ifaces.
 	case *types.Alias:
 		return r.buildFieldAlias(ftpe, typable)
 	default:
-		return fmt.Errorf("unknown type for %s: %T: %w", fld.String(), fld.Type(), ErrResponses)
+		return fmt.Errorf("unknown type for %s: %T: %w", fld.String(), fld.Type(), errUnsupportedFieldType)
 	}
 }
 
@@ -279,36 +279,82 @@ func writtenRHS(decl *scanner.EntityDecl) (types.Type, bool) {
 	return decl.WrittenRHS()
 }
 
-// genericBodyWrapper pairs the generic declaration's field comments with the instantiated
-// field types. Without an explicit in: body, the whole instantiation remains the body schema.
-func (r *Builder) genericBodyWrapper(rhs types.Type) (*scanner.EntityDecl, *types.Struct, bool) {
-	named, ok := types.Unalias(rhs).(*types.Named)
-	if !ok || named.TypeArgs().Len() == 0 {
-		return nil, nil, false
-	}
-	st, ok := named.Underlying().(*types.Struct)
-	if !ok {
-		return nil, nil, false
-	}
-	decl, found := r.Ctx.DeclForType(named)
-	if !found {
-		return nil, nil, false
-	}
-
+// declaresResponseFields returns true when st, the struct behind decl, is written as a response:
+// one of its fields, or a field of a struct it embeds, is annotated `in: body` or `in: header`.
+//
+// Without such a field, `type OrderResponse Order` means that Order is the body.
+func (r *Builder) declaresResponseFields(decl *scanner.EntityDecl, st *types.Struct, visited map[*types.TypeName]bool) bool {
 	for fld := range st.Fields() {
 		if !fld.Exported() && !fld.Embedded() {
 			continue
 		}
-		afld := resolvers.FindASTFieldFor(decl.File(), fld, r.Ctx.PosOf)
-		if afld == nil || afld.Doc == nil {
-			continue
+
+		if afld := r.FieldAST(decl, fld); afld != nil {
+			signals := scanFieldDocSignals(r.ParseBlocks(afld.Doc), afld.Doc)
+			if signals.ignored {
+				continue
+			}
+			if signals.in == inBody || signals.in == inHeader {
+				return true
+			}
 		}
-		if in, _, _ := common.ScanInLocation(afld.Doc.Text()); in == inBody {
-			return decl, st, true
+
+		if fld.Embedded() && r.embedDeclaresResponseFields(fld.Type(), visited) {
+			return true
 		}
 	}
 
-	return nil, nil, false
+	return false
+}
+
+func (r *Builder) embedDeclaresResponseFields(tpe types.Type, visited map[*types.TypeName]bool) bool {
+	if ptr, isPointer := types.Unalias(tpe).(*types.Pointer); isPointer {
+		tpe = ptr.Elem()
+	}
+	named, isNamed := types.Unalias(tpe).(*types.Named)
+	if !isNamed || visited[named.Obj()] {
+		return false
+	}
+	st, isStruct := named.Underlying().(*types.Struct)
+	if !isStruct {
+		return false
+	}
+	visited[named.Obj()] = true
+
+	decl, found := r.Ctx.DeclForType(named)
+
+	return found && r.declaresResponseFields(decl, st, visited)
+}
+
+// buildWrittenRHS builds a response declared over another declared type, `type OrderResponse Order`.
+//
+// The right-hand side is the body, unless it is itself written as a response: its fields are annotated `in: body` or
+// `in: header`, or its declaration carries `swagger:response`.
+func (r *Builder) buildWrittenRHS(
+	tpe *types.Named, decl *scanner.EntityDecl, rhs types.Type, resp *oaispec.Response, seen map[string]bool,
+) error {
+	if st, isStruct := tpe.Underlying().(*types.Struct); isStruct &&
+		r.declaresResponseFields(decl, st, map[*types.TypeName]bool{tpe.Obj(): true}) {
+		return r.buildFromStruct(decl, st, resp, seen)
+	}
+
+	if tpe.TypeArgs().Len() > 0 {
+		// The written form still has type parameters. Only the underlying type has the type arguments.
+		rhs = tpe.Underlying()
+	} else if rhsDecl, found := r.Ctx.DeclForType(rhs); found && rhsDecl.HasResponseAnnotation() {
+		return r.buildFromType(rhs, resp, seen)
+	}
+
+	var sch oaispec.Schema
+	typable := schema.NewTypable(&sch, 0, r.Ctx.SkipExtensions())
+	if err := schema.DelegateAs(r.Builder, decl,
+		schema.OptionFor(rhs, typable), schema.WithPath(r.bodyPathFor(typable)),
+	); err != nil {
+		return err
+	}
+	resp.WithSchema(&sch)
+
+	return nil
 }
 
 func (r *Builder) buildNamedType(tpe *types.Named, resp *oaispec.Response, seen map[string]bool) error {
@@ -352,23 +398,11 @@ func (r *Builder) buildNamedType(tpe *types.Named, resp *oaispec.Response, seen 
 	// Only a NAMED right-hand side redirects: a struct literal, a slice or a basic type is already the shape this arm
 	// should build, and sending those through the sub-builder would publish the response type as a definition.
 	if decl, rhs, ok := namedWrittenRHS(r.Ctx, o); ok {
-		if wrapper, st, found := r.genericBodyWrapper(rhs); found {
-			return r.buildFromStruct(wrapper, st, resp, seen)
-		}
-
-		var sch oaispec.Schema
-		typable := schema.NewTypable(&sch, 0, r.Ctx.SkipExtensions())
-		if err := schema.DelegateAs(r.Builder, decl,
-			schema.OptionFor(rhs, typable), schema.WithPath(r.bodyPathFor(typable)),
-		); err != nil {
-			return err
-		}
-		resp.WithSchema(&sch)
-
-		return nil
+		return r.buildWrittenRHS(tpe, decl, rhs, resp, seen)
 	}
 
-	switch stpe := o.Type().Underlying().(type) {
+	// tpe and not o.Type(): the latter is the generic declaration, whose fields still have type parameters.
+	switch stpe := tpe.Underlying().(type) {
 	case *types.Struct:
 		if decl, found := r.Ctx.DeclForType(o.Type()); found {
 			return r.buildFromStruct(decl, stpe, resp, seen)
@@ -478,7 +512,7 @@ func (r *Builder) buildNamedField(ftpe *types.Named, typable ifaces.SwaggerTypab
 	// See the parameters builder's twin: the delegation reaches the schema builder's element-aware classifiers, which the
 	// local shortcuts that used to sit here were not.
 	return schema.DelegateAs(r.Builder, decl,
-		schema.OptionFor(decl.ObjType(), typable), schema.WithPath(r.bodyPathFor(typable)),
+		schema.OptionFor(ftpe, typable), schema.WithPath(r.bodyPathFor(typable)),
 	)
 }
 
@@ -526,9 +560,9 @@ func (r *Builder) buildFromStruct(decl *scanner.EntityDecl, tpe *types.Struct, r
 
 	for fld := range tpe.Fields() {
 		if fld.Embedded() {
-			err := r.buildEmbeddedField(fld, decl, resp, seen)
-			if err != nil {
-				return nil
+			if err := r.buildEmbeddedField(fld, decl, resp, seen); err != nil {
+				r.RecordDiagnostic(grammar.Warnf(r.Ctx.PosOf(fld.Pos()), grammar.CodeUnsupportedGoType,
+					"embedded field %s contributes nothing to the response: %v", fld.Name(), err))
 			}
 
 			continue
@@ -556,7 +590,7 @@ func (r *Builder) buildEmbeddedField(fld *types.Var, decl *scanner.EntityDecl, r
 	// An in: annotation on the embed applies to the response fields it promotes (go-swagger#2701) — body/header routing.
 	// Thread it through the recursion, restoring afterwards so siblings are unaffected.
 	saved := r.inherited
-	if afld := resolvers.FindASTFieldFor(decl.File(), fld, r.Ctx.PosOf); afld != nil {
+	if afld := r.FieldAST(decl, fld); afld != nil {
 		r.inherited = r.ReadEmbedInheritance(afld.Doc, saved)
 	}
 	// An embed marked `in: body` IS the response body — the embedded struct becomes the body schema, exactly like a
@@ -572,13 +606,41 @@ func (r *Builder) buildEmbeddedField(fld *types.Var, decl *scanner.EntityDecl, r
 		return nil
 	}
 
-	err := r.buildFromType(fld.Type(), resp, seen)
+	err := r.buildPromoted(fld.Type(), resp, seen)
 	r.inherited = saved
 	if err != nil {
 		return err
 	}
 
 	return nil
+}
+
+// buildPromoted adds the fields an embedded type promotes to the response.
+//
+// An embedded struct always contributes its fields, even when it is declared over another named struct:
+// the written right-hand side picks the body of a response declaration, and an embed is not one.
+func (r *Builder) buildPromoted(tpe types.Type, resp *oaispec.Response, seen map[string]bool) error {
+	if ptr, isPointer := types.Unalias(tpe).(*types.Pointer); isPointer {
+		tpe = ptr.Elem()
+	}
+
+	named, isNamed := types.Unalias(tpe).(*types.Named)
+	if !isNamed {
+		return r.buildFromType(tpe, resp, seen)
+	}
+	st, isStruct := named.Underlying().(*types.Struct)
+	if !isStruct {
+		return r.buildFromType(named, resp, seen)
+	}
+	if _, _, redirects := namedWrittenRHS(r.Ctx, named.Obj()); !redirects {
+		return r.buildFromType(named, resp, seen)
+	}
+	decl, found := r.Ctx.DeclForType(named)
+	if !found {
+		return r.buildFromType(named, resp, seen)
+	}
+
+	return r.buildFromStruct(decl, st, resp, seen)
 }
 
 // buildBodyEmbed renders an anonymously-embedded field marked `in: body` as the response body, exactly like a named
@@ -596,12 +658,42 @@ func (r *Builder) buildBodyEmbed(fld *types.Var, resp *oaispec.Response) error {
 	})
 }
 
+// skipsField records a diagnostic and returns true when err means that the field has no Swagger representation.
+//
+// Any other error fails the scan.
+func (r *Builder) skipsField(err error, fld *types.Var, name, in string) bool {
+	switch {
+	case errors.Is(err, errUnrepresentableHeader):
+		// The field type has no OAS v2 SimpleSchema representation in a header, such as a map.
+		// Building it would corrupt the response body schema (go-swagger#2804).
+		r.RecordDiagnostic(grammar.Warnf(
+			r.Ctx.PosOf(fld.Pos()),
+			grammar.CodeUnsupportedInSimpleSchema,
+			"response header %q (in=%q) has Go type %s, which has no OAS v2 SimpleSchema representation; header skipped",
+			name, in, fld.Type().String(),
+		))
+
+		return true
+	case errors.Is(err, errUnsupportedFieldType):
+		r.RecordDiagnostic(grammar.Warnf(
+			r.Ctx.PosOf(fld.Pos()),
+			grammar.CodeUnsupportedGoType,
+			"response field %q has Go type %s, which has no Swagger representation; field skipped",
+			name, fld.Type().String(),
+		))
+
+		return true
+	default:
+		return false
+	}
+}
+
 func (r *Builder) processResponseField(fld *types.Var, decl *scanner.EntityDecl, resp *oaispec.Response, seen map[string]bool) error {
 	if !fld.Exported() {
 		return nil
 	}
 
-	afld := resolvers.FindASTFieldFor(decl.File(), fld, r.Ctx.PosOf)
+	afld := r.FieldAST(decl, fld)
 	if afld == nil {
 		return nil
 	}
@@ -659,17 +751,7 @@ func (r *Builder) processResponseField(fld *types.Var, decl *scanner.EntityDecl,
 	// Only the header path consults `name` (a body field becomes resp.Schema), so warn there in case the author meant the
 	// keyword; the annotation is dropped either way.
 	if in == inHeader {
-		for _, b := range r.ParseBlocks(afld.Doc) {
-			if b.AnnotationKind() == grammar.AnnName {
-				r.RecordDiagnostic(grammar.Warnf(
-					r.Ctx.PosOf(afld.Pos()),
-					grammar.CodeContextInvalid,
-					"swagger:name is ignored on a response header field; use the `name:` keyword to rename header %q",
-					name,
-				))
-				break
-			}
-		}
+		r.WarnIgnoredName(afld, "response header", "header", name)
 	}
 	ps := resp.Headers[name]
 
@@ -697,17 +779,7 @@ func (r *Builder) processResponseField(fld *types.Var, decl *scanner.EntityDecl,
 			skipExt:      r.Ctx.SkipExtensions(),
 			refAttempted: &refAttempted,
 		}); err != nil {
-			if errors.Is(err, errUnrepresentableHeader) {
-				// The field type has no OAS v2 SimpleSchema representation in this header (non-body) location (e.g. a map).
-				// Record a located diagnostic and skip the header instead of corrupting the response body schema.
-				//
-				// See go-swagger/go-swagger#2804.
-				r.RecordDiagnostic(grammar.Warnf(
-					r.Ctx.PosOf(afld.Pos()),
-					grammar.CodeUnsupportedInSimpleSchema,
-					"response header %q (in=%q) has Go type %s, which has no OAS v2 SimpleSchema representation; header skipped",
-					name, in, fld.Type().String(),
-				))
+			if r.skipsField(err, fld, name, in) {
 				return nil
 			}
 			return err
