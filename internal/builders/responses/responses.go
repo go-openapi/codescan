@@ -279,6 +279,38 @@ func writtenRHS(decl *scanner.EntityDecl) (types.Type, bool) {
 	return decl.WrittenRHS()
 }
 
+// genericBodyWrapper pairs the generic declaration's field comments with the instantiated
+// field types. Without an explicit in: body, the whole instantiation remains the body schema.
+func (r *Builder) genericBodyWrapper(rhs types.Type) (*scanner.EntityDecl, *types.Struct, bool) {
+	named, ok := types.Unalias(rhs).(*types.Named)
+	if !ok || named.TypeArgs().Len() == 0 {
+		return nil, nil, false
+	}
+	st, ok := named.Underlying().(*types.Struct)
+	if !ok {
+		return nil, nil, false
+	}
+	decl, found := r.Ctx.DeclForType(named)
+	if !found {
+		return nil, nil, false
+	}
+
+	for fld := range st.Fields() {
+		if !fld.Exported() && !fld.Embedded() {
+			continue
+		}
+		afld := resolvers.FindASTFieldFor(decl.File(), fld, r.Ctx.PosOf)
+		if afld == nil || afld.Doc == nil {
+			continue
+		}
+		if in, _, _ := common.ScanInLocation(afld.Doc.Text()); in == inBody {
+			return decl, st, true
+		}
+	}
+
+	return nil, nil, false
+}
+
 func (r *Builder) buildNamedType(tpe *types.Named, resp *oaispec.Response, seen map[string]bool) error {
 	o := tpe.Obj()
 	if resolvers.IsAny(o) || resolvers.IsStdError(o) {
@@ -320,6 +352,10 @@ func (r *Builder) buildNamedType(tpe *types.Named, resp *oaispec.Response, seen 
 	// Only a NAMED right-hand side redirects: a struct literal, a slice or a basic type is already the shape this arm
 	// should build, and sending those through the sub-builder would publish the response type as a definition.
 	if decl, rhs, ok := namedWrittenRHS(r.Ctx, o); ok {
+		if wrapper, st, found := r.genericBodyWrapper(rhs); found {
+			return r.buildFromStruct(wrapper, st, resp, seen)
+		}
+
 		var sch oaispec.Schema
 		typable := schema.NewTypable(&sch, 0, r.Ctx.SkipExtensions())
 		if err := schema.DelegateAs(r.Builder, decl,
