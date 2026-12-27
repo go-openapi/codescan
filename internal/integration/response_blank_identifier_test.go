@@ -8,6 +8,7 @@ import (
 	"testing/fstest"
 
 	"github.com/go-openapi/codescan"
+	"github.com/go-openapi/codescan/internal/scantest"
 	"github.com/go-openapi/testify/v2/require"
 )
 
@@ -52,4 +53,18 @@ type _ Order
 			assertIsRef(t, doc.Responses["Second"].Schema, "#/definitions/Order")
 		})
 	}
+}
+
+// TestBlankIdentifier captures the whole document for a package that declares its responses and
+// parameters on types named _, in several shapes and across two files.
+func TestBlankIdentifier(t *testing.T) {
+	doc, err := runScan(&codescan.Options{
+		Packages:   []string{"./enhancements/blank-identifier/..."},
+		WorkDir:    scantest.FixturesDir(),
+		ScanModels: true,
+	})
+	require.NoError(t, err)
+	require.NotNil(t, doc)
+
+	scantest.CompareOrDumpJSON(t, doc, "enhancements_blank_identifier.json")
 }

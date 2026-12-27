@@ -38,4 +38,8 @@ func TestResponseGenericBody(t *testing.T) {
 		body := resp.Schema.Properties["Body"]
 		assert.Equal(t, "#/definitions/Order", body.Ref.String())
 	})
+
+	// The golden holds the whole document, including the instantiations of shapes.go: the type
+	// parameter as the body itself, a type argument in a header, and a wrapper from another package.
+	scantest.CompareOrDumpJSON(t, doc, "enhancements_response_generic_body.json")
 }
