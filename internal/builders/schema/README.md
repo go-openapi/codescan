@@ -886,15 +886,13 @@ promoted fields' source lives in the *underlying* type's file. The same
 shape arises within a single package across files (a transparent alias
 to a struct defined in a sibling file).
 
-`structFieldCarrier` resolves each field's AST with
-`FindASTField(decl.File, fld.Pos())`. That returns nil when the field
-isn't in `decl.File` (a different file or package), which previously
-dropped the field silently — the model came out a bare empty object.
-The carrier now falls back to `ScanCtx.FileForPos(fld.Pkg().Path(),
-fld.Pos())`, which locates the field's own source file via the shared
-FileSet, so its json tag and doc are read correctly. The fallback only
-fires when the primary lookup misses, so the common single-file path is
-unchanged.
+Every lookup of a field's AST therefore goes through
+`common.Builder.FieldAST`, shared with the parameters and responses
+builders. It searches `decl.File()` by position first, then the file that
+holds the field, found by `ScanCtx.FileForPos(fld.Pkg().Path(), fld.Pos())`.
+Do not call `resolvers.FindASTFieldFor(decl.File(), …)` directly: it drops
+every field declared in another file, and its line-and-name fallback can
+match an unrelated field of the wrong file.
 
 ### Inherited `required:` from an embed (go-swagger#2701)
 

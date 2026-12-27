@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/go-openapi/codescan/internal/builders/godoclink"
+	"github.com/go-openapi/codescan/internal/builders/resolvers"
 	"github.com/go-openapi/codescan/internal/ifaces"
 	"github.com/go-openapi/codescan/internal/parsers/grammar"
 	"github.com/go-openapi/codescan/internal/scanner"
@@ -37,6 +38,17 @@ type Builder struct {
 	postDeclSet map[*types.TypeName]struct{} // dedup index keyed by the declared type's identity
 	diagnostics []grammar.Diagnostic
 	blockCache  map[*ast.CommentGroup][]grammar.Block
+}
+
+// New builds a [Builder] bound to ctx and decl.
+//
+// The blockCache is pre-allocated empty.
+func New(ctx *scanner.ScanCtx, decl *scanner.EntityDecl) *Builder {
+	return &Builder{
+		Ctx:        ctx,
+		Decl:       decl,
+		blockCache: make(map[*ast.CommentGroup][]grammar.Block),
+	}
 }
 
 // SourcelessFallback reports whether a missing declaration should be rendered from the type alone
@@ -83,14 +95,50 @@ func (s *Builder) SourcelessFallback(obj *types.TypeName) bool {
 	return true
 }
 
-// New builds a [Builder] bound to ctx and decl.
+// FieldAST returns the syntax of obj, a struct field or an interface method reached while building decl.
 //
-// The blockCache is pre-allocated empty.
-func New(ctx *scanner.ScanCtx, decl *scanner.EntityDecl) *Builder {
-	return &Builder{
-		Ctx:        ctx,
-		Decl:       decl,
-		blockCache: make(map[*ast.CommentGroup][]grammar.Block),
+// The field is not always written in decl's file: `type OrderResponse Envelope` takes its fields from Envelope,
+// which another file or another package may declare (go-swagger#2417).
+// So a miss in decl's file moves on to the file that holds obj's own position.
+//
+// Only that second file is matched by line and name, as compiled export data requires.
+// Matching decl's file that way could return an unrelated field with the same name on the same line.
+//
+// It returns nil when the declaring package was loaded without source.
+func (s *Builder) FieldAST(decl *scanner.EntityDecl, obj types.Object) *ast.Field {
+	if afld := resolvers.FindASTFieldFor(decl.File(), obj, nil); afld != nil {
+		return afld
+	}
+	if obj.Pkg() == nil {
+		return nil
+	}
+
+	file, ok := s.Ctx.FileForPos(obj.Pkg().Path(), obj.Pos())
+	if !ok {
+		return nil
+	}
+
+	return resolvers.FindASTFieldFor(file, obj, s.Ctx.PosOf)
+}
+
+// WarnIgnoredName records a warning when afld carries `swagger:name`, which has no effect on a parameter or a header.
+//
+// The `name:` keyword renames those. The where and what arguments complete the message: the kind of field, and
+// the kind of object to rename.
+func (s *Builder) WarnIgnoredName(afld *ast.Field, where, what, name string) {
+	for _, b := range s.ParseBlocks(afld.Doc) {
+		if b.AnnotationKind() != grammar.AnnName {
+			continue
+		}
+
+		s.RecordDiagnostic(grammar.Warnf(
+			s.Ctx.PosOf(afld.Pos()),
+			grammar.CodeContextInvalid,
+			"swagger:name is ignored on a %s field; use the `name:` keyword to rename %s %q",
+			where, what, name,
+		))
+
+		return
 	}
 }
 

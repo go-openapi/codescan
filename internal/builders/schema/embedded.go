@@ -94,7 +94,7 @@ func (s *Builder) buildNamedEmbedded(tpe *types.Named, schema *oaispec.Schema, n
 
 			return missingSource(tpe)
 		}
-		s.Ctx.AddDiscoveredModel(decl)
+		s.discoverEmbedded(tpe, decl)
 
 		defer s.enterEmbed()()
 		return s.buildFromStruct(decl, utpe, schema, nameByJSON)
@@ -119,7 +119,7 @@ func (s *Builder) buildNamedEmbedded(tpe *types.Named, schema *oaispec.Schema, n
 
 			return missingSource(tpe)
 		}
-		s.Ctx.AddDiscoveredModel(decl)
+		s.discoverEmbedded(tpe, decl)
 
 		defer s.enterEmbed()()
 		return s.buildFromInterface(decl, utpe, schema, nameByJSON)
@@ -127,6 +127,18 @@ func (s *Builder) buildNamedEmbedded(tpe *types.Named, schema *oaispec.Schema, n
 		s.warnUnsupportedGoType("buildNamedEmbedded", utpe)
 		return nil
 	}
+}
+
+// discoverEmbedded registers the declaration of an embedded type, so that it gets a definition of its own.
+//
+// An instantiated generic is skipped: decl is the generic declaration, whose definition would describe
+// the type parameters as empty schemas, and nothing can reference it.
+func (s *Builder) discoverEmbedded(tpe *types.Named, decl *scanner.EntityDecl) {
+	if tpe.TypeArgs().Len() > 0 {
+		return
+	}
+
+	s.Ctx.AddDiscoveredModel(decl)
 }
 
 // processEmbeddedType handles types reached during an interface's `swagger:allOf` walk: named,
