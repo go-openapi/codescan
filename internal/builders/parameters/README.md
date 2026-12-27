@@ -77,7 +77,8 @@ aliases).
 For each non-embedded exported field, `processParamField` runs the
 following ordered steps:
 
-1. Find the AST field via `resolvers.FindASTField` (no AST → skip).
+1. Find the AST field via `common.Builder.FieldAST`, which also searches the
+   file that declares the field (no AST → skip).
 2. Pre-scan the doc-comment signals via `scanFieldDocSignals` (uses
    the `common.Builder` parse cache so `applyBlockToField`'s later
    walk hits the same parse result).

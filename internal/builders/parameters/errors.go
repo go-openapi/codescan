@@ -8,10 +8,10 @@ import "errors"
 // ErrParameters is the sentinel error for all errors originating from the parameters package.
 var ErrParameters = errors.New("codescan:builders:parameters")
 
-// Two internal sentinels for "drop this field rather than fail the scan".
+// Internal sentinels for "drop this field rather than fail the scan".
 //
-// Both are handled the same way by the field-level caller (processParamField) — record a located diagnostic, skip the
-// field — but they say different things to the author, and one message cannot serve both.
+// All are handled the same way by the field-level caller (processParamField) — record a located diagnostic, skip the
+// field — but they say different things to the author, and one message cannot serve them all.
 //
 // The distinction is not cosmetic: reported under the wrong reason, a body parameter dropped because its Go type is
 // meaningless to a client was blaming a SimpleSchema restriction that does not apply to `in: body` at all, sending the
@@ -28,4 +28,8 @@ var (
 	//
 	// No choice of `in:` makes it sendable, so the message must not name one.
 	errNotAParameter = errors.New("codescan:builders:parameters:not-a-parameter")
+
+	// errUnsupportedFieldType signals a Go type with no Swagger representation at all: a channel, a function,
+	// or the type parameter of a generic type annotated with `swagger:parameters`.
+	errUnsupportedFieldType = errors.New("codescan:builders:parameters:unsupported-field-type")
 )
