@@ -1,0 +1,59 @@
+# Checks that go.mod and go.sum are tidy in every module of the workspace.
+#
+# cmd/genspec and cmd/genspec-wasi reach the root module through a replace directive, so a
+# dependency bump in the root go.mod also requires a tidy there. The test workflows run inside
+# go.work and do not notice a stale go.mod. The doc site does: it builds the playground with
+# GOWORK=off and stops on "updates to go.mod needed".
+name: go mod tidy
+
+on:
+  push:
+    branches:
+      - master
+
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tidy:
+    name: go.mod files are tidy
+    runs-on: ubuntu-latest
+    steps:
+      -
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      -
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          check-latest: true
+          cache: true
+          cache-dependency-path: '**/go.sum'
+      -
+        name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@b957e179672bff2e8288063356a5e0792d8e1b57 # v1.5.1
+      -
+        name: Check every workspace module
+        # The module list comes from go.work, so a new module is checked as soon as it is added there.
+        # The loop goes through all modules before failing, to list every stale one in a single run.
+        #
+        # Naming the shell turns on pipefail: a failure to read go.work must not pass as an empty list.
+        shell: bash
+        run: |
+          modules=$(go work edit -json | jq -r '.Use[].DiskPath')
+          stale=()
+          for module in ${modules}; do
+            echo "::group::${module}"
+            if ! GOWORK=off go -C "${module}" mod tidy -diff; then
+              stale+=("${module}")
+            fi
+            echo "::endgroup::"
+          done
+
+          if [[ ${#stale[@]} -gt 0 ]]; then
+            for module in "${stale[@]}"; do
+              echo "::error file=${module#./}/go.mod::not tidy. Run: GOWORK=off go -C ${module} mod tidy"
+            done
+            exit 1
+          fi
