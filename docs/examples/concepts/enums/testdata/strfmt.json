@@ -10,7 +10,10 @@
         "0a8bcf1e-0000-0000-0000-000000000000",
         "0a8bcf1e-1111-1111-1111-111111111111"
       ],
-      "x-go-enum-desc": "0a8bcf1e-0000-0000-0000-000000000000 KindPrimary is the primary kind.\n0a8bcf1e-1111-1111-1111-111111111111 KindSecondary is the secondary kind.",
+      "x-go-enum-desc": [
+        "KindPrimary is the primary kind.",
+        "KindSecondary is the secondary kind."
+      ],
       "x-go-name": "Kind"
     }
   },

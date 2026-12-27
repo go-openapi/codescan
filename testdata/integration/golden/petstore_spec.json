@@ -190,7 +190,6 @@
               "sold"
             ],
             "type": "string",
-            "x-go-enum-desc": "available STATUS_AVAILABLE\npending STATUS_PENDING\nsold STATUS_SOLD",
             "x-go-name": "Status",
             "description": "Status\navailable STATUS_AVAILABLE\npending STATUS_PENDING\nsold STATUS_SOLD",
             "name": "status",
@@ -460,7 +459,6 @@
             "pending",
             "sold"
           ],
-          "x-go-enum-desc": "available STATUS_AVAILABLE\npending STATUS_PENDING\nsold STATUS_SOLD",
           "x-go-name": "Status"
         },
         "tags": {

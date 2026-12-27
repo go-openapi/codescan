@@ -11,6 +11,42 @@ import (
 	"strings"
 )
 
+// EnumMember is a constant of a type annotated with swagger:enum.
+type EnumMember struct {
+	// Value is the value of the constant, as [ScanCtx.FindEnumValues] read it: string, bool, int64, uint64 or float64.
+	Value any
+
+	// Name is the name of the constant.
+	Name string
+
+	// Comment is the text of the comment of the constant, without comment markers. It is empty when there is none.
+	Comment string
+
+	// Pos is the position of the name of the constant.
+	Pos token.Pos
+}
+
+// enumMemberComment returns the text of the doc comment of vs, a constant declared by decl, or else the text of its
+// trailing comment.
+//
+// The parser attaches the doc comment of `const A Kind = "a"` to decl, and that of a constant in a parenthesized group
+// to vs. The doc comment of a group describes no constant in particular, so it is not used.
+func enumMemberComment(decl *ast.GenDecl, vs *ast.ValueSpec) string {
+	groups := []*ast.CommentGroup{vs.Doc}
+	if !decl.Lparen.IsValid() {
+		groups = append(groups, decl.Doc)
+	}
+	groups = append(groups, vs.Comment)
+
+	for _, group := range groups {
+		if text := strings.TrimSpace(group.Text()); text != "" {
+			return text
+		}
+	}
+
+	return ""
+}
+
 // enumConstantValue converts a type-checked Go constant into its runtime value — int64 / uint64 /
 // float64 / string / bool — for emission as an enum entry on the Swagger schema the scanner is
 // building.

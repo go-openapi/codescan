@@ -17,7 +17,11 @@
             ],
             "type": "integer",
             "format": "int8",
-            "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+            "x-go-enum-desc": [
+              "PanLeft pans to the left.",
+              "NoPan holds the current position.",
+              "PanRight pans to the right."
+            ],
             "x-go-name": "Pan",
             "description": "Direction to pan while searching.\n-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
             "name": "pan",
@@ -26,6 +30,11 @@
           {
             "type": "array",
             "items": {
+              "x-go-enum-desc": [
+                "PanLeft pans to the left.",
+                "NoPan holds the current position.",
+                "PanRight pans to the right."
+              ],
               "enum": [
                 -1,
                 0,
@@ -62,7 +71,11 @@
             0,
             1
           ],
-          "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+          "x-go-enum-desc": [
+            "PanLeft pans to the left.",
+            "NoPan holds the current position.",
+            "PanRight pans to the right."
+          ],
           "x-go-name": "Pan"
         }
       },
@@ -80,7 +93,10 @@
             97,
             98
           ],
-          "x-go-enum-desc": "97 LetterA is the first letter.\n98 LetterB is the second letter.",
+          "x-go-enum-desc": [
+            "LetterA is the first letter.",
+            "LetterB is the second letter."
+          ],
           "x-go-name": "Letter"
         }
       },
@@ -98,7 +114,10 @@
             "0a8bcf1e-0000-0000-0000-000000000000",
             "0a8bcf1e-1111-1111-1111-111111111111"
           ],
-          "x-go-enum-desc": "0a8bcf1e-0000-0000-0000-000000000000 KindPrimary is the primary kind.\n0a8bcf1e-1111-1111-1111-111111111111 KindSecondary is the secondary kind.",
+          "x-go-enum-desc": [
+            "KindPrimary is the primary kind.",
+            "KindSecondary is the secondary kind."
+          ],
           "x-go-name": "Kind"
         }
       },
@@ -117,7 +136,11 @@
             -1.5,
             1.5
           ],
-          "x-go-enum-desc": "0 ZoomNone is the neutral step.\n-1.5 ZoomOut steps back.\n1.5 ZoomIn steps in.",
+          "x-go-enum-desc": [
+            "ZoomNone is the neutral step.",
+            "ZoomOut steps back.",
+            "ZoomIn steps in."
+          ],
           "x-go-name": "Zoom"
         }
       },
@@ -136,7 +159,11 @@
             1,
             2
           ],
-          "x-go-enum-desc": "0 Sunday is the first day.\n1 Monday is the second day.\n2 Tuesday is the third day.",
+          "x-go-enum-desc": [
+            "Sunday is the first day.",
+            "Monday is the second day.",
+            "Tuesday is the third day."
+          ],
           "x-go-name": "Day"
         }
       },
@@ -154,7 +181,10 @@
             8,
             16
           ],
-          "x-go-enum-desc": "8 LevelLow is the floor.\n16 LevelHigh doubles it.",
+          "x-go-enum-desc": [
+            "LevelLow is the floor.",
+            "LevelHigh doubles it."
+          ],
           "x-go-name": "Level"
         }
       },

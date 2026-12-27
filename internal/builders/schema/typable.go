@@ -10,9 +10,10 @@ import (
 )
 
 type Typable struct {
-	schema  *oaispec.Schema
-	level   int
-	skipExt bool
+	schema   *oaispec.Schema
+	level    int
+	skipExt  bool
+	enumDocs ifaces.EnumDocs // set by WithEnumDocs
 }
 
 func NewTypable(schema *oaispec.Schema, level int, skipExt bool) *Typable {
@@ -23,9 +24,9 @@ func NewTypable(schema *oaispec.Schema, level int, skipExt bool) *Typable {
 	}
 }
 
-func (st Typable) In() string { return "body" }
+func (st *Typable) In() string { return "body" }
 
-func (st Typable) Typed(tpe, format string) {
+func (st *Typable) Typed(tpe, format string) {
 	st.schema.Typed(tpe, format)
 }
 
@@ -33,7 +34,7 @@ func (st *Typable) SetRef(ref oaispec.Ref) {
 	st.schema.Ref = ref
 }
 
-func (st Typable) Schema() *oaispec.Schema {
+func (st *Typable) Schema() *oaispec.Schema {
 	return st.schema
 }
 
@@ -47,10 +48,10 @@ func (st *Typable) Items() ifaces.SwaggerTypable {
 	}
 
 	st.schema.Typed("array", "")
-	return &Typable{st.schema.Items.Schema, st.level + 1, st.skipExt}
+	return NewTypable(st.schema.Items.Schema, st.level+1, st.skipExt)
 }
 
-func (st Typable) AdditionalProperties() ifaces.SwaggerTypable {
+func (st *Typable) AdditionalProperties() ifaces.SwaggerTypable {
 	if st.schema.AdditionalProperties == nil {
 		st.schema.AdditionalProperties = new(oaispec.SchemaOrBool)
 	}
@@ -59,24 +60,27 @@ func (st Typable) AdditionalProperties() ifaces.SwaggerTypable {
 	}
 
 	st.schema.Typed("object", "")
-	return &Typable{st.schema.AdditionalProperties.Schema, st.level + 1, st.skipExt}
+	return NewTypable(st.schema.AdditionalProperties.Schema, st.level+1, st.skipExt)
 }
 
-func (st Typable) Level() int { return st.level }
+func (st *Typable) Level() int { return st.level }
 
-func (st Typable) AddExtension(key string, value any) {
+func (st *Typable) AddExtension(key string, value any) {
 	resolvers.AddExtension(&st.schema.VendorExtensible, key, value, st.skipExt)
 }
 
-func (st Typable) WithEnum(values ...any) {
+func (st *Typable) WithEnum(values ...any) {
 	st.schema.WithEnum(values...)
 }
 
-func (st Typable) WithEnumDescription(desc string) {
-	if desc == "" {
+// WithEnumDocs adds the comments of the enum constants to the schema, and records docs for the caller that created the
+// Typable: it adds the names to a definition, and the values, names and comments to the description of a field.
+func (st *Typable) WithEnumDocs(docs ifaces.EnumDocs) {
+	if st.skipExt {
 		return
 	}
-	st.AddExtension(resolvers.ExtEnumDesc, desc)
+	resolvers.AddEnumComments(&st.schema.VendorExtensible, docs, st.skipExt)
+	st.enumDocs = docs
 }
 
 func BodyTypable(in string, schema *oaispec.Schema, skipExt bool) (ifaces.SwaggerTypable, *oaispec.Schema) { //nolint:ireturn // polymorphic by design
@@ -96,5 +100,5 @@ func BodyTypable(in string, schema *oaispec.Schema, skipExt bool) (ifaces.Swagge
 	}
 	schema.Typed("array", "")
 
-	return &Typable{schema.Items.Schema, 1, skipExt}, schema
+	return NewTypable(schema.Items.Schema, 1, skipExt), schema
 }

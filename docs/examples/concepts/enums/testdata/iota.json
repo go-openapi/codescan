@@ -11,7 +11,11 @@
         1,
         2
       ],
-      "x-go-enum-desc": "0 Sunday is the first day.\n1 Monday is the second day.\n2 Tuesday is the third day.",
+      "x-go-enum-desc": [
+        "Sunday is the first day.",
+        "Monday is the second day.",
+        "Tuesday is the third day."
+      ],
       "x-go-name": "Day"
     }
   },

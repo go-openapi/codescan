@@ -142,7 +142,10 @@
                 1,
                 2
               ],
-              "x-go-enum-desc": "1 EnumLow is the low member.\n2 EnumHigh is the high member."
+              "x-go-enum-desc": [
+                "EnumLow is the low member.",
+                "EnumHigh is the high member."
+              ]
             }
           }
         ],
@@ -518,7 +521,10 @@
             1,
             2
           ],
-          "x-go-enum-desc": "1 EnumLow is the low member.\n2 EnumHigh is the high member."
+          "x-go-enum-desc": [
+            "EnumLow is the low member.",
+            "EnumHigh is the high member."
+          ]
         },
         {
           "type": "string",
@@ -632,7 +638,10 @@
             1,
             2
           ],
-          "x-go-enum-desc": "1 EnumLow is the low member.\n2 EnumHigh is the high member.",
+          "x-go-enum-desc": [
+            "EnumLow is the low member.",
+            "EnumHigh is the high member."
+          ],
           "x-go-name": "Enum"
         },
         "errAl": {

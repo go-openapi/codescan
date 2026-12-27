@@ -218,6 +218,8 @@ func (s *Builder) buildFromDecl(schema *oaispec.Schema) error {
 			// PkgForType misses.
 			if pkg, hasSource := s.Decl.EnumSourcePkg(); hasSource {
 				if s.classifierNamedBasic(s.Decl.Comments(), pkg, tpe, ut, defTgt) {
+					resolvers.AddEnumNames(&schema.VendorExtensible, defTgt.enumDocs, s.skipExtensions)
+
 					return nil
 				}
 			}

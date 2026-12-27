@@ -10,7 +10,10 @@
         8,
         16
       ],
-      "x-go-enum-desc": "8 LevelLow is the floor.\n16 LevelHigh doubles it.",
+      "x-go-enum-desc": [
+        "LevelLow is the floor.",
+        "LevelHigh doubles it."
+      ],
       "x-go-name": "Level"
     }
   },

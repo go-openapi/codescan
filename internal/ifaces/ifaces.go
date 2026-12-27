@@ -36,8 +36,17 @@ type SwaggerTypable interface {
 	Level() int
 	AddExtension(key string, value any)
 	WithEnum(values ...any)
-	WithEnumDescription(desc string)
+	WithEnumDocs(docs EnumDocs)
 	In() string
+}
+
+// EnumDocs describes the values of a swagger:enum type.
+//
+// The three slices have the same length: Names and Comments have one entry per entry of Values.
+type EnumDocs struct {
+	Values   []any
+	Names    []string // names of the Go constants
+	Comments []string // comments of the Go constants, empty for a constant without a comment
 }
 
 // ValidationBuilder is a write target for Swagger validation constraints.

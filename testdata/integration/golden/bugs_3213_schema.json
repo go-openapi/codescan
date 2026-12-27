@@ -24,7 +24,6 @@
             "on",
             "off"
           ],
-          "x-go-enum-desc": "on StatusOn\noff StatusOff",
           "x-go-name": "Status"
         }
       },

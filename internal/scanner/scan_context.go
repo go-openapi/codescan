@@ -1198,37 +1198,25 @@ func (s *ScanCtx) FindComments(pkg *packages.Package, name string) (*ast.Comment
 	return nil, false
 }
 
-// FindEnumValues returns the enum values, per-value descriptions and per-value source positions for
-// the constants typed enumName, plus ok.
-//
-// The positions are parallel to the values (one token.Pos per value, the const identifier) and feed
-// the cross-ref /…/enum/{i} anchors; callers that don't need them ignore the third result.
-func (s *ScanCtx) FindEnumValues(pkg *packages.Package, enumName string) (list []any, descList []string, posList []token.Pos, _ bool) {
+// FindEnumValues returns the constants of type enumName that pkg declares, in the order of the source:
+// file by file, sorted by name, then from top to bottom.
+func (s *ScanCtx) FindEnumValues(pkg *packages.Package, enumName string) []EnumMember {
+	var members []EnumMember
+
 	for _, f := range pkg.Syntax {
 		for _, d := range f.Decls {
 			gd, ok := d.(*ast.GenDecl)
-			if !ok {
-				continue
-			}
-
-			if gd.Tok != token.CONST {
+			if !ok || gd.Tok != token.CONST {
 				continue
 			}
 
 			for _, spec := range gd.Specs {
-				values, descriptions, positions := s.findEnumValue(pkg, spec, enumName)
-				if len(values) == 0 {
-					continue
-				}
-
-				list = append(list, values...)
-				descList = append(descList, descriptions...)
-				posList = append(posList, positions...)
+				members = append(members, s.findEnumMembers(pkg, gd, spec, enumName)...)
 			}
 		}
 	}
 
-	return list, descList, posList, true
+	return members
 }
 
 // SourcelessPackage reports whether a package's types arrived without its source, and why.
@@ -1363,11 +1351,10 @@ func (s *ScanCtx) findDecl(
 	return nil, false
 }
 
-// findEnumValue extracts one (value, description) row per name declared by a const spec whose type
-// is enumName.
+// findEnumMembers returns one member per name that spec, a constant of decl, declares with the type enumName.
 //
-// For a multi-name spec like `const A, B T = "a", "b"` it emits two rows — A↔"a" and B↔"b" —
-// each sharing the spec's doc comment.
+// For a multi-name spec like `const A, B T = "a", "b"` it returns two members, A with "a" and B with "b".
+// Both have the comment of the spec.
 //
 // Membership is decided per NAME, from the type the type-checker assigned to that constant, not
 // from the spec's syntactic type: inside an `iota` block only the first spec carries a type at all,
@@ -1379,14 +1366,13 @@ func (s *ScanCtx) findDecl(
 //
 // See [§enum-values](./README.md#enum-values) — why the values come from go/types and what the
 // degraded reading can still see.
-func (s *ScanCtx) findEnumValue(pkg *packages.Package, spec ast.Spec, enumName string) (values []any, descriptions []string, positions []token.Pos) {
+func (s *ScanCtx) findEnumMembers(pkg *packages.Package, decl *ast.GenDecl, spec ast.Spec, enumName string) []EnumMember {
 	vs, ok := spec.(*ast.ValueSpec)
 	if !ok {
-		return nil, nil, nil
+		return nil
 	}
 
-	docSuffix := buildEnumDocSuffix(vs.Doc, vs.Names)
-
+	var members []EnumMember
 	for i, nameIdent := range vs.Names {
 		if nameIdent.Name == "_" {
 			continue // a blank constant skips a value: no code can refer to it
@@ -1397,16 +1383,15 @@ func (s *ScanCtx) findEnumValue(pkg *packages.Package, spec ast.Spec, enumName s
 			continue
 		}
 
-		var desc strings.Builder
-		fmt.Fprintf(&desc, "%v %s", value, nameIdent.Name)
-		desc.WriteString(docSuffix)
-
-		values = append(values, value)
-		descriptions = append(descriptions, desc.String())
-		positions = append(positions, nameIdent.Pos())
+		members = append(members, EnumMember{
+			Value:   value,
+			Name:    nameIdent.Name,
+			Comment: enumMemberComment(decl, vs),
+			Pos:     nameIdent.Pos(),
+		})
 	}
 
-	return values, descriptions, positions
+	return members
 }
 
 // enumMemberValue resolves the value of the i-th name declared by a const spec, when that constant
@@ -1474,68 +1459,6 @@ func isNamedType(tpe types.Type, pkgPath, name string) bool {
 	obj := named.Obj()
 
 	return obj.Name() == name && obj.Pkg() != nil && obj.Pkg().Path() == pkgPath
-}
-
-// buildEnumDocSuffix renders the shared doc comment as " <line1> <line2>..." (with a leading single
-// space, keeping the per-line leading whitespace that survives TrimPrefix("//")), or the empty
-// string if there is no doc.
-//
-// If the first non-empty doc line begins with one of the spec's names (idiomatic godoc convention:
-// "Identifier does X"), that leading identifier is stripped so it does not duplicate the name
-// already present in the row.
-func buildEnumDocSuffix(doc *ast.CommentGroup, names []*ast.Ident) string {
-	if doc == nil || len(doc.List) == 0 {
-		return ""
-	}
-
-	var b strings.Builder
-	b.WriteString(" ")
-
-	stripped := false
-	for i, line := range doc.List {
-		if line.Text == "" {
-			continue
-		}
-
-		text := strings.TrimPrefix(line.Text, "//")
-		if !stripped {
-			text = stripLeadingName(text, names)
-			stripped = true
-		}
-		b.WriteString(text)
-
-		if i < len(doc.List)-1 {
-			b.WriteString(" ")
-		}
-	}
-
-	return b.String()
-}
-
-// stripLeadingName removes a leading identifier from text when that identifier matches one of the
-// provided names.
-//
-// Used to drop the godoc convention prefix ("Identifier does X") from an enum value's doc comment
-// so the identifier is not printed twice in the rendered description row.
-//
-// On match, the original leading whitespace (from TrimPrefix("//")) is also dropped so the caller's
-// single-space separator is not compounded into a double-space gap between the row's name and the
-// remaining prose.
-func stripLeadingName(text string, names []*ast.Ident) string {
-	trimmed := strings.TrimLeft(text, " \t")
-
-	word, rest, found := strings.Cut(trimmed, " ")
-	if !found || word == "" {
-		return text
-	}
-
-	for _, n := range names {
-		if n.Name == word {
-			return rest
-		}
-	}
-
-	return text
 }
 
 func sliceToSet(names []string) map[string]bool {

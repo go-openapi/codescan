@@ -60,8 +60,8 @@ general `swagger:model ⇒ definition + $ref` rule.
 ## swagger:enum
 
 `swagger:enum <name>` collects the type's `const` values. When a model field
-references the type, the property carries the `enum` array and an
-`x-go-enum-desc` extension built from the per-value doc comments. (The enum type
+references the type, the property carries the `enum` array and the comments of the constants in
+`x-go-enum-desc`. (The enum type
 is reachable, and so emitted, only because a model field points at it.) A bare
 `swagger:enum` on the type declaration works too — the name is inferred.
 

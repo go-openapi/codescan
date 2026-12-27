@@ -17,7 +17,11 @@
             ],
             "type": "integer",
             "format": "int8",
-            "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+            "x-go-enum-desc": [
+              "PanLeft pans to the left.",
+              "NoPan holds the current position.",
+              "PanRight pans to the right."
+            ],
             "x-go-name": "Requested",
             "description": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
             "name": "requested",
@@ -47,7 +51,11 @@
             ],
             "type": "integer",
             "format": "int8",
-            "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+            "x-go-enum-desc": [
+              "PanLeft pans to the left.",
+              "NoPan holds the current position.",
+              "PanRight pans to the right."
+            ],
             "x-go-name": "Pan",
             "description": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
             "name": "pan",
@@ -62,7 +70,11 @@
             ],
             "type": "integer",
             "format": "int8",
-            "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+            "x-go-enum-desc": [
+              "PanLeft pans to the left.",
+              "NoPan holds the current position.",
+              "PanRight pans to the right."
+            ],
             "x-go-name": "Preferred",
             "description": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
             "name": "preferred",
@@ -76,7 +88,11 @@
             ],
             "type": "integer",
             "format": "int8",
-            "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+            "x-go-enum-desc": [
+              "PanLeft pans to the left.",
+              "NoPan holds the current position.",
+              "PanRight pans to the right."
+            ],
             "x-go-name": "Fallback",
             "description": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
             "name": "fallback",
@@ -85,6 +101,11 @@
           {
             "type": "array",
             "items": {
+              "x-go-enum-desc": [
+                "PanLeft pans to the left.",
+                "NoPan holds the current position.",
+                "PanRight pans to the right."
+              ],
               "enum": [
                 -1,
                 0,
@@ -122,7 +143,11 @@
               0,
               1
             ],
-            "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right."
+            "x-go-enum-desc": [
+              "PanLeft pans to the left.",
+              "NoPan holds the current position.",
+              "PanRight pans to the right."
+            ]
           },
           "x-go-name": "Available"
         },
@@ -135,7 +160,11 @@
             0,
             1
           ],
-          "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+          "x-go-enum-desc": [
+            "PanLeft pans to the left.",
+            "NoPan holds the current position.",
+            "PanRight pans to the right."
+          ],
           "x-go-name": "Current"
         }
       },
@@ -157,11 +186,20 @@
           ],
           "type": "integer",
           "format": "int8",
-          "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right."
+          "x-go-enum-desc": [
+            "PanLeft pans to the left.",
+            "NoPan holds the current position.",
+            "PanRight pans to the right."
+          ]
         },
         "rejected": {
           "type": "array",
           "items": {
+            "x-go-enum-desc": [
+              "PanLeft pans to the left.",
+              "NoPan holds the current position.",
+              "PanRight pans to the right."
+            ],
             "enum": [
               -1,
               0,

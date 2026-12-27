@@ -299,9 +299,10 @@ and is what `internal/scanner/README.md#loader` cites for its figures.
     recompose a resolved doc-link to the schema's final exposed name. Touches only
     godoc-derived prose, never `swagger:title`/`swagger:description` overrides. See
     the `godoclink` package.
-  - `SkipEnumDescriptions` — opt-in (default false): keep the per-enum-value
-    const-name mapping on the `x-go-enum-desc` extension only, instead of also
-    appending it to the authored description. go-swagger#2922.
+  - `SkipEnumDescriptions` — opt-in (default false): keep the enum values,
+    constant names and comments out of the authored description. The comments stay in
+    `x-go-enum-desc` (one entry per value). The names stay in `x-go-enum-varnames`, which only
+    the definition of a `swagger:model` enum has. go-swagger#2922.
   - `EmitXGoType` — opt-in (default false): stamp `x-go-type` (`<pkg path>.<type>`)
     on every emitted definition, alongside `x-go-name`/`x-go-package`. Under the
     `SkipExtensions` umbrella. go-swagger#2924.

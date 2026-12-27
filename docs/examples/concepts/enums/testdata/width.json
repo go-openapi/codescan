@@ -11,7 +11,11 @@
         -1.5,
         1.5
       ],
-      "x-go-enum-desc": "0 ZoomNone is the neutral step.\n-1.5 ZoomOut steps back.\n1.5 ZoomIn steps in.",
+      "x-go-enum-desc": [
+        "ZoomNone is the neutral step.",
+        "ZoomOut steps back.",
+        "ZoomIn steps in."
+      ],
       "x-go-name": "Zoom"
     }
   },

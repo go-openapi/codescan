@@ -5,6 +5,7 @@ package scanner
 
 import (
 	"go/ast"
+	"go/parser"
 	"go/token"
 	"go/types"
 	"os"
@@ -405,47 +406,27 @@ func TestScanCtx_FindEnumValues(t *testing.T) {
 	require.True(t, ok)
 
 	t.Run("finds enum values for Status type", func(t *testing.T) {
-		list, descList, _, ok := sctx.FindEnumValues(pkg, "Status")
-		assert.True(t, ok)
-		require.Len(t, list, 3) // available, pending, sold
-		require.Len(t, descList, 3)
+		members := sctx.FindEnumValues(pkg, "Status")
+		require.Len(t, members, 3)
 
-		// Verify the string values were extracted.
-		assert.EqualT(t, "available", list[0])
-		assert.EqualT(t, "pending", list[1])
-		assert.EqualT(t, "sold", list[2])
-
-		// Descriptions should contain the literal value and the constant name.
-		for _, desc := range descList {
-			assert.True(t, desc != "", "description should not be empty")
+		assert.Equal(t, []any{"available", "pending", "sold"}, memberValues(members))
+		for _, member := range members {
+			assert.NotEmpty(t, member.Name)
+			assert.True(t, member.Pos.IsValid())
 		}
 	})
 
 	t.Run("finds enum values for Priority type with doc comments", func(t *testing.T) {
-		list, descList, _, ok := sctx.FindEnumValues(pkg, "Priority")
-		assert.True(t, ok)
-		require.Len(t, list, 2) // PriorityLow=1, PriorityHigh=2
-		require.Len(t, descList, 2)
+		members := sctx.FindEnumValues(pkg, "Priority")
+		require.Len(t, members, 2)
 
-		// Verify int values were extracted.
-		v0, ok0 := list[0].(int64)
-		require.True(t, ok0, "expected int64 value, got %T", list[0])
-		assert.EqualT(t, int64(1), v0)
-
-		v1, ok1 := list[1].(int64)
-		require.True(t, ok1, "expected int64 value, got %T", list[1])
-		assert.EqualT(t, int64(2), v1)
-
-		// Description for PriorityLow should contain the doc comment text.
-		// It has a multi-line doc comment ("// low priority\n// items are handled last").
-		assert.True(t, len(descList[0]) > 0, "description should contain doc comment text")
+		assert.Equal(t, []any{int64(1), int64(2)}, memberValues(members))
+		assert.EqualT(t, "PriorityLow", members[0].Name)
+		assert.EqualT(t, "low priority\nitems are handled last", members[0].Comment)
 	})
 
 	t.Run("non-matching enum name returns empty", func(t *testing.T) {
-		list, descList, _, ok := sctx.FindEnumValues(pkg, "NonExistentEnum")
-		assert.True(t, ok) // always returns true
-		assert.Empty(t, list)
-		assert.Empty(t, descList)
+		assert.Empty(t, sctx.FindEnumValues(pkg, "NonExistentEnum"))
 	})
 }
 
@@ -456,10 +437,16 @@ func TestScanCtx_FindEnumValues_NoConsts(t *testing.T) {
 	pkg, ok := sctx.PkgForPath("github.com/go-openapi/codescan/testdata/goparsing/classification/models")
 	require.True(t, ok)
 
-	list, descList, _, ok := sctx.FindEnumValues(pkg, "User")
-	assert.True(t, ok)
-	assert.Empty(t, list)
-	assert.Empty(t, descList)
+	assert.Empty(t, sctx.FindEnumValues(pkg, "User"))
+}
+
+func memberValues(members []EnumMember) []any {
+	values := make([]any, 0, len(members))
+	for _, member := range members {
+		values = append(values, member.Value)
+	}
+
+	return values
 }
 
 func TestNewScanCtx_WithBuildTags(t *testing.T) {
@@ -627,23 +614,22 @@ func TestSameSourceFile(t *testing.T) {
 	})
 }
 
-func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
+func TestScanCtx_findEnumMembers_EdgeCases(t *testing.T) {
 	sctx := &ScanCtx{}
+	group := &ast.GenDecl{Tok: token.CONST, Lparen: 1}
 
 	t.Run("non-ValueSpec returns nil", func(t *testing.T) {
 		spec := &ast.ImportSpec{Path: &ast.BasicLit{Value: `"fmt"`}}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Nil(t, values)
-		assert.Nil(t, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Empty(t, members)
 	})
 
 	t.Run("ValueSpec with nil Type returns nil", func(t *testing.T) {
 		spec := &ast.ValueSpec{
 			Names: []*ast.Ident{ast.NewIdent("X")},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Nil(t, values)
-		assert.Nil(t, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Empty(t, members)
 	})
 
 	t.Run("ValueSpec with selector type returns nil", func(t *testing.T) {
@@ -651,9 +637,8 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 			Names: []*ast.Ident{ast.NewIdent("X")},
 			Type:  &ast.SelectorExpr{X: ast.NewIdent("pkg"), Sel: ast.NewIdent("Type")},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Nil(t, values)
-		assert.Nil(t, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Empty(t, members)
 	})
 
 	t.Run("ValueSpec with non-matching enum name returns nil", func(t *testing.T) {
@@ -662,9 +647,8 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 			Type:   ast.NewIdent("Bar"),
 			Values: []ast.Expr{&ast.BasicLit{Kind: token.INT, Value: "1"}},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Nil(t, values)
-		assert.Nil(t, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Empty(t, members)
 	})
 
 	t.Run("ValueSpec with no values returns nil", func(t *testing.T) {
@@ -672,9 +656,8 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 			Names: []*ast.Ident{ast.NewIdent("X")},
 			Type:  ast.NewIdent("Foo"),
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Nil(t, values)
-		assert.Nil(t, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Empty(t, members)
 	})
 
 	t.Run("ValueSpec with non-BasicLit value skips that position", func(t *testing.T) {
@@ -683,9 +666,8 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 			Type:   ast.NewIdent("Foo"),
 			Values: []ast.Expr{ast.NewIdent("someFunc")},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Empty(t, values)
-		assert.Empty(t, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Empty(t, members)
 	})
 
 	t.Run("ValueSpec with signed numeric values keeps the sign", func(t *testing.T) {
@@ -699,9 +681,8 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 				&ast.UnaryExpr{Op: token.SUB, X: &ast.BasicLit{Kind: token.FLOAT, Value: "0.5"}},
 			},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Equal(t, []any{int64(-1), int64(2), -0.5}, values)
-		assert.Equal(t, []string{"-1 X", "2 Y", "-0.5 Z"}, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Equal(t, []any{int64(-1), int64(2), -0.5}, memberValues(members))
 	})
 
 	t.Run("ValueSpec with a non-numeric unary value skips that position", func(t *testing.T) {
@@ -715,9 +696,8 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 				&ast.UnaryExpr{Op: token.SUB, X: &ast.BasicLit{Kind: token.STRING, Value: `"a"`}},
 			},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Empty(t, values)
-		assert.Empty(t, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Empty(t, members)
 	})
 
 	t.Run("ValueSpec with non-decimal integer values resolves the base", func(t *testing.T) {
@@ -730,8 +710,8 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 				&ast.BasicLit{Kind: token.INT, Value: "1_000"},
 			},
 		}
-		values, _, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Equal(t, []any{int64(42), int64(42), int64(1000)}, values)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Equal(t, []any{int64(42), int64(42), int64(1000)}, memberValues(members))
 	})
 
 	t.Run("ValueSpec with names/values parity mismatch returns nil", func(t *testing.T) {
@@ -742,9 +722,8 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 			Type:   ast.NewIdent("Foo"),
 			Values: []ast.Expr{&ast.BasicLit{Kind: token.INT, Value: "42"}},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		assert.Nil(t, values)
-		assert.Nil(t, descs)
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Empty(t, members)
 	})
 
 	t.Run("ValueSpec with multi-name pair emits one row per name/value", func(t *testing.T) {
@@ -759,94 +738,74 @@ func TestScanCtx_findEnumValue_EdgeCases(t *testing.T) {
 				List: []*ast.Comment{{Text: "// shared doc"}},
 			},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		require.Len(t, values, 2)
-		require.Len(t, descs, 2)
-		assert.EqualT(t, "a", values[0])
-		assert.EqualT(t, "b", values[1])
-		assert.EqualT(t, "a A  shared doc", descs[0])
-		assert.EqualT(t, "b B  shared doc", descs[1])
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Equal(t, []EnumMember{
+			{Value: "a", Name: "A", Comment: "shared doc"},
+			{Value: "b", Name: "B", Comment: "shared doc"},
+		}, members)
 	})
 
-	t.Run("ValueSpec with single name preserves legacy description shape", func(t *testing.T) {
+	t.Run("a blank constant is not a member", func(t *testing.T) {
 		spec := &ast.ValueSpec{
-			Names:  []*ast.Ident{ast.NewIdent("X")},
-			Type:   ast.NewIdent("Foo"),
-			Values: []ast.Expr{&ast.BasicLit{Kind: token.STRING, Value: `"hello"`}},
-			Doc: &ast.CommentGroup{
-				List: []*ast.Comment{
-					{Text: "// first line"},
-					{Text: "// second line"},
-				},
-			},
-		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		require.Len(t, values, 1)
-		require.Len(t, descs, 1)
-		assert.EqualT(t, "hello", values[0])
-		assert.EqualT(t, "hello X  first line  second line", descs[0])
-	})
-
-	t.Run("ValueSpec strips godoc leading identifier on single-name spec", func(t *testing.T) {
-		spec := &ast.ValueSpec{
-			Names:  []*ast.Ident{ast.NewIdent("PriorityLow")},
-			Type:   ast.NewIdent("Foo"),
-			Values: []ast.Expr{&ast.BasicLit{Kind: token.STRING, Value: `"low"`}},
-			Doc: &ast.CommentGroup{
-				List: []*ast.Comment{{Text: "// PriorityLow is a low-priority level."}},
-			},
-		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		require.Len(t, values, 1)
-		assert.EqualT(t, "low PriorityLow is a low-priority level.", descs[0])
-	})
-
-	t.Run("ValueSpec strips leading identifier matching any name in multi-name spec", func(t *testing.T) {
-		spec := &ast.ValueSpec{
-			Names: []*ast.Ident{ast.NewIdent("ChannelEmail"), ast.NewIdent("ChannelSMS")},
+			Names: []*ast.Ident{ast.NewIdent("_"), ast.NewIdent("B")},
 			Type:  ast.NewIdent("Foo"),
 			Values: []ast.Expr{
-				&ast.BasicLit{Kind: token.STRING, Value: `"email"`},
-				&ast.BasicLit{Kind: token.STRING, Value: `"sms"`},
-			},
-			Doc: &ast.CommentGroup{
-				List: []*ast.Comment{{Text: "// ChannelEmail and ChannelSMS share a single spec."}},
+				&ast.BasicLit{Kind: token.INT, Value: "0"},
+				&ast.BasicLit{Kind: token.INT, Value: "1"},
 			},
 		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		require.Len(t, values, 2)
-		// Both rows strip leading "ChannelEmail" because it matches one of the names.
-		assert.EqualT(t, "email ChannelEmail and ChannelSMS share a single spec.", descs[0])
-		assert.EqualT(t, "sms ChannelSMS and ChannelSMS share a single spec.", descs[1])
+		members := sctx.findEnumMembers(nil, group, spec, "Foo")
+		assert.Equal(t, []EnumMember{{Value: int64(1), Name: "B"}}, members)
 	})
+}
 
-	t.Run("ValueSpec keeps doc unchanged when leading word is not a name", func(t *testing.T) {
-		spec := &ast.ValueSpec{
-			Names:  []*ast.Ident{ast.NewIdent("X")},
-			Type:   ast.NewIdent("Foo"),
-			Values: []ast.Expr{&ast.BasicLit{Kind: token.STRING, Value: `"x"`}},
-			Doc: &ast.CommentGroup{
-				List: []*ast.Comment{{Text: "// The x value."}},
-			},
-		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		require.Len(t, values, 1)
-		assert.EqualT(t, "x X  The x value.", descs[0])
-	})
+func TestEnumMemberComment(t *testing.T) {
+	const source = `package p
 
-	t.Run("ValueSpec with no doc comment yields bare row", func(t *testing.T) {
-		spec := &ast.ValueSpec{
-			Names:  []*ast.Ident{ast.NewIdent("X")},
-			Type:   ast.NewIdent("Foo"),
-			Values: []ast.Expr{&ast.BasicLit{Kind: token.INT, Value: "7"}},
-		}
-		values, descs, _ := sctx.findEnumValue(nil, spec, "Foo")
-		require.Len(t, values, 1)
-		intVal, ok := values[0].(int64)
+// Group doc.
+const (
+	// A has a doc comment.
+	//
+	// On two paragraphs.
+	A = 1 // unused trailing comment
+
+	B = 2 // B has a trailing comment.
+
+	C = 3
+
+	//nolint:revive // a directive is not a comment
+	D = 4 // D has a directive.
+
+	/* E has a block comment. */
+	E = 5
+)
+
+// F is alone.
+const F = 6
+`
+	expected := map[string]string{
+		"A": "A has a doc comment.\n\nOn two paragraphs.",
+		"B": "B has a trailing comment.",
+		"C": "",
+		"D": "D has a directive.",
+		"E": "E has a block comment.",
+		"F": "F is alone.",
+	}
+
+	file, err := parser.ParseFile(token.NewFileSet(), "p.go", source, parser.ParseComments)
+	require.NoError(t, err)
+
+	actual := make(map[string]string, len(expected))
+	for _, d := range file.Decls {
+		decl, ok := d.(*ast.GenDecl)
 		require.True(t, ok)
-		assert.EqualT(t, int64(7), intVal)
-		assert.EqualT(t, "7 X", descs[0])
-	})
+		for _, spec := range decl.Specs {
+			vs, ok := spec.(*ast.ValueSpec)
+			require.True(t, ok)
+			actual[vs.Names[0].Name] = enumMemberComment(decl, vs)
+		}
+	}
+	assert.Equal(t, expected, actual)
 }
 
 func TestSliceToSet(t *testing.T) {

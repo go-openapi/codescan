@@ -129,7 +129,7 @@ func New(cfg *codescan.Options) Overlay {
 			},
 			{groupDocs, "AfterDeclComments", "annotations inside or after a decl", &cfg.AfterDeclComments, nil},
 			{groupDocs, "CleanGoDoc", "strip godoc-only syntax from prose", &cfg.CleanGoDoc, nil},
-			{groupDocs, "SkipEnumDescriptions", "enum names only on x-go-enum-desc", &cfg.SkipEnumDescriptions, nil},
+			{groupDocs, "SkipEnumDescriptions", "enum values left out of descriptions", &cfg.SkipEnumDescriptions, nil},
 
 			// Types & extensions.
 			{groupTypes, "SetXNullableForPointers", "pointer fields get x-nullable", &cfg.SetXNullableForPointers, nil},

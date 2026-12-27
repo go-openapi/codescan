@@ -43,11 +43,13 @@ See [Enumerations]({{% relref "/tutorials/enumerations" %}}).
 
 - **Without `swagger:model`** (the default): the values are applied
   **inline on each model field that references the type** — the property
-  gets an `enum` array plus an `x-go-enum-desc` extension carrying the
-  per-value godoc descriptions in `<value> <doc-text>` shape. The enum
-  type itself is not a standalone definition.
+  gets an `enum` array and an `x-go-enum-desc` extension with the comments of
+  the constants: one entry per value, in the order of `enum`.
+  `x-go-enum-desc` is left out when no constant has a comment. The enum
+  type itself is not a standalone definition, so the spec has no
+  `x-go-enum-varnames` for it.
 - **With `swagger:model`**: the enum becomes a **first-class definition**
-  carrying the `enum` array (+ `x-go-enum-desc`), and referencing fields
+  carrying the `enum` array and both extensions, and referencing fields
   point at it via `$ref` — the general `swagger:model ⇒ definition + $ref`
   rule applied to enums.
 
@@ -77,23 +79,22 @@ are equivalent.
 
 [Schema-context keywords]({{% relref "/maintainers/keywords/schema-validations-and-decorators#schema-decorators" %}}). The
 `enum:` keyword can ALSO be used inline on the type doc to force a value
-set; when present, it overrides the const-derived values and the
-`x-go-enum-desc` is recomputed (or dropped) accordingly.
+set; when present, it overrides the const-derived values, and
+`x-go-enum-varnames` and `x-go-enum-desc` are dropped.
 
 ## Example
 
 A named type marked `swagger:enum` with `const` values, referenced by a
 model field, lands the values on that property (not on a standalone
-definition) together with the `x-go-enum-desc` extension:
+definition) together with both extensions:
 
 {{< example
     go="concepts/models/models.go" goregion="enum"
     json="concepts/models/testdata/enum.json" >}}
 
-By default the const→value mapping is folded into the property's
-`description` **and** duplicated in `x-go-enum-desc`. Set the scanner
-option `SkipEnumDescriptions: true` to keep the authored prose as the
-description; the mapping then rides `x-go-enum-desc` only. See
+By default the values, names and comments are also appended to the property's
+`description`. Set the scanner option `SkipEnumDescriptions: true` to keep the
+authored prose as the description. See
 [Vendor extensions]({{% relref "vendor-extensions" %}}).
 
 **Full example.** `testdata/enhancements/enum-overrides/types.go`.

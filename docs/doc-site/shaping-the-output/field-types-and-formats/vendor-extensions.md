@@ -55,11 +55,14 @@ extensions it rides the `SkipExtensions` umbrella — set `SkipExtensions` and n
 
 ## Enum descriptions
 
-A `swagger:enum` type backed by Go `const` declarations folds the const→value
-mapping into the field's `description` **and** duplicates it in the
-`x-go-enum-desc` extension. When the prose already says everything you want, the
-folded mapping is noise. `Options.SkipEnumDescriptions` keeps the authored prose
-as the description; the mapping then rides `x-go-enum-desc` only:
+A `swagger:enum` type lists the comments of its Go constants in `x-go-enum-desc`,
+with one entry per value. When the type is also a `swagger:model`, its definition
+lists the names of the constants in `x-go-enum-varnames`.
+
+A field that inlines the enum has the names and comments appended to its
+`description`. Set `Options.SkipEnumDescriptions` to keep the authored prose as
+the description. The names of an enum without `swagger:model` are then left out
+of the spec:
 
 ```go
 codescan.Run(&codescan.Options{
@@ -70,7 +73,7 @@ codescan.Run(&codescan.Options{
 ```
 
 This knob is independent of `SkipExtensions`: set both to drop the mapping
-everywhere (no description folding, no `x-go-enum-desc`).
+everywhere (no lines in the description, no `x-go-enum-varnames`, no `x-go-enum-desc`).
 
 ## Authoring `x-*` on parameters and headers
 

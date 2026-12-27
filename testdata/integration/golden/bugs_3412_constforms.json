@@ -14,7 +14,6 @@
             0,
             120
           ],
-          "x-go-enum-desc": "0 ByteNUL\n120 ByteX",
           "x-go-name": "Byte"
         },
         "label": {
@@ -24,7 +23,6 @@
             "raw",
             "a\tb"
           ],
-          "x-go-enum-desc": "raw LabelRaw\na\tb LabelEscaped",
           "x-go-name": "Label"
         },
         "letter": {
@@ -35,7 +33,6 @@
             97,
             9
           ],
-          "x-go-enum-desc": "97 LetterA\n9 LetterTab",
           "x-go-name": "Letter"
         },
         "level": {
@@ -46,7 +43,6 @@
             8,
             16
           ],
-          "x-go-enum-desc": "8 LevelLow\n16 LevelHigh",
           "x-go-name": "Level"
         },
         "toggle": {
@@ -56,7 +52,6 @@
             true,
             false
           ],
-          "x-go-enum-desc": "true ToggleOn\nfalse ToggleOff",
           "x-go-name": "Toggle"
         },
         "weekday": {
@@ -68,7 +63,6 @@
             1,
             2
           ],
-          "x-go-enum-desc": "0 Sunday\n1 Monday\n2 Tuesday",
           "x-go-name": "Weekday"
         }
       },

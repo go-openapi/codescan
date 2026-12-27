@@ -11,7 +11,11 @@
         0,
         1
       ],
-      "x-go-enum-desc": "-1 PanLeft pans to the left.\n0 NoPan holds the current position.\n1 PanRight pans to the right.",
+      "x-go-enum-desc": [
+        "PanLeft pans to the left.",
+        "NoPan holds the current position.",
+        "PanRight pans to the right."
+      ],
       "x-go-name": "Pan"
     }
   },

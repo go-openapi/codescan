@@ -4,7 +4,6 @@
 package integration_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/go-openapi/codescan"
@@ -20,18 +19,15 @@ import (
 // pollution superfluous.
 //
 // Fix (decided with the maintainer): the Options knob SkipEnumDescriptions.
-//   - default (false): mapping appended to the description AND exposed via
-//     x-go-enum-desc — backward-compatible.
-//   - true: the description is left as the authored prose; the mapping rides
-//     x-go-enum-desc only.
+//   - default (false): mapping appended to the description.
+//   - true: the description is left as the authored prose; the names are not in the
+//     spec, because x-go-enum-varnames needs a swagger:model enum.
+//
+// The constants of this fixture have no comment, so x-go-enum-desc is absent.
 //
 // Response headers are the third OAS2 SimpleSchema target.
-// They now carry x-go-enum-desc like the other two: go-openapi/spec >= v0.22.6 emits the embedded
-// VendorExtensible from Header.MarshalJSON (go-openapi/spec#277), where earlier versions dropped
-// it.
-//
 // Headers never folded the mapping into their description, so SkipEnumDescriptions does not change
-// them — the extension is present in both modes and the description stays the authored prose.
+// them: the description stays the authored prose.
 // A latent double-nesting bug (enum: [[FIRST, SECOND]]) in responseTypable.WithEnum was fixed
 // alongside, so the values emit correctly.
 func TestCoverage_Bug2922(t *testing.T) {
@@ -50,16 +46,13 @@ func TestCoverage_Bug2922(t *testing.T) {
 		prop := doc.Definitions["GetEnumTestResponse"].Properties["testEnumInBody"]
 		assert.Contains(t, prop.Description, enumMapping,
 			"default behaviour: the const mapping is folded into the schema description")
-		assert.Contains(t, prop.Extensions, "x-go-enum-desc")
 
 		// Non-body parameter (in: query).
 		param := queryParam(t, doc, "testEnumInQueryParam")
 		assert.Contains(t, param.Description, enumMapping,
 			"default behaviour: the const mapping is folded into the parameter description")
-		assert.Contains(t, param.Extensions, "x-go-enum-desc")
 
-		// Response header (in: header): flat enum, prose description, and the const mapping rides
-		// x-go-enum-desc (spec >= v0.22.6 marshals it).
+		// Response header (in: header): flat enum and prose description.
 		assertEnumHeader(t, doc)
 
 		scantest.CompareOrDumpJSON(t, doc, "bugs_2922_schema.json")
@@ -80,21 +73,15 @@ func TestCoverage_Bug2922(t *testing.T) {
 		assert.Equal(t, "The description of the test enum in the response body", prop.Description)
 		assert.NotContains(t, prop.Description, enumMapping,
 			"SkipEnumDescriptions: the const mapping must NOT pollute the schema description")
-		schemaEnumDesc, ok := prop.Extensions.GetString("x-go-enum-desc")
-		assert.True(t, ok, "the mapping must still ride x-go-enum-desc on the schema property")
-		assert.True(t, strings.Contains(schemaEnumDesc, enumMapping))
 
 		// Non-body parameter (in: query): authored prose preserved verbatim.
 		param := queryParam(t, doc, "testEnumInQueryParam")
 		assert.Equal(t, "The description of the test enum param", param.Description)
 		assert.NotContains(t, param.Description, enumMapping,
 			"SkipEnumDescriptions: the const mapping must NOT pollute the parameter description")
-		paramEnumDesc, ok := param.Extensions.GetString("x-go-enum-desc")
-		assert.True(t, ok, "the mapping must still ride x-go-enum-desc on the parameter")
-		assert.True(t, strings.Contains(paramEnumDesc, enumMapping))
 
 		// Response header (in: header): identical to default mode — the knob does not touch headers
-		// (they never folded into the description), so x-go-enum-desc is present here too.
+		// (they never folded into the description).
 		assertEnumHeader(t, doc)
 
 		scantest.CompareOrDumpJSON(t, doc, "bugs_2922_skip_enum_desc_schema.json")
@@ -117,8 +104,7 @@ func queryParam(t *testing.T, doc *spec.Swagger, name string) spec.Parameter {
 }
 
 // assertEnumHeader checks the X-Test-Enum header of the enumHeaderResponse swagger:response: the
-// enum values are a flat list (not double-nested), the description is the authored prose, and the
-// const mapping rides along on x-go-enum-desc (spec >= v0.22.6 marshals header vendor extensions).
+// enum values are a flat list (not double-nested) and the description is the authored prose.
 //
 // The behaviour is identical regardless of SkipEnumDescriptions, because headers never fold the
 // mapping into the description.
@@ -132,7 +118,4 @@ func assertEnumHeader(t *testing.T, doc *spec.Swagger) {
 	assert.Equal(t, []any{"FIRST", "SECOND"}, hdr.Enum,
 		"header enum must be a flat value list, not double-nested")
 	assert.Equal(t, "The description of the enum header", hdr.Description)
-	headerEnumDesc, ok := hdr.Extensions.GetString("x-go-enum-desc")
-	assert.True(t, ok, "the const mapping must ride x-go-enum-desc on the response header")
-	assert.Equal(t, "FIRST TestEnumFirst\nSECOND TestEnumSecond", headerEnumDesc)
 }

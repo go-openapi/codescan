@@ -12,6 +12,7 @@ import (
 	"github.com/go-openapi/codescan/internal/builders/handlers"
 	"github.com/go-openapi/codescan/internal/builders/resolvers"
 	"github.com/go-openapi/codescan/internal/builders/validations"
+	"github.com/go-openapi/codescan/internal/ifaces"
 	"github.com/go-openapi/codescan/internal/parsers/grammar"
 	"github.com/go-openapi/codescan/internal/scanner"
 	"github.com/go-openapi/codescan/internal/scanner/classify"
@@ -89,8 +90,7 @@ func (s *Builder) applyDeclCommentBlock(schema *oaispec.Schema) (skip bool) {
 
 	schema.Title = s.CleanGoDocSelf(block.PreambleTitle())
 	description := s.CleanGoDocSelf(block.PreambleDescription())
-	// swagger:title / swagger:description overrides replace the godoc-derived title / description
-	// (enum value docs are still appended below).
+	// swagger:title / swagger:description overrides replace the godoc-derived title / description.
 	// Overrides are author-written and never passed through CleanGoDoc.
 	titleOv, descOv := s.overridesFor(s.Decl.Comments())
 	if titleOv.Present {
@@ -99,7 +99,7 @@ func (s *Builder) applyDeclCommentBlock(schema *oaispec.Schema) (skip bool) {
 	if descOv.Present {
 		description = descOv.Value
 	}
-	schema.Description = resolvers.AppendEnumDesc(description, schema.Extensions, s.Ctx.SkipEnumDescriptions())
+	schema.Description = description
 
 	// `deprecated: true` or a godoc-style "Deprecated:" paragraph marks the model deprecated
 	// (go-swagger#3138).
@@ -123,7 +123,9 @@ func (s *Builder) applyDeclCommentBlock(schema *oaispec.Schema) (skip bool) {
 // When the field is a $ref to a named type and field-level sibling keywords are present, rewrites
 // ps into an allOf compound: `{allOf: [{$ref: X}, {sibling overrides}]}` — JSON-Schema-draft-4
 // semantics so the override is preserved without dropping siblings of the $ref.
-func (s *Builder) applyBlockToField(afld *ast.Field, enclosing *oaispec.Schema, ps *oaispec.Schema, name string) {
+//
+// enumDocs describes the values of ps when its type is a swagger:enum type. They are appended to the description.
+func (s *Builder) applyBlockToField(afld *ast.Field, enclosing *oaispec.Schema, ps *oaispec.Schema, name string, enumDocs ifaces.EnumDocs) {
 	block := s.ParseBlock(afld.Doc)
 	titleOv, descOv := s.overridesFor(afld.Doc)
 
@@ -136,7 +138,7 @@ func (s *Builder) applyBlockToField(afld *ast.Field, enclosing *oaispec.Schema, 
 	if descOv.Present {
 		description = descOv.Value
 	}
-	ps.Description = resolvers.AppendEnumDesc(description, ps.Extensions, s.Ctx.SkipEnumDescriptions())
+	ps.Description = description
 	if titleOv.Present {
 		ps.Title = titleOv.Value
 	}
@@ -148,6 +150,11 @@ func (s *Builder) applyBlockToField(afld *ast.Field, enclosing *oaispec.Schema, 
 	}
 
 	handlers.DispatchSchemaLevel0(block, enclosing, ps, name, s.RecordDiagnostic, s.schemaOpts())
+
+	// After the dispatch, because an `enum:` keyword replaces the values that enumDocs describes.
+	if !s.Ctx.SkipEnumDescriptions() {
+		ps.Description = resolvers.AppendEnumDocs(ps.Description, ps.Enum, enumDocs)
+	}
 
 	// additionalProperties: <spec> field keyword.
 	// Applied after the type-derived dispatch so it complements an inline object, overrides a map's

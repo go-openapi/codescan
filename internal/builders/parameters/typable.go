@@ -11,8 +11,9 @@ import (
 )
 
 type paramTypable struct {
-	param   *oaispec.Parameter
-	skipExt bool
+	param    *oaispec.Parameter
+	skipExt  bool
+	enumDocs *ifaces.EnumDocs // set by WithEnumDocs
 }
 
 func (pt paramTypable) In() string { return pt.param.In }
@@ -38,7 +39,7 @@ func (pt paramTypable) Items() ifaces.SwaggerTypable { //nolint:ireturn // polym
 		pt.param.Items = new(oaispec.Items)
 	}
 	pt.param.Type = "array"
-	return resolvers.NewItemsTypable(pt.param.Items, 1, pt.param.In)
+	return resolvers.NewItemsTypable(pt.param.Items, 1, pt.param.In, pt.skipExt)
 }
 
 func (pt paramTypable) Schema() *oaispec.Schema {
@@ -63,11 +64,13 @@ func (pt paramTypable) WithEnum(values ...any) {
 	pt.param.WithEnum(values...)
 }
 
-func (pt paramTypable) WithEnumDescription(desc string) {
-	if desc == "" {
+// WithEnumDocs adds the comments of the enum constants to the parameter, and records docs for its description.
+func (pt paramTypable) WithEnumDocs(docs ifaces.EnumDocs) {
+	if pt.skipExt {
 		return
 	}
-	resolvers.AddExtension(&pt.param.VendorExtensible, resolvers.ExtEnumDesc, desc, pt.skipExt)
+	resolvers.AddEnumComments(&pt.param.VendorExtensible, docs, pt.skipExt)
+	*pt.enumDocs = docs
 }
 
 // SimpleSchemaShape satisfies schema.SimpleSchemaProbe.

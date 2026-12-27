@@ -682,7 +682,8 @@ func (p *Builder) processParamField(fld *types.Var, decl *scanner.EntityDecl, se
 
 	ps := seen[name]
 	ps.In = in
-	var pty ifaces.SwaggerTypable = paramTypable{&ps, p.Ctx.SkipExtensions()}
+	var enumDocs ifaces.EnumDocs
+	var pty ifaces.SwaggerTypable = paramTypable{&ps, p.Ctx.SkipExtensions(), &enumDocs}
 	if in == inBody {
 		pty = schema.NewTypable(pty.Schema(), 0, p.Ctx.SkipExtensions())
 	}
@@ -724,7 +725,7 @@ func (p *Builder) processParamField(fld *types.Var, decl *scanner.EntityDecl, se
 	}
 
 	_, fieldSetRequired := p.ParseBlock(afld.Doc).GetBool(grammar.KwRequired)
-	if err := p.applyBlockToField(afld, &ps); err != nil {
+	if err := p.applyBlockToField(afld, &ps, enumDocs); err != nil {
 		return "", err
 	}
 	if ps.In == "path" {

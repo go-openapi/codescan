@@ -79,6 +79,16 @@
             "description": "The grades to keep, from a shorter list.",
             "name": "narrowedItems",
             "in": "query"
+          },
+          {
+            "enum": [
+              "spring",
+              "autumn"
+            ],
+            "type": "string",
+            "description": "The session.",
+            "name": "session",
+            "in": "query"
           }
         ],
         "responses": {
@@ -152,6 +162,26 @@
             "mid",
             "a-low"
           ]
+        }
+      }
+    },
+    "Session": {
+      "type": "string",
+      "title": "Session is an enum with its own definition: only this definition lists the names of the constants.",
+      "enum": [
+        "spring",
+        "autumn"
+      ]
+    },
+    "SessionPlan": {
+      "type": "object",
+      "title": "SessionPlan refers to the definition of Session.",
+      "properties": {
+        "first": {
+          "$ref": "#/definitions/Session"
+        },
+        "second": {
+          "$ref": "#/definitions/Session"
         }
       }
     }

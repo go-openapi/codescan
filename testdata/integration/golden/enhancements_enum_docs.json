@@ -10,14 +10,18 @@
       ],
       "properties": {
         "channel": {
-          "description": "The delivery channel.\nemail ChannelEmail and ChannelSMS share a single spec.\nsms ChannelSMS and ChannelSMS share a single spec.\npush ChannelPush is the push notification channel.",
+          "description": "The delivery channel.\nemail ChannelEmail and ChannelSMS share a single spec.\nsms ChannelSMS ChannelEmail and ChannelSMS share a single spec.\npush ChannelPush is the push notification channel.",
           "type": "string",
           "enum": [
             "email",
             "sms",
             "push"
           ],
-          "x-go-enum-desc": "email ChannelEmail and ChannelSMS share a single spec.\nsms ChannelSMS and ChannelSMS share a single spec.\npush ChannelPush is the push notification channel.",
+          "x-go-enum-desc": [
+            "ChannelEmail and ChannelSMS share a single spec.",
+            "ChannelEmail and ChannelSMS share a single spec.",
+            "ChannelPush is the push notification channel."
+          ],
           "x-go-name": "Channel"
         },
         "id": {
@@ -33,7 +37,11 @@
             "medium",
             "high"
           ],
-          "x-go-enum-desc": "low PriorityLow is a low-priority level.\nmedium PriorityMed is a medium-priority level.\nhigh PriorityHigh is a high-priority level.",
+          "x-go-enum-desc": [
+            "PriorityLow is a low-priority level.",
+            "PriorityMed is a medium-priority level.",
+            "PriorityHigh is a high-priority level."
+          ],
           "x-go-name": "Priority"
         }
       },

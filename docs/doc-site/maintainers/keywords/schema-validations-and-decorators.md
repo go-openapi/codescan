@@ -171,10 +171,9 @@ a multi-line `-` list. Each element is coerced against the resolved type; maps t
 
 For string enums driven by Go `const`s the
 [`swagger:enum`]({{% relref "/maintainers/annotations/swagger-enum" %}}) annotation is
-more idiomatic — it picks up the constant names + godoc and produces
-`x-go-enum-desc`. The `enum:` keyword is the manual override. (Set
-`SkipEnumDescriptions: true` to keep the const→value mapping on `x-go-enum-desc` only,
-out of the description.)
+more idiomatic — it lists the comments of the constants in `x-go-enum-desc` and,
+for a `swagger:model`, their names in `x-go-enum-varnames`. The `enum:` keyword is the manual override. (Set
+`SkipEnumDescriptions: true` to keep the names and comments out of the description.)
 
 Do not confuse the two: the **annotation** collects members from a Go `const` block
 and types them from the declared Go type; the **keyword** takes the members you write

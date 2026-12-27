@@ -77,14 +77,13 @@ func (sv SchemaValidations) SetUnique(val bool) { sv.current.UniqueItems = val }
 func (sv SchemaValidations) SetDefault(val any) { sv.current.Default = val }
 func (sv SchemaValidations) SetExample(val any) { sv.current.Example = val }
 
-// SetEnum writes the parsed enum onto the schema and strips any inherited x-go-enum-desc that the
-// field-level override has made stale — see [§stale-enum-desc](./README.md#stale-enum-desc).
+// SetEnum writes the parsed enum onto the schema, and drops the comments of the values it replaces: see [§stale-enum-desc](./README.md#stale-enum-desc).
 func (sv SchemaValidations) SetEnum(val string) {
 	var typ string
 	if len(sv.current.Type) > 0 {
 		typ = sv.current.Type[0]
 	}
-	sv.current.Description = resolvers.DropEnumDesc(sv.current.Description, sv.current.Extensions)
+	delete(sv.current.Extensions, resolvers.ExtEnumDesc)
 	sv.current.Enum = validations.ParseEnumValues(val, typ, sv.current.Format)
 }
 
