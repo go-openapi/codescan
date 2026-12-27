@@ -1,0 +1,178 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/items": {
+      "get": {
+        "tags": [
+          "items"
+        ],
+        "operationId": "listItems",
+        "parameters": [
+          {
+            "enum": [
+              "red",
+              "green"
+            ],
+            "type": "string",
+            "x-go-name": "Color",
+            "description": "The color.",
+            "name": "color",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                1,
+                2
+              ],
+              "type": "integer",
+              "format": "int8"
+            },
+            "x-go-name": "Sizes",
+            "description": "The sizes.",
+            "name": "sizes",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/itemsResponse"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Color": {
+      "type": "string",
+      "title": "Color is a definition, with the keyword after swagger:enum.",
+      "enum": [
+        "red",
+        "green"
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/enum-keyword"
+    },
+    "Item": {
+      "type": "object",
+      "title": "Item uses all the enum types.",
+      "properties": {
+        "color": {
+          "$ref": "#/definitions/Color"
+        },
+        "named": {
+          "$ref": "#/definitions/Named"
+        },
+        "open": {
+          "description": "The open value.",
+          "type": "string",
+          "enum": [
+            "a, b",
+            "c"
+          ],
+          "x-go-name": "Open"
+        },
+        "ownSize": {
+          "description": "The size, from the keyword of the field.",
+          "type": "integer",
+          "format": "int8",
+          "enum": [
+            7
+          ],
+          "x-go-name": "OwnSize"
+        },
+        "rank": {
+          "description": "The rank.",
+          "type": "integer",
+          "format": "int64",
+          "enum": [
+            1,
+            3
+          ],
+          "x-go-name": "Rank"
+        },
+        "shade": {
+          "$ref": "#/definitions/Shade"
+        },
+        "size": {
+          "description": "The size.",
+          "type": "integer",
+          "format": "int8",
+          "enum": [
+            1,
+            2
+          ],
+          "x-go-name": "Size"
+        },
+        "sizes": {
+          "description": "The sizes.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int8",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "x-go-name": "Sizes"
+        },
+        "step": {
+          "description": "The step.\n1 StepFirst is the first step.",
+          "type": "integer",
+          "format": "int64",
+          "enum": [
+            1
+          ],
+          "x-go-enum-desc": [
+            "StepFirst is the first step."
+          ],
+          "x-go-name": "Step"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/enum-keyword"
+    },
+    "Named": {
+      "type": "string",
+      "title": "Named has names and comments from the author.",
+      "enum": [
+        "one",
+        "two"
+      ],
+      "x-go-enum-desc": [
+        "The first.",
+        "The second."
+      ],
+      "x-go-enum-varnames": [
+        "First",
+        "Second"
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/enum-keyword"
+    },
+    "Shade": {
+      "type": "string",
+      "title": "Shade is a definition, with the keyword before swagger:enum.",
+      "maxLength": 5,
+      "enum": [
+        "dark"
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/enum-keyword"
+    }
+  },
+  "responses": {
+    "itemsResponse": {
+      "description": "ItemsResponse has an enum header.",
+      "headers": {
+        "X-Size": {
+          "enum": [
+            1,
+            2
+          ],
+          "type": "integer",
+          "format": "int8",
+          "description": "The size."
+        }
+      }
+    }
+  }
+}

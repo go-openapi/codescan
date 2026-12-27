@@ -1989,6 +1989,30 @@ SimpleSchema targets that means the full set — `in: path` /
 and response headers including their `items` — all carry the
 members with the declared `type` / `format`.
 
+### <a id="enum-keyword"></a>The `enum:` keyword wins over the constants
+
+When the comment of a `swagger:enum` type has an `enum:` keyword, `applyEnum`
+writes its values instead of the constants. They take the declared type as well,
+so `enum: 1, 2` on an `int8` enum has integer values. The schema gets no
+`x-go-enum-varnames` and no `x-go-enum-desc`, which describe the constants.
+
+`applyEnum` looks for the keyword in every block of the comment. A keyword
+belongs to the annotation above it, so its block changes with the order of
+`swagger:model`, `swagger:enum` and `enum:`.
+
+`applyEnum` applies the keyword itself, for two reasons:
+
+- a type without `swagger:model` is inlined, and the comment of the type is not
+  dispatched on the fields, parameters and headers that inline it;
+- `buildFromDecl` dispatches the comment of a definition before it builds the
+  type, so the constants would replace the values of the keyword.
+
+A value that does not fit the declared type is dropped with a warning. When no
+value is left, the constants are used.
+
+Lists of `x-go-enum-varnames` and `x-go-enum-desc` that the author writes under
+`Extensions:` are kept too.
+
 ### The underlying type is not always the whole answer
 
 "Declared type" means the declaration, not `Underlying()`. The two
@@ -2224,5 +2248,5 @@ type's values) or dropped with a Hint (when it narrows to *different* ones) is a
 design call that belongs with the enum feature, not with this package: see
 `.claude/plans/features/enum-richer-values.md` §1.2b.
 
-The stripping itself lives in `resolvers.DropEnumDocs`,
-which is where either resolution would land.
+The stripping itself lives in the `SetEnum` methods: see
+[§stale-enum-desc](../handlers/README.md#stale-enum-desc).

@@ -27,18 +27,18 @@ const (
 
 // AddEnumNames adds the names of the enum constants to ve: see [ExtEnumVarNames].
 //
-// It does nothing when docs has no names, or when skip is true.
+// It does nothing when docs has no names, when ve already has a list from the author, or when skip is true.
 func AddEnumNames(ve *oaispec.VendorExtensible, docs ifaces.EnumDocs, skip bool) {
-	if len(docs.Names) > 0 {
+	if _, isAuthored := ve.Extensions[ExtEnumVarNames]; !isAuthored && len(docs.Names) > 0 {
 		AddExtension(ve, ExtEnumVarNames, toAnySlice(docs.Names), skip)
 	}
 }
 
 // AddEnumComments adds the comments of the enum constants to ve: see [ExtEnumDesc].
 //
-// It does nothing when all comments are empty, or when skip is true.
+// It does nothing when all comments are empty, when ve already has a list from the author, or when skip is true.
 func AddEnumComments(ve *oaispec.VendorExtensible, docs ifaces.EnumDocs, skip bool) {
-	if strings.Join(docs.Comments, "") != "" {
+	if _, isAuthored := ve.Extensions[ExtEnumDesc]; !isAuthored && strings.Join(docs.Comments, "") != "" {
 		AddExtension(ve, ExtEnumDesc, toAnySlice(docs.Comments), skip)
 	}
 }
