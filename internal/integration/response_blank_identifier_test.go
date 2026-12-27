@@ -68,3 +68,47 @@ func TestBlankIdentifier(t *testing.T) {
 
 	scantest.CompareOrDumpJSON(t, doc, "enhancements_blank_identifier.json")
 }
+
+// TestFunctionScopedResponse declares responses inside functions, under names that other declarations also use.
+func TestFunctionScopedResponse(t *testing.T) {
+	const source = `package demo
+
+// swagger:model
+type Item struct { Code int }
+
+// swagger:model
+type Order struct { ID string }
+
+// A package-level type.
+type resp struct { Count int }
+
+func first() {
+	// swagger:response First
+	type resp Item
+}
+
+func second() {
+	// swagger:response Second
+	type resp Order
+}
+`
+	doc, err := codescan.Run(&codescan.Options{
+		Packages:   []string{"."},
+		WorkDir:    ".",
+		ScanModels: true,
+		FS:         demoFS(source),
+	})
+	require.NoError(t, err)
+
+	require.NotNil(t, doc.Responses["First"].Schema)
+	require.NotNil(t, doc.Responses["Second"].Schema)
+	assertIsRef(t, doc.Responses["First"].Schema, "#/definitions/Item")
+	assertIsRef(t, doc.Responses["Second"].Schema, "#/definitions/Order")
+}
+
+func demoFS(source string) fstest.MapFS {
+	return fstest.MapFS{
+		"go.mod":  &fstest.MapFile{Data: []byte("module example.com/demo\n\ngo 1.25.0\n")},
+		"demo.go": &fstest.MapFile{Data: []byte(source)},
+	}
+}
