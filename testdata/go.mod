@@ -3,8 +3,8 @@ module github.com/go-openapi/codescan/testdata
 go 1.26.0
 
 require (
-	github.com/go-openapi/runtime v0.35.0
-	github.com/go-openapi/strfmt v0.28.1
+	github.com/go-openapi/runtime v0.36.0
+	github.com/go-openapi/strfmt v0.28.2
 	github.com/go-swagger/scan-repo-boundary v0.0.0-20180623220736-973b3573c013
 )
 

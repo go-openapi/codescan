@@ -12,7 +12,7 @@ require (
 	github.com/go-openapi/core/json/lexers/yaml-lexer v0.0.5
 	github.com/go-openapi/go-yaml v0.0.8
 	github.com/go-openapi/loads v0.27.0
-	github.com/go-openapi/strfmt v0.28.1
+	github.com/go-openapi/strfmt v0.28.2
 	github.com/go-openapi/swag/conv v0.31.0
 	github.com/go-openapi/testify/v2 v2.9.1
 	github.com/go-openapi/validate v1.1.0
