@@ -41,6 +41,10 @@ type Builder struct {
 	// [§embed-depth](./README.md#embed-depth).
 	embedDepth int
 
+	// dissolving lists the named types being built inline, outermost first.
+	// dissolveNamed reads it to stop on a recursive type.
+	dissolving []*types.Named
+
 	// embedInherited carries a `required:` annotation on an embedded field down to the properties it
 	// promotes (go-swagger#2701).
 	//
@@ -574,7 +578,7 @@ func (s *Builder) buildNamedType(titpe *types.Named, target ifaces.SwaggerTypabl
 	//
 	// See [§dissolve-named](./README.md#dissolve-named).
 	if s.Decl.IsAlias() || (titpe.TypeArgs() != nil && titpe.TypeArgs().Len() > 0) {
-		return s.buildFromType(titpe.Underlying(), target)
+		return s.dissolveNamed(titpe, target)
 	}
 
 	// The shape-aware half of the classifier cascade, shared with the composition arm
@@ -620,6 +624,35 @@ func (s *Builder) buildNamedType(titpe *types.Named, target ifaces.SwaggerTypabl
 		s.warnUnsupportedGoType("buildNamedType", utitpe)
 		return nil
 	}
+}
+
+// dissolveNamed builds titpe inline from its underlying type.
+//
+// A recursive type, such as `type Node[T any] struct{ Next *Node[T] }`, has no finite inline form and no definition
+// to $ref. The recursion stops at the first repeated type, which is emitted as a bare object with a warning.
+func (s *Builder) dissolveNamed(titpe *types.Named, target ifaces.SwaggerTypable) error {
+	for _, outer := range s.dissolving {
+		if !types.Identical(outer, titpe) {
+			continue
+		}
+
+		s.RecordDiagnostic(grammar.Warnf(
+			s.Ctx.PosOf(titpe.Obj().Pos()),
+			grammar.CodeUnsupportedGoType,
+			"%s is recursive and has no definition to reference; the nested occurrence is emitted without its properties",
+			titpe.String(),
+		))
+		if _, isStruct := titpe.Underlying().(*types.Struct); isStruct && !s.simpleSchema {
+			target.Typed("object", "")
+		}
+
+		return nil
+	}
+
+	s.dissolving = append(s.dissolving, titpe)
+	defer func() { s.dissolving = s.dissolving[:len(s.dissolving)-1] }()
+
+	return s.buildFromType(titpe.Underlying(), target)
 }
 
 // buildNamedArrayLike is the unified Array/Slice arm.

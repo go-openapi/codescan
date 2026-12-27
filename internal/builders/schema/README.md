@@ -153,6 +153,11 @@ declaration (`GenericSlice[T any] []T`) has one. Unwrapping to
 
 Fixture: `testdata/enhancements/generic-instantiation/`.
 
+`dissolveNamed` stops at the first repeated type. A recursive generic such
+as `type Node[T any] struct{ Next *Node[T] }` has no definition to `$ref`,
+so the nested occurrence is emitted as a bare `{type: object}` with a
+`CodeUnsupportedGoType` warning. Fixture: `testdata/enhancements/generic-recursion/`.
+
 ---
 
 ## <a id="special-types"></a>§special-types — `applyStdlibSpecials`, `applySpecialType`, the two UUID recognizers
