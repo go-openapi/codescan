@@ -7,7 +7,7 @@ module github.com/go-openapi/codescan/docs/examples
 go 1.26.0
 
 require (
-	github.com/go-openapi/codescan v0.36.10
+	github.com/go-openapi/codescan v0.37.0
 	github.com/go-openapi/spec v1.0.5
 	github.com/go-openapi/strfmt v0.29.0
 	github.com/go-openapi/testify/v2 v2.9.1
