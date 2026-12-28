@@ -66,6 +66,11 @@ func (pt ItemsTypable) SimpleSchemaShape() *oaispec.SimpleSchema {
 	return &pt.items.SimpleSchema
 }
 
+// SimpleValidations returns the validations next to [ItemsTypable.SimpleSchemaShape].
+func (pt ItemsTypable) SimpleValidations() *oaispec.CommonValidations {
+	return &pt.items.CommonValidations
+}
+
 // HasRef satisfies schema.SimpleSchemaProbe.
 //
 // SimpleSchema forbids a $ref, including on array items: a named object element ([]Ele under in:

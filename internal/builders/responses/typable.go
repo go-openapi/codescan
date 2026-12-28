@@ -109,6 +109,11 @@ func (ht responseTypable) SimpleSchemaShape() *oaispec.SimpleSchema {
 	return &ht.header.SimpleSchema
 }
 
+// SimpleValidations returns the validations of the header.
+func (ht responseTypable) SimpleValidations() *oaispec.CommonValidations {
+	return &ht.header.CommonValidations
+}
+
 // HasRef satisfies schema.SimpleSchemaProbe.
 //
 // True when a non-body SetRef attempt was recorded — the exit validator emits CodeUnsupportedInSimpleSchema.

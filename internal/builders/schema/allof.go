@@ -325,15 +325,21 @@ func (s *Builder) buildNamedAllOf(ftpe *types.Named, schema *oaispec.Schema) err
 		decl.Comments(), tgt, ftpe, s.Ctx.PosOf(tio.Pos()),
 	); handled {
 		if recurse {
-			return s.buildFromType(ftpe.Underlying(), tgt)
+			if err := s.buildFromType(ftpe.Underlying(), tgt); err != nil {
+				return err
+			}
 		}
+		s.applyInlinedKeywords(decl.Comments(), tgt)
 
 		return nil
 	}
 	if handled, recurse := s.applyNamedShapeClassifier(decl.Comments(), ftpe, tgt); handled {
 		if recurse != nil {
-			return recurse()
+			if err := recurse(); err != nil {
+				return err
+			}
 		}
+		s.applyInlinedKeywords(decl.Comments(), tgt)
 
 		return nil
 	}

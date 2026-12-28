@@ -85,7 +85,12 @@ func (s *Builder) applyFieldCarrier(c fieldCarrier, target *oaispec.Schema, name
 
 	ps := target.Properties[c.name]
 	tgt := NewTypable(&ps, 0, s.skipExtensions)
-	if err := s.buildFromType(c.propType, tgt); err != nil {
+	// A field that replaces the type does not take the keywords of that type.
+	outer := s.skipInlinedKeywords
+	s.skipInlinedKeywords = c.isString || c.fd.StrfmtName != "" || c.fd.TypeOverride != ""
+	err := s.buildFromType(c.propType, tgt)
+	s.skipInlinedKeywords = outer
+	if err != nil {
 		return err
 	}
 	if c.isString {

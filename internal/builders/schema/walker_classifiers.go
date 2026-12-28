@@ -69,6 +69,8 @@ func (s *Builder) classifierTextMarshal(tpe types.Type, tgt ifaces.SwaggerTypabl
 
 	if name, ok := s.findAnnotationArg(decl.Comments(), grammar.AnnStrfmt); ok {
 		tgt.Typed("string", name)
+		s.applyInlinedKeywords(decl.Comments(), tgt)
+
 		return true
 	}
 

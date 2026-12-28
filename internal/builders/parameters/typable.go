@@ -80,6 +80,11 @@ func (pt paramTypable) SimpleSchemaShape() *oaispec.SimpleSchema {
 	return &pt.param.SimpleSchema
 }
 
+// SimpleValidations returns the validations of the parameter.
+func (pt paramTypable) SimpleValidations() *oaispec.CommonValidations {
+	return &pt.param.CommonValidations
+}
+
 // HasRef satisfies schema.SimpleSchemaProbe.
 //
 // SimpleSchema forbids $ref; a non-empty Ref signals a violation.

@@ -1,0 +1,665 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/item": {
+      "get": {
+        "operationId": "getItem",
+        "parameters": [
+          {
+            "maxLength": 10,
+            "minLength": 2,
+            "type": "string",
+            "format": "code",
+            "example": "abc",
+            "x-origin": "iso",
+            "name": "code",
+            "in": "query"
+          },
+          {
+            "maxLength": 4,
+            "minLength": 2,
+            "type": "string",
+            "format": "code",
+            "example": "abc",
+            "x-origin": "iso",
+            "name": "ownLength",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "date",
+            "name": "ownFormat",
+            "in": "query"
+          },
+          {
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer",
+            "default": 8080,
+            "name": "port",
+            "in": "query"
+          },
+          {
+            "enum": [
+              "cm",
+              "mm"
+            ],
+            "type": "string",
+            "name": "unit",
+            "in": "query"
+          },
+          {
+            "maximum": 2,
+            "enum": [
+              1,
+              2
+            ],
+            "type": "integer",
+            "format": "int64",
+            "default": 1,
+            "name": "level",
+            "in": "query"
+          },
+          {
+            "maximum": 100,
+            "type": "integer",
+            "format": "int64",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "maxLength": 7,
+            "type": "string",
+            "format": "code",
+            "name": "alias",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "x-origin": "iso",
+              "maxLength": 10,
+              "minLength": 2,
+              "type": "string",
+              "format": "code",
+              "example": "abc"
+            },
+            "name": "codes",
+            "in": "query"
+          },
+          {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "name": "emails",
+            "in": "query"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "code",
+                "maxLength": 10,
+                "minLength": 2,
+                "x-origin": "iso",
+                "example": "abc"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/item"
+          }
+        }
+      }
+    },
+    "/more/{zip}": {
+      "get": {
+        "operationId": "getMore",
+        "parameters": [
+          {
+            "maxLength": 5,
+            "type": "string",
+            "format": "zip",
+            "name": "zip",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "name": "label",
+            "in": "query"
+          },
+          {
+            "maxLength": 15,
+            "type": "string",
+            "name": "bare",
+            "in": "query"
+          },
+          {
+            "maxLength": 8,
+            "type": "string",
+            "format": "code",
+            "name": "old",
+            "in": "query"
+          },
+          {
+            "maxLength": 12,
+            "type": "string",
+            "x-go-type": "github.com/go-openapi/codescan/testdata/enhancements/inlined-type-keywords.Plain",
+            "name": "plain",
+            "in": "query"
+          },
+          {
+            "maxLength": 11,
+            "type": "string",
+            "format": "code",
+            "name": "hidden",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "x-origin": "iso",
+                "maxLength": 10,
+                "minLength": 2,
+                "type": "string",
+                "format": "code",
+                "example": "abc"
+              }
+            },
+            "name": "nested",
+            "in": "query"
+          },
+          {
+            "maxLength": 10,
+            "minLength": 2,
+            "type": "string",
+            "format": "code",
+            "example": "abc",
+            "x-origin": "iso",
+            "name": "tagged",
+            "in": "query"
+          },
+          {
+            "maxLength": 10,
+            "minLength": 2,
+            "type": "string",
+            "format": "code",
+            "example": "abc",
+            "x-origin": "iso",
+            "name": "X-Pointer",
+            "in": "header"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "format": "code",
+                "maxLength": 10,
+                "minLength": 2,
+                "x-origin": "iso",
+                "example": "abc"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/more"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Composed": {
+      "title": "Composed has an inlined allOf member.",
+      "allOf": [
+        {
+          "type": "string",
+          "format": "base",
+          "maxLength": 13
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      ]
+    },
+    "Derived": {
+      "type": "string",
+      "format": "code",
+      "title": "Derived is a definition written over an inlined type: its own keyword wins.",
+      "maxLength": 3,
+      "minLength": 2,
+      "x-origin": "iso",
+      "example": "abc"
+    },
+    "Embedded": {
+      "type": "object",
+      "title": "Embedded promotes its field.",
+      "properties": {
+        "promoted": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "title": "Item uses the types in its properties.",
+      "properties": {
+        "alias": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 7
+        },
+        "byName": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "format": "code",
+            "maxLength": 10,
+            "minLength": 2,
+            "x-origin": "iso",
+            "example": "abc"
+          }
+        },
+        "code": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "code",
+            "maxLength": 10,
+            "minLength": 2,
+            "x-origin": "iso",
+            "example": "abc"
+          }
+        },
+        "emails": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "level": {
+          "type": "integer",
+          "format": "int64",
+          "default": 1,
+          "maximum": 2,
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "limit": {
+          "$ref": "#/definitions/Limit"
+        },
+        "limited": {
+          "description": "Limited has a keyword for its items.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "code",
+            "maxLength": 3,
+            "minLength": 2,
+            "x-origin": "iso",
+            "example": "abc"
+          }
+        },
+        "misfit": {
+          "type": "string",
+          "format": "code"
+        },
+        "ownFormat": {
+          "description": "OwnFormat replaces the format of the type, so the keywords of the type are left out.",
+          "type": "string",
+          "format": "date"
+        },
+        "ownLength": {
+          "description": "OwnLength has its own maximum length.",
+          "type": "string",
+          "format": "code",
+          "maxLength": 4,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        },
+        "ownType": {
+          "description": "OwnType replaces the type.",
+          "type": "boolean"
+        },
+        "pair": {
+          "type": "object",
+          "maxProperties": 2,
+          "properties": {
+            "left": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "right": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        },
+        "pointer": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        },
+        "port": {
+          "type": "integer",
+          "default": 8080,
+          "maximum": 65535,
+          "minimum": 1
+        },
+        "quoted": {
+          "type": "integer",
+          "format": "int64",
+          "default": 1,
+          "maximum": 2,
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "size": {
+          "type": "integer",
+          "format": "int64",
+          "enum": [
+            1
+          ]
+        },
+        "text": {
+          "type": "string",
+          "format": "text",
+          "maxLength": 9
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "cm",
+            "mm"
+          ]
+        }
+      }
+    },
+    "Label": {
+      "type": "string",
+      "title": "Label is an alias with a definition.",
+      "maxLength": 14
+    },
+    "Limit": {
+      "type": "integer",
+      "format": "int64",
+      "title": "Limit has no annotation.",
+      "maximum": 100
+    },
+    "Lookup": {
+      "type": "object",
+      "title": "Lookup has the types as interface methods.",
+      "properties": {
+        "code": {
+          "description": "Code is the code.",
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        },
+        "short": {
+          "description": "Short has its own maximum length.",
+          "type": "string",
+          "format": "code",
+          "maxLength": 4,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        }
+      }
+    },
+    "More": {
+      "type": "object",
+      "title": "More uses the types in its properties.",
+      "properties": {
+        "bare": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "both": {
+          "description": "Both has a tag and a keyword: the keyword wins.",
+          "type": "string",
+          "format": "code",
+          "maxLength": 3,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        },
+        "grid": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "hidden": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 11,
+          "readOnly": true
+        },
+        "inner": {
+          "description": "Inner is anonymous.",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "format": "code",
+              "maxLength": 10,
+              "minLength": 2,
+              "x-origin": "iso",
+              "example": "abc"
+            }
+          }
+        },
+        "label": {
+          "$ref": "#/definitions/Label"
+        },
+        "nested": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "code",
+              "maxLength": 10,
+              "minLength": 2,
+              "x-origin": "iso",
+              "example": "abc"
+            }
+          }
+        },
+        "old": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 8
+        },
+        "plain": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "promoted": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        },
+        "tagged": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "minLength": 2,
+          "x-origin": "iso",
+          "example": "abc"
+        },
+        "zip": {
+          "$ref": "#/definitions/Zip"
+        }
+      }
+    },
+    "Zip": {
+      "type": "string",
+      "format": "zip",
+      "title": "Zip is a definition, inlined in parameters and headers only.",
+      "maxLength": 5
+    }
+  },
+  "responses": {
+    "item": {
+      "description": "Response uses the types in headers.",
+      "schema": {
+        "type": "string",
+        "format": "code",
+        "maxLength": 10,
+        "minLength": 2,
+        "x-origin": "iso",
+        "example": "abc"
+      },
+      "headers": {
+        "X-Code": {
+          "maxLength": 10,
+          "minLength": 2,
+          "type": "string",
+          "format": "code",
+          "example": "abc",
+          "x-origin": "iso"
+        },
+        "X-Codes": {
+          "type": "array",
+          "items": {
+            "x-origin": "iso",
+            "maxLength": 10,
+            "minLength": 2,
+            "type": "string",
+            "format": "code",
+            "example": "abc"
+          }
+        },
+        "X-Level": {
+          "maximum": 2,
+          "enum": [
+            1,
+            2
+          ],
+          "type": "integer",
+          "format": "int64",
+          "default": 1
+        },
+        "X-Limit": {
+          "maximum": 100,
+          "type": "integer",
+          "format": "int64"
+        },
+        "X-Own-Format": {
+          "type": "string",
+          "format": "date"
+        },
+        "X-Own-Length": {
+          "maxLength": 4,
+          "minLength": 2,
+          "type": "string",
+          "format": "code",
+          "example": "abc",
+          "x-origin": "iso"
+        }
+      }
+    },
+    "more": {
+      "description": "MoreResponse uses the types in headers.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "format": "code",
+            "maxLength": 10,
+            "minLength": 2,
+            "x-origin": "iso",
+            "example": "abc"
+          }
+        }
+      },
+      "headers": {
+        "X-Label": {
+          "type": "string"
+        },
+        "X-Nested": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "x-origin": "iso",
+              "maxLength": 10,
+              "minLength": 2,
+              "type": "string",
+              "format": "code",
+              "example": "abc"
+            }
+          }
+        },
+        "X-Old": {
+          "maxLength": 8,
+          "type": "string",
+          "format": "code"
+        },
+        "X-Zip": {
+          "maxLength": 5,
+          "type": "string",
+          "format": "zip"
+        }
+      }
+    }
+  }
+}

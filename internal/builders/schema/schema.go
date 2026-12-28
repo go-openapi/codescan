@@ -45,6 +45,13 @@ type Builder struct {
 	// dissolveNamed reads it to stop on a recursive type.
 	dissolving []*types.Named
 
+	// skipInlinedKeywords is set while building a field that replaces its type, with swagger:strfmt for example.
+	// The keywords of the replaced type do not apply; see applyInlinedKeywords.
+	skipInlinedKeywords bool
+
+	// declSchema is the definition being built by buildFromDecl.
+	declSchema *oaispec.Schema
+
 	// embedInherited carries a `required:` annotation on an embedded field down to the properties it
 	// promotes (go-swagger#2701).
 	//
@@ -166,6 +173,7 @@ func (s *Builder) warnUnsupportedGoType(where string, tpe any) {
 // See [§build-entry](./README.md#build-entry), [§special-types](./README.md#special-types) and
 // [§user-overrides](./README.md#user-overrides).
 func (s *Builder) buildFromDecl(schema *oaispec.Schema) error {
+	s.declSchema = schema
 	if s.applyDeclCommentBlock(schema) {
 		// swagger:ignore short-circuit.
 		return nil
@@ -483,27 +491,17 @@ func (s *Builder) buildAlias(tpe *types.Alias, target ifaces.SwaggerTypable) err
 	}
 
 	if ok && !refModel {
-		// `swagger:type` first, then `swagger:strfmt` — the same precedence the named side applies at
-		// buildNamedType, where classifierNamedTypeOverride runs ahead of the underlying-kind classifiers
-		// and rides a co-present format as an advisory hint.
-		//
-		// ownType is the alias's right-hand side: that is what `inline` should inline.
-		if handled, recurse := s.classifierNamedTypeOverride(
-			decl.Comments(), target, tpe.Rhs(), s.Ctx.PosOf(decl.Pos()),
-		); handled {
-			if recurse {
-				return s.buildFromType(tpe.Rhs(), target)
-			}
-
-			return nil
-		}
-		if s.classifierAliasStrfmt(decl.Comments(), tpe, target) {
-			return nil
+		if handled, err := s.buildAliasOverride(tpe, decl, target); handled || err != nil {
+			return err
 		}
 	}
 
 	if s.Ctx.TransparentAliases() {
-		return s.buildFromType(tpe.Rhs(), target)
+		if !ok {
+			return s.buildFromType(tpe.Rhs(), target)
+		}
+
+		return s.dissolveAlias(tpe, decl, target)
 	}
 
 	if !ok {
@@ -517,9 +515,42 @@ func (s *Builder) buildAlias(tpe *types.Alias, target ifaces.SwaggerTypable) err
 	// per-decl based on intent instead of per-mode.
 	// See [§aliases](./README.md#aliases).
 	if !decl.HasModelAnnotation() {
-		return s.buildFromType(tpe.Rhs(), target)
+		return s.dissolveAlias(tpe, decl, target)
 	}
 	return s.MakeRef(decl, target)
+}
+
+// dissolveAlias builds the right-hand side of an alias in place of the alias, with the keywords of both. Those of the
+// alias win.
+func (s *Builder) dissolveAlias(tpe *types.Alias, decl *scanner.EntityDecl, target ifaces.SwaggerTypable) error {
+	if err := s.buildFromType(tpe.Rhs(), target); err != nil {
+		return err
+	}
+	s.applyInlinedKeywords(decl.Comments(), target)
+
+	return nil
+}
+
+// buildAliasOverride builds an alias from the swagger:type or swagger:strfmt annotation of its declaration, and reports
+// whether there is one.
+func (s *Builder) buildAliasOverride(tpe *types.Alias, decl *scanner.EntityDecl, target ifaces.SwaggerTypable) (handled bool, err error) {
+	// `swagger:type` first, then `swagger:strfmt` — the same precedence the named side applies at
+	// buildNamedType, where classifierNamedTypeOverride runs ahead of the underlying-kind classifiers
+	// and rides a co-present format as an advisory hint.
+	//
+	// ownType is the alias's right-hand side: that is what `inline` should inline.
+	handled, recurse := s.classifierNamedTypeOverride(decl.Comments(), target, tpe.Rhs(), s.Ctx.PosOf(decl.Pos()))
+	if !handled && !s.classifierAliasStrfmt(decl.Comments(), tpe, target) {
+		return false, nil
+	}
+	if recurse {
+		if err := s.buildFromType(tpe.Rhs(), target); err != nil {
+			return true, err
+		}
+	}
+	s.applyInlinedKeywords(decl.Comments(), target)
+
+	return true, nil
 }
 
 // buildNamedType emits the schema for a *types.Named reached as a field/element/embed type.
@@ -554,6 +585,19 @@ func (s *Builder) buildNamedType(titpe *types.Named, target ifaces.SwaggerTypabl
 		cmt = decl.Comments()
 		isModel = decl.HasModelAnnotation()
 	}
+
+	if err := s.buildNamedShape(titpe, cmt, isModel, target); err != nil {
+		return err
+	}
+	s.applyInlinedKeywords(cmt, target)
+
+	return nil
+}
+
+// buildNamedShape writes the type, the format and the enum of titpe, or a $ref to its definition. cmt is the comment
+// of its declaration.
+func (s *Builder) buildNamedShape(titpe *types.Named, cmt *ast.CommentGroup, isModel bool, target ifaces.SwaggerTypable) error {
+	tio := titpe.Obj()
 
 	// refModel: reference this type by $ref instead of inlining the override.
 	// A swagger:model type carrying an override (strfmt/type/enum) publishes its override schema on
