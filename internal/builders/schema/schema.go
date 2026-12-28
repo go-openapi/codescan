@@ -273,11 +273,26 @@ func (s *Builder) buildFromDecl(schema *oaispec.Schema) error {
 		if s.guardDecl(tpe) {
 			return nil
 		}
-		return s.buildDeclAlias(tpe, NewTypable(schema, 0, s.skipExtensions))
+
+		return s.buildAliasDefinition(tpe, schema)
 	default:
 		s.warnUnsupportedGoType("buildFromDecl", tpe)
 		return nil
 	}
+}
+
+// buildAliasDefinition writes the definition of an alias to schema, with the constant names of an enum when the alias has
+// swagger:model.
+func (s *Builder) buildAliasDefinition(tpe *types.Alias, schema *oaispec.Schema) error {
+	target := NewTypable(schema, 0, s.skipExtensions)
+	if err := s.buildDeclAlias(tpe, target); err != nil {
+		return err
+	}
+	if s.Decl.HasModelAnnotation() {
+		resolvers.AddEnumNames(&schema.VendorExtensible, target.enumDocs, s.skipExtensions)
+	}
+
+	return nil
 }
 
 // buildDeclAlias emits the schema for a top-level alias declaration.
@@ -322,23 +337,12 @@ func (s *Builder) buildDeclAlias(tpe *types.Alias, target ifaces.SwaggerTypable)
 	s.Ctx.AddDiscoveredModel(s.Decl)
 	s.AppendPostDecl(s.Decl)
 
-	// Expand: LHS gets a structural definition mirroring the underlying. tpe.Rhs() peels one alias
-	// layer; tpe.Underlying() peels through aliases AND named types to the structural form.
+	// Expand: the definition of the alias has the full schema of its right-hand side.
+	//
+	// The right-hand side is built as it is written, not as its Underlying(), which would drop the annotations of a
+	// named type and the canonical form of time.Time, error and json.RawMessage.
 	if !s.Ctx.RefAliases() {
-		// Consult the stdlib recognizers before walking Underlying().
-		//
-		// Without this, aliases of stdlib-special types (time.Time, error, json.RawMessage, any) lose
-		// their canonical shape: the structural walk produces {type:object} for time.Time and
-		// {type:array, items:{integer,uint8}} for json.RawMessage instead of {type:string,
-		// format:date-time} and the open "any JSON" idiom respectively.
-		//
-		// The TransparentAliases path at line 156 already gets this right via buildFromType(rhs); Expand
-		// needs the same recognizer call before its Underlying fallthrough.
-		if obj := rhsTypeName(rhs); obj != nil &&
-			ApplyStdlibSpecials(obj, target, s.skipExtensions) {
-			return nil
-		}
-		return s.buildFromType(tpe.Underlying(), target)
+		return s.buildInline(rhs, target)
 	}
 
 	// $ref to the RHS's target.
@@ -451,12 +455,27 @@ func (s *Builder) buildFromType(tpe types.Type, target ifaces.SwaggerTypable) er
 
 // buildAlias emits a schema for an alias reached as a field/element type (not a top-level decl).
 //
-// TransparentAliases dissolves the alias indirection; otherwise emit a $ref.
+// An alias with swagger:model becomes a $ref to its definition. Any other alias is dissolved: its right-hand side is built
+// in its place. TransparentAliases dissolves every alias, and so do parameters and headers, which cannot have a $ref.
 //
 // # Details
 //
 // See [§aliases](./README.md#aliases).
 func (s *Builder) buildAlias(tpe *types.Alias, target ifaces.SwaggerTypable) error {
+	return s.buildAliasAs(tpe, target, s.simpleSchema || s.Ctx.TransparentAliases())
+}
+
+// buildInline builds tpe like buildFromType, but dissolves an alias even when it has a definition.
+func (s *Builder) buildInline(tpe types.Type, target ifaces.SwaggerTypable) error {
+	if alias, ok := tpe.(*types.Alias); ok {
+		return s.buildAliasAs(alias, target, true)
+	}
+
+	return s.buildFromType(tpe, target)
+}
+
+// buildAliasAs builds an alias. When inline is true, it dissolves the alias and the aliases of its right-hand side.
+func (s *Builder) buildAliasAs(tpe *types.Alias, target ifaces.SwaggerTypable, inline bool) error {
 	if resolvers.UnsupportedBuiltinType(tpe) {
 		s.warnUnsupportedGoType("buildAlias", tpe)
 		return nil
@@ -479,10 +498,7 @@ func (s *Builder) buildAlias(tpe *types.Alias, target ifaces.SwaggerTypable) err
 
 	// refModel mirrors buildNamedType's gate: a swagger:model alias publishes its override on its OWN
 	// definition (buildDeclAlias) and is referenced here, so the inline classifier is skipped.
-	//
-	// Not under SimpleSchema, where $ref is illegal in OAS v2 and the override must inline; and not
-	// under TransparentAliases, which never emits the $ref this defers to.
-	refModel := ok && decl.HasModelAnnotation() && !s.simpleSchema && !s.Ctx.TransparentAliases()
+	refModel := ok && decl.HasModelAnnotation() && !inline
 
 	if ok {
 		// `swagger:enum` on an alias is unfixable rather than merely unimplemented — report it wherever
@@ -496,12 +512,15 @@ func (s *Builder) buildAlias(tpe *types.Alias, target ifaces.SwaggerTypable) err
 		}
 	}
 
-	if s.Ctx.TransparentAliases() {
-		if !ok {
-			return s.buildFromType(tpe.Rhs(), target)
+	if inline {
+		if err := s.buildInline(tpe.Rhs(), target); err != nil {
+			return err
+		}
+		if ok {
+			s.applyInlinedKeywords(decl.Comments(), target)
 		}
 
-		return s.dissolveAlias(tpe, decl, target)
+		return nil
 	}
 
 	if !ok {
@@ -511,8 +530,8 @@ func (s *Builder) buildAlias(tpe *types.Alias, target ifaces.SwaggerTypable) err
 	// The annotation is the user's opt-in to exposing the alias as a first-class spec entity; without
 	// it the aliasing is a Go implementation detail and the spec carries the underlying name.
 	//
-	// Matches the dissolve already performed under TransparentAliases at line 313, but applied
-	// per-decl based on intent instead of per-mode.
+	// Matches the dissolve already performed under TransparentAliases, but applied per-decl based on
+	// intent instead of per-mode.
 	// See [§aliases](./README.md#aliases).
 	if !decl.HasModelAnnotation() {
 		return s.dissolveAlias(tpe, decl, target)
@@ -607,7 +626,14 @@ func (s *Builder) buildNamedShape(titpe *types.Named, cmt *ast.CommentGroup, isM
 	// BUT only in full-schema mode: under SimpleSchema (non-body params / response headers) a $ref is
 	// illegal in OAS v2, so the override must still inline even for a swagger:model type.
 	// Without swagger:model an override type inlines everywhere, as before.
-	refModel := isModel && !s.simpleSchema
+	//
+	// Nor is there a $ref when the type is dissolved, because there is no source-level TypeSpec to $ref:
+	//   - outer decl is alias-syntax (TransparentAliases plumbing);
+	//   - generic instantiation (Underlying carries substituted args).
+	//
+	// See [§dissolve-named](./README.md#dissolve-named).
+	dissolve := s.Decl.IsAlias() || (titpe.TypeArgs() != nil && titpe.TypeArgs().Len() > 0)
+	refModel := isModel && !s.simpleSchema && !dissolve
 
 	if !refModel {
 		if handled, recurse := s.classifierNamedTypeOverride(cmt, target, titpe, s.Ctx.PosOf(tio.Pos())); handled {
@@ -616,15 +642,6 @@ func (s *Builder) buildNamedShape(titpe *types.Named, cmt *ast.CommentGroup, isM
 			}
 			return nil
 		}
-	}
-
-	// Dissolve when there's no source-level TypeSpec to $ref:
-	//   - outer decl is alias-syntax (TransparentAliases plumbing);
-	//   - generic instantiation (Underlying carries substituted args).
-	//
-	// See [§dissolve-named](./README.md#dissolve-named).
-	if s.Decl.IsAlias() || (titpe.TypeArgs() != nil && titpe.TypeArgs().Len() > 0) {
-		return s.dissolveNamed(titpe, target)
 	}
 
 	// The shape-aware half of the classifier cascade, shared with the composition arm
@@ -638,6 +655,16 @@ func (s *Builder) buildNamedShape(titpe *types.Named, cmt *ast.CommentGroup, isM
 
 			return nil
 		}
+	}
+
+	// The annotations of the type were read above: the underlying type does not have them.
+	if dissolve {
+		if s.declSchema != nil && target.Schema() == s.declSchema {
+			// The definition has the full type. The guard of dissolveNamed starts at the first nested occurrence.
+			return s.buildFromType(titpe.Underlying(), target)
+		}
+
+		return s.dissolveNamed(titpe, target)
 	}
 
 	// Underlying-shape table.
@@ -724,6 +751,13 @@ func (s *Builder) buildNamedArrayLike(tio *types.TypeName, elem types.Type, tgt 
 func (s *Builder) buildFromMap(titpe *types.Map, tgt ifaces.SwaggerTypable) error {
 	sch := tgt.Schema()
 	if sch == nil {
+		if s.simpleSchema {
+			// validateSimpleSchemaOutcome replaces the object with a string, and warns.
+			tgt.Typed("object", "")
+
+			return nil
+		}
+
 		return fmt.Errorf("items doesn't support maps: %w", ErrSchema)
 	}
 
@@ -800,25 +834,5 @@ func hasNamedCore(tpe types.Type) bool {
 		default:
 			return false
 		}
-	}
-}
-
-// rhsTypeName extracts the *types.TypeName from an alias RHS when it is one of the two kinds
-// ApplyStdlibSpecials accepts: *types.Named (the direct stdlib reference, e.g. `Timestamp =
-// time.Time`) or *types.Alias (the chained reference, e.g. `Wrap = Timestamp`).
-//
-// Returns nil for anonymous and other RHS kinds — ApplyStdlibSpecials has nothing to recognize on
-// those.
-//
-// Used by buildDeclAlias's Expand branch to consult the stdlib recognizers before walking
-// Underlying.
-func rhsTypeName(rhs types.Type) *types.TypeName {
-	switch t := rhs.(type) {
-	case *types.Named:
-		return t.Obj()
-	case *types.Alias:
-		return t.Obj()
-	default:
-		return nil
 	}
 }

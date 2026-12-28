@@ -150,9 +150,13 @@
             "required": true
           },
           {
+            "maxLength": 14,
+            "minLength": 2,
             "type": "string",
+            "format": "code",
+            "example": "abc",
             "x-go-name": "Label",
-            "x-go-type": "github.com/go-openapi/codescan/testdata/enhancements/inlined-type-keywords.Label",
+            "x-origin": "iso",
             "name": "label",
             "in": "query"
           },
@@ -733,8 +737,12 @@
       },
       "headers": {
         "X-Label": {
+          "maxLength": 14,
+          "minLength": 2,
           "type": "string",
-          "x-go-type": "github.com/go-openapi/codescan/testdata/enhancements/inlined-type-keywords.Label"
+          "format": "code",
+          "example": "abc",
+          "x-origin": "iso"
         },
         "X-Nested": {
           "type": "array",

@@ -1,0 +1,548 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/list": {
+      "get": {
+        "operationId": "list",
+        "parameters": [
+          {
+            "maxLength": 10,
+            "type": "string",
+            "format": "code",
+            "x-go-name": "Code",
+            "name": "code",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "point",
+            "x-go-name": "Point",
+            "name": "point",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "x-go-name": "Emails",
+            "name": "emails",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "hexid",
+            "x-go-name": "ID",
+            "name": "id",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "token",
+            "x-go-name": "Token",
+            "name": "token",
+            "in": "query"
+          },
+          {
+            "enum": [
+              "red",
+              "blue"
+            ],
+            "type": "string",
+            "x-go-enum-desc": [
+              "Red is red.",
+              "Blue is blue."
+            ],
+            "x-go-name": "Color",
+            "description": "red Red is red.\nblue Blue is blue.",
+            "name": "color",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "x-go-name": "Number",
+            "name": "number",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "zip",
+            "x-go-name": "Zip",
+            "name": "zip",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "key",
+            "x-go-name": "Key",
+            "name": "key",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "format": "int64",
+            "x-go-name": "Count",
+            "name": "count",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "maxLength": 10,
+              "type": "string",
+              "format": "code"
+            },
+            "x-go-name": "Codes",
+            "name": "codes",
+            "in": "query"
+          },
+          {
+            "maxLength": 10,
+            "type": "string",
+            "format": "code",
+            "x-go-name": "Chain",
+            "name": "chain",
+            "in": "query"
+          },
+          {
+            "maxLength": 7,
+            "type": "string",
+            "format": "formatted",
+            "x-go-name": "FormattedChain",
+            "name": "formattedChain",
+            "in": "query"
+          },
+          {
+            "maxLength": 10,
+            "type": "string",
+            "format": "code",
+            "x-go-name": "ModelChain",
+            "name": "modelChain",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "format": "own",
+            "x-go-name": "OwnFormat",
+            "name": "ownFormat",
+            "in": "query"
+          },
+          {
+            "maxLength": 10,
+            "type": "string",
+            "format": "code",
+            "x-go-name": "Pointer",
+            "name": "pointer",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "maxLength": 10,
+              "type": "string",
+              "format": "code"
+            },
+            "x-go-name": "List",
+            "name": "list",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "x-go-name": "Owner",
+            "x-go-type": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt.OwnerAlias",
+            "description": "Owner is a struct: a query parameter cannot have it.",
+            "name": "owner",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/list"
+          }
+        }
+      }
+    },
+    "/shapes": {
+      "get": {
+        "operationId": "shapes",
+        "parameters": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "x-go-name": "Stamp",
+            "name": "stamp",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "x-go-name": "Table",
+            "x-go-type": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt.Table",
+            "name": "table",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-go-name": "Nodes",
+            "name": "nodes",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-go-name": "Tables",
+            "name": "tables",
+            "in": "query"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-go-name": "Anything",
+            "name": "anything",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/list"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Anything": {
+      "type": "array",
+      "title": "Anything is an alias of a list without a type.",
+      "items": {},
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "Chain": {
+      "type": "string",
+      "format": "code",
+      "title": "Chain goes through Middle to Code.",
+      "maxLength": 10,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "CodeAlias": {
+      "type": "string",
+      "format": "code",
+      "title": "CodeAlias is an alias of Code.",
+      "maxLength": 10,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "CodePointer": {
+      "type": "string",
+      "format": "code",
+      "title": "CodePointer is an alias of a pointer.",
+      "maxLength": 10,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "Codes": {
+      "type": "array",
+      "title": "Codes is an alias of a list of Code.",
+      "items": {
+        "type": "string",
+        "format": "code",
+        "maxLength": 10
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "ColorAlias": {
+      "type": "string",
+      "title": "ColorAlias is an alias of Color.",
+      "enum": [
+        "red",
+        "blue"
+      ],
+      "x-go-enum-desc": [
+        "Red is red.",
+        "Blue is blue."
+      ],
+      "x-go-enum-varnames": [
+        "Red",
+        "Blue"
+      ],
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "CountAlias": {
+      "type": "integer",
+      "format": "int64",
+      "title": "CountAlias is an alias of Count.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "EmailsAlias": {
+      "type": "array",
+      "title": "EmailsAlias is an alias of Emails.",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "FormattedChain": {
+      "type": "string",
+      "format": "formatted",
+      "title": "FormattedChain goes through Formatted.",
+      "maxLength": 7,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "IDAlias": {
+      "type": "string",
+      "format": "hexid",
+      "title": "IDAlias is an alias of ID.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "Item": {
+      "type": "object",
+      "title": "Item uses the aliases in its properties.",
+      "properties": {
+        "chain": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "x-go-name": "Chain"
+        },
+        "code": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "x-go-name": "Code"
+        },
+        "key": {
+          "type": "string",
+          "format": "key",
+          "x-go-name": "Key"
+        },
+        "keyRef": {
+          "type": "string",
+          "format": "key",
+          "x-go-name": "KeyRef"
+        },
+        "point": {
+          "type": "string",
+          "format": "point",
+          "x-go-name": "Point"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "KeyAlias": {
+      "type": "string",
+      "format": "key",
+      "title": "KeyAlias is an alias of an instance of Key.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "ModelChain": {
+      "type": "string",
+      "format": "code",
+      "title": "ModelChain goes through another definition.",
+      "maxLength": 10,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "NodeAlias": {
+      "type": "object",
+      "title": "NodeAlias is an alias of a recursive struct.",
+      "properties": {
+        "next": {
+          "type": "object",
+          "properties": {
+            "next": {
+              "type": "object",
+              "x-go-name": "Next"
+            },
+            "value": {
+              "type": "string",
+              "format": "code",
+              "maxLength": 10,
+              "x-go-name": "Value"
+            }
+          },
+          "x-go-name": "Next"
+        },
+        "value": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "x-go-name": "Value"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "Nodes": {
+      "type": "array",
+      "title": "Nodes is an alias of a list of structs.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "object",
+            "x-go-name": "Next"
+          },
+          "value": {
+            "type": "string",
+            "format": "code",
+            "maxLength": 10,
+            "x-go-name": "Value"
+          }
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "NumberAlias": {
+      "type": "string",
+      "title": "NumberAlias is an alias of Number.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "OwnFormat": {
+      "type": "string",
+      "format": "own",
+      "title": "OwnFormat replaces the format of Code.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "OwnerAlias": {
+      "type": "object",
+      "title": "OwnerAlias is an alias of Owner.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10,
+          "x-go-name": "Code"
+        },
+        "color": {
+          "description": "red Red is red.\nblue Blue is blue.",
+          "type": "string",
+          "enum": [
+            "red",
+            "blue"
+          ],
+          "x-go-enum-desc": [
+            "Red is red.",
+            "Blue is blue."
+          ],
+          "x-go-name": "Color"
+        },
+        "zip": {
+          "type": "string",
+          "format": "zip",
+          "x-go-name": "Zip"
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "PlainAlias": {
+      "type": "string",
+      "title": "PlainAlias is an alias of Plain.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt",
+      "x-go-type": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt.Plain"
+    },
+    "PointAlias": {
+      "type": "string",
+      "format": "point",
+      "title": "PointAlias is an alias of Point.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "StampChain": {
+      "type": "string",
+      "format": "date-time",
+      "title": "StampChain goes through Stamp to time.Time.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "Table": {
+      "type": "object",
+      "title": "Table is an alias of a map.",
+      "additionalProperties": {
+        "type": "string",
+        "format": "code",
+        "maxLength": 10
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "Tables": {
+      "type": "array",
+      "title": "Tables is an alias of a list of maps.",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "format": "code",
+          "maxLength": 10
+        }
+      },
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "TokenAlias": {
+      "type": "string",
+      "format": "token",
+      "title": "TokenAlias is an alias of Token.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "Zip": {
+      "type": "string",
+      "format": "zip",
+      "title": "Zip is a definition with a format.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    },
+    "ZipAlias": {
+      "type": "string",
+      "format": "zip",
+      "title": "ZipAlias is an alias of Zip.",
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/alias-strfmt"
+    }
+  },
+  "responses": {
+    "list": {
+      "description": "ListResponse uses the aliases in headers.",
+      "schema": {
+        "$ref": "#/definitions/Item"
+      },
+      "headers": {
+        "X-Chain": {
+          "maxLength": 10,
+          "type": "string",
+          "format": "code"
+        },
+        "X-Code": {
+          "maxLength": 10,
+          "type": "string",
+          "format": "code"
+        },
+        "X-Color": {
+          "enum": [
+            "red",
+            "blue"
+          ],
+          "type": "string",
+          "x-go-enum-desc": [
+            "Red is red.",
+            "Blue is blue."
+          ]
+        },
+        "X-Count": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "X-List": {
+          "type": "array",
+          "items": {
+            "maxLength": 10,
+            "type": "string",
+            "format": "code"
+          }
+        },
+        "X-Point": {
+          "type": "string",
+          "format": "point"
+        }
+      }
+    }
+  }
+}

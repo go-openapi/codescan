@@ -493,6 +493,7 @@
     },
     "Label": {
       "type": "string",
+      "format": "code",
       "title": "Label is an alias with a definition.",
       "maxLength": 14,
       "minLength": 2,
