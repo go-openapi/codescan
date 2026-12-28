@@ -57,6 +57,10 @@ func (s *Builder) buildFromTextMarshal(tpe types.Type, target ifaces.SwaggerTypa
 	}
 	target.Typed("string", "")
 	target.AddExtension("x-go-type", tio.Pkg().Path()+"."+tio.Name())
+	if decl, ok := s.Ctx.DeclForType(tpe); ok && decl != nil {
+		s.applyInlinedKeywords(decl.Comments(), target)
+	}
+
 	return nil
 }
 

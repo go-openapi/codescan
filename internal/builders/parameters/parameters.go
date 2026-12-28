@@ -706,6 +706,9 @@ func (p *Builder) processParamField(fld *types.Var, decl *scanner.EntityDecl, se
 		} else {
 			ps.Typed("string", signals.strfmt)
 			ps.Ref = oaispec.Ref{}
+			// The keywords of the replaced type do not apply.
+			ps.CommonValidations = oaispec.CommonValidations{Enum: ps.Enum}
+			ps.Default, ps.Example = nil, nil
 			ps.Items = nil
 		}
 	}

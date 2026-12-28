@@ -25,6 +25,7 @@ trade-offs, and known quirks live here.
 - [§omit](#omit) — `swagger:omit` — the author's pre-filter on promoted fields
 - [§json-dash](#json-dash) — what `json:"-"` does, and the two shapes it is confused with
 - [§method-mangler](#method-mangler) — interface-method JSON-name derivation
+- [§inlined-keywords](#inlined-keywords) — the keywords of a type that is inlined
 - [§user-overrides](#user-overrides) — explicit user-driven type/format overrides at decl-site and field-site
 - [§infer-required](#infer-required) — `InferRequired`: `required` from field shape (`infersRequired`)
 - [§validation-tags](#validation-tags) — `ValidationTags`: Swagger validations from `binding:` / `validate:` struct tags
@@ -1875,6 +1876,41 @@ removes already-illegal validations — so it leaves every valid case (and
 its golden) untouched.
 
 ---
+
+## <a id="inlined-keywords"></a>§inlined-keywords — the keywords of a type that is inlined
+
+A type with `swagger:strfmt`, `swagger:type` or `swagger:enum` and no
+`swagger:model` has no definition: its schema is written at each use. A
+parameter or a header inlines every type. `applyInlinedKeywords` applies the
+schema keywords of the type's comment there, with the values and extensions the
+type would have in a definition:
+
+```go
+// swagger:strfmt code
+// maxLength: 10
+type Code string
+```
+
+It runs after the type is written and before the comment of the field is read.
+So the keywords of the field win.
+
+- A `$ref` target gets nothing: the definition has the keywords.
+- A field that replaces the type, with `swagger:strfmt`, `swagger:type` or
+  `json:",string"`, does not take the keywords of that type.
+- `type Derived Code` with `swagger:model` inlines `Code` in its own definition.
+  The keywords of `Derived` are dispatched again after those of `Code`, to win.
+- An alias that is dissolved, because it has no `swagger:model` or because of
+  `TransparentAliases`, adds its keywords after those of its right-hand side.
+- `enum:` is skipped when the schema has an enum already: `applyEnum` chose
+  between the keyword and the constants.
+- Parameters, headers and their items take the keywords through a scratch
+  schema. They implement `SimpleValidations` for that.
+- The title, the description and `deprecated:` of the type are not inlined.
+
+A keyword that does not fit the type raises its warning. `OnDiagnostic` gets it
+once, however many fields inline the type. A keyword that a parameter or a
+header cannot have, such as `readOnly:`, is left out there without a warning,
+because it may be meant for the other uses of the type.
 
 ## <a id="classifier-walkers"></a>§classifier-walkers — per-call-site classifier walkers and `findAnnotationArg`'s single-word filter
 

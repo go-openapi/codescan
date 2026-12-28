@@ -794,6 +794,11 @@ func (r *Builder) processResponseField(fld *types.Var, decl *scanner.EntityDecl,
 		if resp.Schema != nil && resp.Schema.Ref.String() == "" {
 			if signals.strfmtSet {
 				resp.Schema.Typed("string", signals.strfmt)
+				// The keywords of the replaced type do not apply.
+				resp.Schema.SetValidations(oaispec.SchemaValidations{
+					CommonValidations: oaispec.CommonValidations{Enum: resp.Schema.Enum},
+				})
+				resp.Schema.Default, resp.Schema.Example = nil, nil
 			}
 			handlers.DispatchSchemaLevel0(
 				r.ParseBlock(afld.Doc), nil, resp.Schema, "",
@@ -805,6 +810,9 @@ func (r *Builder) processResponseField(fld *types.Var, decl *scanner.EntityDecl,
 
 	if signals.strfmtSet {
 		ps.Typed("string", signals.strfmt)
+		// The keywords of the replaced type do not apply.
+		ps.CommonValidations = oaispec.CommonValidations{Enum: ps.Enum}
+		ps.Default, ps.Example = nil, nil
 	}
 
 	// Validation tags (Options.ValidationTags) go in before the comment block, so an annotation
