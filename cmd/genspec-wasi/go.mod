@@ -6,7 +6,7 @@ module github.com/go-openapi/codescan/cmd/genspec-wasi
 go 1.26.0
 
 require (
-	github.com/go-openapi/codescan v0.36.10
+	github.com/go-openapi/codescan v0.37.0
 	github.com/go-openapi/playground v0.2.1
 	github.com/go-openapi/testify/v2 v2.9.1
 )
