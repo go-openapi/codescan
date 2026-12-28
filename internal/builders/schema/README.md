@@ -115,19 +115,20 @@ the `bsonobjectid` slice-only special case.
 
 ## <a id="dissolve-named"></a>§dissolve-named — when a named type is unwrapped instead of `$ref`'d
 
-After the prelude but before the `Underlying()` switch,
-`buildNamedType` has a short-circuit:
+`buildNamedShape` unwraps a named type instead of referencing it when:
 
 ```go
-if s.Decl.Spec.Assign.IsValid() || (titpe.TypeArgs() != nil && titpe.TypeArgs().Len() > 0) {
-    return s.buildFromType(titpe.Underlying(), target)
-}
+dissolve := s.Decl.IsAlias() || (titpe.TypeArgs() != nil && titpe.TypeArgs().Len() > 0)
 ```
+
+It reads `swagger:type`, `swagger:strfmt` and `swagger:enum` on the type first,
+even when the type has `swagger:model`: `Underlying()` does not have the
+annotations, and there is no `$ref` to a definition that has them.
 
 Two disjuncts, both meaning "this named type has no source-level
 `TypeSpec` of its own to `$ref` — emit its structural form inline."
 
-### Disjunct 1 — `s.Decl.Spec.Assign.IsValid()`
+### Disjunct 1 — `s.Decl.IsAlias()`
 
 This is **the TransparentAliases plumbing mechanism**. When the
 outer Builder was constructed for an alias-syntax decl (`type X = Y`),
@@ -310,7 +311,13 @@ flags with deterministic precedence:
 |---|---|---|
 | true | (any) | **Dissolve** — `buildFromType(rhs, target)`. No LHS definition. Wins outright. |
 | false | true | **`$ref`** — `makeRef` to the RHS's named target. |
-| false | false (default) | **Expand** — `buildFromType(Underlying, target)`. LHS gets a structural definition. |
+| false | false (default) | **Expand** — `buildInline(rhs, target)`. LHS gets the full schema of the RHS as its definition. |
+
+`buildInline` dissolves every alias of a chain, including one with
+`swagger:model`, and builds the last type as it is written. So the definition
+has the format, the enum and the keywords of an annotated right-hand side
+(`type Label = Code`). Building `tpe.Underlying()` instead would lose them.
+Fixture: `testdata/enhancements/alias-strfmt/`.
 
 `swagger:model` on an alias decl forces decl-level registration
 unconditionally — even under `TransparentAliases`, an annotated
@@ -1687,6 +1694,9 @@ The exit validator (`validateSimpleSchemaOutcome` in
 - otherwise emit `CodeUnsupportedInSimpleSchema` (severity
   `SeverityWarning`), **reset** the target, and default it the same
   way.
+- when the target is an array, `validateSimpleItems` does the same for its
+  items at every level. A `$ref`, an object or items without a type become
+  `{type: string}`: `type Nodes = []Node` gives an array of strings.
 
 **Empty is not an accepted outcome.** OAS v2 makes `type` required on
 a non-body parameter and on a response header, so resolving to

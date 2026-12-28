@@ -75,6 +75,8 @@ func (s *Builder) validateSimpleSchemaOutcome() {
 	}
 
 	if isAllowedSimpleSchemaType(shape.Type, s.paramIn) && !refViolation {
+		s.validateSimpleItems(shape.Items)
+
 		return
 	}
 
@@ -93,6 +95,37 @@ func (s *Builder) validateSimpleSchemaOutcome() {
 		s.ResetPostDeclarations()
 	}
 	EnsureSimpleSchemaTyped(s.target, s.inputType, s.skipExtensions)
+}
+
+// validateSimpleItems replaces the items that a parameter or a header cannot have with a string, and warns. A $ref, an
+// object and items without a type are not allowed.
+func (s *Builder) validateSimpleItems(items *oaispec.Items) {
+	for ; items != nil; items = items.Items {
+		isRef := items.Ref.String() != ""
+		if !isRef && items.Type != "" && isAllowedSimpleSchemaType(items.Type, "") {
+			continue
+		}
+
+		code, reason := grammar.CodeUnderspecifiedInSimpleSchema, "no type"
+		if isRef || items.Type != "" {
+			code, reason = grammar.CodeUnsupportedInSimpleSchema, simpleSchemaViolationReason(items.Type, isRef, "")
+		}
+		s.RecordDiagnostic(grammar.Warnf(
+			s.Ctx.PosOf(s.Decl.Pos()),
+			code,
+			"the items of a non-body parameter / response header (in=%q) cannot be represented as an OAS v2 "+
+				"SimpleSchema: %s; items defaulted to {type: string}",
+			s.paramIn, reason,
+		))
+
+		*items = oaispec.Items{}
+		items.Typed("string", "")
+		if isRef {
+			s.ResetPostDeclarations()
+		}
+
+		return
+	}
 }
 
 // EnsureSimpleSchemaTyped gives a non-body parameter or a response header a type when its resolution

@@ -51,10 +51,8 @@ func TestInlinedTypeKeywords(t *testing.T) {
 	assert.InDelta(t, 100, *header.Maximum, 0)
 
 	assert.ElementsMatch(t, []grammar.Code{
-		grammar.CodeShapeMismatch,             // enum: one, on Size
-		grammar.CodeShapeMismatch,             // maxItems: on Misfit
-		grammar.CodeUnsupportedInSimpleSchema, // Label is a definition, used in a parameter
-		grammar.CodeUnsupportedInSimpleSchema, // and in a header
+		grammar.CodeShapeMismatch, // enum: one, on Size
+		grammar.CodeShapeMismatch, // maxItems: on Misfit
 	}, codes)
 
 	scantest.CompareOrDumpJSON(t, doc, "enhancements_inlined_type_keywords.json")

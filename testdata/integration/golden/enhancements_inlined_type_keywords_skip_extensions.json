@@ -133,7 +133,12 @@
             "required": true
           },
           {
+            "maxLength": 14,
+            "minLength": 2,
             "type": "string",
+            "format": "code",
+            "example": "abc",
+            "x-origin": "iso",
             "name": "label",
             "in": "query"
           },
@@ -422,8 +427,12 @@
     },
     "Label": {
       "type": "string",
+      "format": "code",
       "title": "Label is an alias with a definition.",
-      "maxLength": 14
+      "maxLength": 14,
+      "minLength": 2,
+      "x-origin": "iso",
+      "example": "abc"
     },
     "Limit": {
       "type": "integer",
@@ -633,7 +642,12 @@
       },
       "headers": {
         "X-Label": {
-          "type": "string"
+          "maxLength": 14,
+          "minLength": 2,
+          "type": "string",
+          "format": "code",
+          "example": "abc",
+          "x-origin": "iso"
         },
         "X-Nested": {
           "type": "array",

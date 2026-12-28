@@ -150,9 +150,13 @@
             "required": true
           },
           {
+            "maxLength": 14,
+            "minLength": 2,
             "type": "string",
+            "format": "code",
+            "example": "abc",
             "x-go-name": "Label",
-            "x-go-type": "github.com/go-openapi/codescan/testdata/enhancements/inlined-type-keywords.Label",
+            "x-origin": "iso",
             "name": "label",
             "in": "query"
           },
@@ -489,9 +493,13 @@
     },
     "Label": {
       "type": "string",
+      "format": "code",
       "title": "Label is an alias with a definition.",
       "maxLength": 14,
-      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/inlined-type-keywords"
+      "minLength": 2,
+      "x-go-package": "github.com/go-openapi/codescan/testdata/enhancements/inlined-type-keywords",
+      "x-origin": "iso",
+      "example": "abc"
     },
     "Limit": {
       "type": "integer",
@@ -724,8 +732,12 @@
       },
       "headers": {
         "X-Label": {
+          "maxLength": 14,
+          "minLength": 2,
           "type": "string",
-          "x-go-type": "github.com/go-openapi/codescan/testdata/enhancements/inlined-type-keywords.Label"
+          "format": "code",
+          "example": "abc",
+          "x-origin": "iso"
         },
         "X-Nested": {
           "type": "array",
