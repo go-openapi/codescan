@@ -40,10 +40,15 @@ timeline
                     : playground UI (wasi build)
                     : dedicated CLI, independent from go-swagger
                     : more go-swagger backlog fixes & tunable knobs
-    ⬜ v0.37.0 (September 2026) : decouple from `Spec`
+    section Q4 2026
+    ✅ v0.37.0 (December 2026) :
+                    : fixes (generic responses, multiple annotations with keyword)
+                    : extra x-* extensions for enums, aligned with go-swagger codegen
+    section Q1 2027
+    🔍 v0.37.x (Jan. 2027) : support go1.28 (exporter, ...)
+    🔍 v0.38.0 (Feb. 2027) : decouple from `Spec`
                     : go1.26+
                     : Internal document model
-    section Q4 2026
-    🔍 v0.38.x (Oct 2026) : LSP & IDE integration (tentative)
-    🔍 v0.39.x (Oct-Nov 2026) : OAI v3 support (tentative)
+    🔍 v0.39.x : LSP & IDE integration (tentative)
+    🔍 v0.40.x : OAI v3 support (tentative)
 {{< /mermaid >}}
