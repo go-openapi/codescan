@@ -1,4 +1,5 @@
 github.com/go-openapi/analysis v1.1.1 h1:sRhPVEyvoYFvjeAtrmETWGe8U12BFeoDepJMKKbnB0E=
+github.com/go-openapi/analysis v1.1.1/go.mod h1:ZJqjJ1QA6QGlVl6rmZ3zHP3FlRJj/m4mQ5+jNklqPI8=
 github.com/go-openapi/core/json v0.0.5 h1:vIrL93GKQgbyMBjgJw9skWs2uK0OTi3rFslPE49YNNQ=
 github.com/go-openapi/core/json v0.0.5/go.mod h1:iUgI9IOoocio57+WkMR3YKPVGcMYpjl9UsMRy33dUgU=
 github.com/go-openapi/errors v0.23.0 h1:pFjHzz0aegNzj8GzmbuL1J3WN5gdtmr6SCrB5TrqG7M=
@@ -10,6 +11,7 @@ github.com/go-openapi/jsonpointer v1.0.5/go.mod h1:SivQgDm+pN3uDCvVXQQil0IfApWrR
 github.com/go-openapi/jsonreference v1.0.5 h1:r190BnYvBkHLoBXLZYe/co6QWw3N/epRhX5k61kW7ik=
 github.com/go-openapi/jsonreference v1.0.5/go.mod h1:GCGu7KK7a0fchdTZxCQh+6AwUNwKzV2AHNsPhRCM7Cg=
 github.com/go-openapi/loads v0.27.1 h1:rSPRK4IK2iWtVgWrVKaKvCrO75UXmabn+rwmGuX+fdQ=
+github.com/go-openapi/loads v0.27.1/go.mod h1:IGXsBKA6kq7hK76TWdk7pdEKelnEqDFyRmz7HG+E8PM=
 github.com/go-openapi/runtime v0.36.0 h1:xnH5P52flA82xpRt2wZPhm2BallySu26IfKQ7rz3Abs=
 github.com/go-openapi/runtime v0.36.0/go.mod h1:ObgGwgNsfEsZAVw3hbnj9A930+5RqHRWhAS80QFqi9g=
 github.com/go-openapi/spec v1.0.5 h1:VNTFFFgEGUVbb/mQzDGdiV0e7pOqO4SybNsxm9lz8uE=
@@ -49,6 +51,7 @@ github.com/go-openapi/testify/enable/yaml/v2 v2.9.0/go.mod h1:GUsr41e47ALQEnvyqN
 github.com/go-openapi/testify/v2 v2.9.1 h1:sbhEDmel9hAIuGkjuXpxxbdpZvRzaLmpN1YFer5/NPw=
 github.com/go-openapi/testify/v2 v2.9.1/go.mod h1:4gUN8jC+RqOE2qjW/vDmfyTvl5BCht4qL7oca0odrak=
 github.com/go-openapi/validate v1.2.1 h1:MFkwDM+3BFGRwwnXi7Y/3hgFssXt4v2hgbf7OHfFJlk=
+github.com/go-openapi/validate v1.2.1/go.mod h1:+yFGHf6VSh2xLNVrOFzdgc2t888PdNd9w8vSH5Pin9c=
 github.com/go-viper/mapstructure/v2 v2.6.0 h1:UMNJPL8AWYJALWOsrdHf90VZIHi0WB1ICFrIlbUrtWs=
 github.com/go-viper/mapstructure/v2 v2.6.0/go.mod h1:oJDH3BJKyqBA2TXFhDsKDGDTlndYOZ6rGS0BRZIxGhM=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
