@@ -17,24 +17,28 @@ import (
 type Options = scanner.Options
 
 // Run the scanner to produce a swagger spec with the options provided.
-func Run(opts *Options) (_ *oaispec.Swagger, err error) {
-	// proposal for improvement (maintainers): use option functors pattern
-	//
-	// Last-resort backstop: the spec builder wraps each per-declaration step under a located panic
-	// guard (scan.internal-panic), but a panic outside any decl loop (e.g. name reduction, the package
-	// walk) would still escape as a raw stack trace.
-	// Convert it into a clean error and a diagnostic instead.
-	defer func() {
-		if r := recover(); r != nil {
-			if opts != nil && opts.OnDiagnostic != nil {
-				opts.OnDiagnostic(grammar.Errorf(token.Position{}, grammar.CodeInternalPanic,
-					"unrecovered panic during scan: %v", r))
-			}
-			err = fmt.Errorf("unrecovered panic during scan: %v: %w", r, ErrCodeScan)
-		}
-	}()
+func Run(opts *Options) (*oaispec.Swagger, error) {
+	return run(opts, scanner.NewScanCtx)
+}
 
-	ctx, err := scanner.NewScanCtx(opts)
+// Last-resort backstop: the spec builder wraps each per-declaration step under a located panic
+// guard (scan.internal-panic), but a panic outside any decl loop (e.g. name reduction, the package
+// walk) would still escape as a raw stack trace.
+// Convert it into a clean error and a diagnostic instead.
+func recoverScan(opts *Options, err *error) {
+	if r := recover(); r != nil {
+		if opts != nil && opts.OnDiagnostic != nil {
+			opts.OnDiagnostic(grammar.Errorf(token.Position{}, grammar.CodeInternalPanic,
+				"unrecovered panic during scan: %v", r))
+		}
+		*err = fmt.Errorf("unrecovered panic during scan: %v: %w", r, ErrCodeScan)
+	}
+}
+
+func run(opts *Options, scan func(*Options) (*scanner.ScanCtx, error)) (_ *oaispec.Swagger, err error) {
+	defer recoverScan(opts, &err)
+
+	ctx, err := scan(opts)
 	if err != nil {
 		return nil, fmt.Errorf("could not scan source: %w: %w", err, ErrCodeScan)
 	}

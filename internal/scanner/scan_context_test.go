@@ -19,6 +19,20 @@ import (
 
 var classificationCtx *ScanCtx //nolint:gochecknoglobals // test package cache shared across test functions
 
+func TestBatchSharesPackagesAndRebuildsIndex(t *testing.T) {
+	opts := Options{Packages: []string{"./classify"}}
+	batch, err := LoadBatch(&opts)
+	require.NoError(t, err)
+	opts.Packages = batch.Roots()
+
+	first, err := batch.NewScanCtx(&opts)
+	require.NoError(t, err)
+	second, err := batch.NewScanCtx(&opts)
+	require.NoError(t, err)
+	require.Same(t, first.pkgs[0], second.pkgs[0])
+	require.NotSame(t, first.app, second.app)
+}
+
 func TestApplication_LoadCode(t *testing.T) {
 	sctx := loadClassificationPkgsCtx(t)
 	require.NotNil(t, sctx)

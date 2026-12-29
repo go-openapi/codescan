@@ -106,6 +106,16 @@ type ScanCtx struct {
 	mangler *mangling.GoMangler
 }
 
+func goEnv(opts *Options) ownpackages.GoEnv {
+	return ownpackages.GoEnv{
+		GOOS:         opts.GOOS,
+		GOARCH:       opts.GOARCH,
+		GOFLAGS:      opts.GOFLAGS,
+		GOWORK:       opts.GOWORK,
+		GOEXPERIMENT: opts.GOEXPERIMENT,
+	}
+}
+
 // loadPackages resolves a scan's patterns into loaded, type-checked packages.
 //
 // Which loading strategy runs is the loader's decision, not this one's: Options carries the caller's
@@ -114,13 +124,7 @@ func loadPackages(opts *Options, exportOnly map[string]string) ([]*packages.Pack
 	loaderOpts := []ownpackages.Option{
 		ownpackages.WithStrategy(loaderStrategy(opts)),
 		ownpackages.WithFS(opts.FS),
-		ownpackages.WithGoEnv(ownpackages.GoEnv{
-			GOOS:         opts.GOOS,
-			GOARCH:       opts.GOARCH,
-			GOFLAGS:      opts.GOFLAGS,
-			GOWORK:       opts.GOWORK,
-			GOEXPERIMENT: opts.GOEXPERIMENT,
-		}),
+		ownpackages.WithGoEnv(goEnv(opts)),
 		ownpackages.WithOnSynthesized(synthesisReporter(opts)),
 		ownpackages.WithOnExportOnly(exportOnlyCollector(exportOnly)),
 	}
@@ -329,6 +333,10 @@ func NewScanCtx(opts *Options) (*ScanCtx, error) {
 	if err != nil {
 		return nil, err
 	}
+	return newScanCtx(opts, pkgs, loader.ReadBackSource, exportOnly)
+}
+
+func newScanCtx(opts *Options, pkgs []*packages.Package, readBack func(*packages.Package) bool, exportOnly map[string]string) (*ScanCtx, error) {
 	if err := detectDegradedLoad(pkgs, opts); err != nil {
 		return nil, err
 	}
@@ -355,7 +363,7 @@ func NewScanCtx(opts *Options) (*ScanCtx, error) {
 		pkgs:           pkgs,
 		app:            app,
 		exportOnly:     exportOnly,
-		readBack:       loader.ReadBackSource,
+		readBack:       readBack,
 		readBackFailed: make(map[string]bool),
 		opts:           opts,
 		mangler:        &mangler,
