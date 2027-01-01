@@ -51,7 +51,7 @@ jobs:
           cache-dependency-path: '**/go.sum'
       -
         name: Set up go.work
-        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@b957e179672bff2e8288063356a5e0792d8e1b57 # v1.5.1
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@b78f9576eb704bdd15f37fd06bd874c648b21b46 # v1.6.0
       -
         name: Run the whole workspace under the ${{ matrix.loader }} loader
         # The environment variable rather than the build tag the shared workflow has to use: a

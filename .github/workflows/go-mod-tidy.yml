@@ -32,7 +32,7 @@ jobs:
           cache-dependency-path: '**/go.sum'
       -
         name: Set up go.work
-        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@b957e179672bff2e8288063356a5e0792d8e1b57 # v1.5.1
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@b78f9576eb704bdd15f37fd06bd874c648b21b46 # v1.6.0
       -
         name: Check every workspace module
         # The module list comes from go.work, so a new module is checked as soon as it is added there.
