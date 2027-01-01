@@ -37,7 +37,7 @@ jobs:
       # A called workflow cannot hold more than its caller grants, and an omitted scope
       # is 'none': without this the run is rejected before it starts.
       pull-requests: read
-    uses: go-openapi/ci-workflows/.github/workflows/changed-paths.yml@d159366afd38556d8df21908ce26cc557ad71091 # v0.6.9
+    uses: go-openapi/ci-workflows/.github/workflows/changed-paths.yml@19b77f1cbf724e4899c7e46da5cd2d5ad0de5ca7 # v0.6.10
     with:
       preset: doc
       # The preset knows the go-openapi layout — markdown anywhere, the hugo tree under
@@ -119,7 +119,7 @@ jobs:
             cmd/genspec-wasi/go.sum
       -
         name: Set up go.work
-        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@b957e179672bff2e8288063356a5e0792d8e1b57 # v1.5.1
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@b78f9576eb704bdd15f37fd06bd874c648b21b46 # v1.6.0
       -
         name: Set up node
         # Pinned rather than taken from the runner image: the playground is built here
