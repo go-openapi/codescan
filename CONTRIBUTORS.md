@@ -4,11 +4,11 @@
 
 | Total Contributors | Total Contributions |
 | --- | --- |
-| 57  | 893  |
+| 58  | 954  |
 
 | Username | All Time Contribution Count | All Commits |
 | --- | --- | --- |
-| @fredbi | 638 | <https://github.com/go-openapi/codescan/commits?author=fredbi> |
+| @fredbi | 696 | <https://github.com/go-openapi/codescan/commits?author=fredbi> |
 | @casualjim | 149 | <https://github.com/go-openapi/codescan/commits?author=casualjim> |
 | @emilgpa | 10 | <https://github.com/go-openapi/codescan/commits?author=emilgpa> |
 | @jredville | 6 | <https://github.com/go-openapi/codescan/commits?author=jredville> |
@@ -17,6 +17,7 @@
 | @zenovich | 4 | <https://github.com/go-openapi/codescan/commits?author=zenovich> |
 | @d0ngw | 4 | <https://github.com/go-openapi/codescan/commits?author=d0ngw> |
 | @nikolaiianchuk | 3 | <https://github.com/go-openapi/codescan/commits?author=nikolaiianchuk> |
+| @i3Cheese | 3 | <https://github.com/go-openapi/codescan/commits?author=i3Cheese> |
 | @sam016 | 3 | <https://github.com/go-openapi/codescan/commits?author=sam016> |
 | @smacker | 3 | <https://github.com/go-openapi/codescan/commits?author=smacker> |
 | @mmorel-35 | 3 | <https://github.com/go-openapi/codescan/commits?author=mmorel-35> |
